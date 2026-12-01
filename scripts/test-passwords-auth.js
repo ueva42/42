@@ -77,11 +77,24 @@ function testRateLimit() {
   assert.strictEqual(blocked.allowed, false);
   assert.ok(blocked.retryAfterSec > 0);
 
+  // Schul-NAT: anderer Account hinter derselben IP bleibt offen
+  assert.strictEqual(
+    checkLoginAllowed({ ip, username: "andere.schuelerin" }).allowed,
+    true
+  );
+
   recordLoginSuccess({ ip, username: "other.user" });
   assert.strictEqual(checkLoginAllowed({ ip, username }).allowed, false);
 
   recordLoginSuccess({ ip, username });
   assert.strictEqual(checkLoginAllowed({ ip, username }).allowed, true);
+
+  // IP-Sperre erst nach vielen Fehlversuchen
+  _resetLoginRateLimitForTests();
+  for (let i = 0; i < LOGIN_RATE_LIMIT.IP_MAX_FAILURES; i++) {
+    recordLoginFailure({ ip, username: `u${i}` });
+  }
+  assert.strictEqual(checkLoginAllowed({ ip, username: "frisch" }).allowed, false);
 
   console.log("✓ login-rate-limit");
 }
