@@ -98,6 +98,12 @@ import {
   registerTrainingRoutes
 } from "./lib/training-api.js";
 import {
+  captureEinstiegBody,
+  migrateEinstiegTables,
+  registerEinstiegRoutes,
+  einstiegXpSummary
+} from "./lib/einstieg-api.js";
+import {
   migrateLevelcheckDigital,
   loadResultsForCheckpoints,
   personDisplayStatus,
@@ -2939,6 +2945,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.set("trust proxy", 1);
 app.use(captureTrainingResultBody);
+app.use(captureEinstiegBody);
 app.use(bodyParser.json({ limit: "2mb" }));
 app.use(bodyParser.urlencoded({ extended: true, limit: "2mb" }));
 
@@ -5046,6 +5053,7 @@ async function migrate() {
 
   await migrateCoachTables(pool);
   await migrateTrainingTables(pool);
+  await migrateEinstiegTables(pool);
   await migrateLevelcheckDigital(pool);
   await migrateCockpitTables(pool);
 
@@ -6112,6 +6120,13 @@ registerTrainingRoutes(app, {
   writeLevelMark: upsertLevelCheckMark
 });
 
+registerEinstiegRoutes(app, {
+  pool,
+  isTeacher,
+  teacherCanAccessClass,
+  awardXp: awardLogbuchXP
+});
+
 // -------------------------------------------------------
 // STUDENT: FIRST LOGIN – Passwort ändern
 // -------------------------------------------------------
@@ -6307,6 +6322,12 @@ app.get("/api/student/me", isStudent, async (req, res) => {
   }
 
   const featureModules = normalizeFeatureModules(user.class_feature_modules);
+  let einstieg = null;
+  try {
+    einstieg = await einstiegXpSummary(pool, id, user.class_id);
+  } catch (err) {
+    console.warn("einstieg xp summary:", err.message || err);
+  }
   delete user.class_feature_modules;
   delete user.class_id;
 
@@ -6315,6 +6336,7 @@ app.get("/api/student/me", isStudent, async (req, res) => {
     character,
     traits,
     items,
+    einstieg,
     xp_log: xpLog.rows,
     uploads: uploads.rows,
     levels: levels.rows,
@@ -17525,6 +17547,7 @@ const teacherSpaPaths = [
   "/teacher/students",
   "/teacher/lesson-goals",
   "/teacher/was-goals",
+  "/teacher/einstieg",
   "/teacher/levelplan-import"
 ];
 

@@ -788,6 +788,13 @@
         "Links und Übungen für die Klasse als Kacheln anlegen"
       ],
       ["/teacher/was-goals", "Was-Ziele", "Unterthemen und Material prüfen"],
+      [
+        "/teacher/einstieg",
+        "Gemeinsamer Einstieg",
+        "Runde starten, Klassenstand und Tafel – ohne Beamer-Spiegelung",
+        "Unterricht",
+        true
+      ],
       ["/teacher/lesson-goals", "Wie-Ziele", "Wie arbeite ich daran? – pro Fach"],
       ["/teacher/autopilot", "Autopilot", "Beamer läuft von allein: Phasen, Ziehung, Side Quest", "Cockpit", true],
       ["/teacher/beamer", "Beamer", "Ganztags-Beamer ohne Navigation", "Cockpit", true],

@@ -684,6 +684,40 @@
       .join("")}</ul>`;
   }
 
+  /** Eigene Einstieg-XP + Klassenlevel (ohne Rangliste / ohne Namen anderer). */
+  function renderEinstiegXp(ui, p) {
+    const ich = p.einstiegIch;
+    const klasse = p.einstiegKlasse;
+    if (!ich && !klasse) return "";
+    const ichPct = Math.max(0, Math.min(100, Number(ich?.pct) || 0));
+    const kPct = Math.max(0, Math.min(100, Number(klasse?.pct) || 0));
+    return `
+      <section class="hub-block" aria-label="Trainings-XP">
+        <h2 class="hub-block-label">Gemeinsamer Einstieg</h2>
+        <div class="hub-einstieg-xp">
+          ${
+            ich
+              ? `<div class="hub-einstieg-xp__card">
+                  <p class="hub-block-label">Deine XP</p>
+                  <p class="hub-einstieg-xp__value">${ui.escapeHtml(ich.label)}</p>
+                  <div class="hub-progress-track" aria-hidden="true"><div class="hub-progress-fill hub-progress-fill-xp" style="width:${ichPct}%"></div></div>
+                  <p class="hub-xp-next">${ui.escapeHtml(ich.nextLabel)}</p>
+                </div>`
+              : ""
+          }
+          ${
+            klasse
+              ? `<div class="hub-einstieg-xp__card">
+                  <p class="hub-block-label">Klassenlevel</p>
+                  <p class="hub-einstieg-xp__value">${ui.escapeHtml(klasse.label)}</p>
+                  <div class="hub-progress-track" aria-hidden="true"><div class="hub-progress-fill hub-progress-fill-xp" style="width:${kPct}%"></div></div>
+                </div>`
+              : ""
+          }
+        </div>
+      </section>`;
+  }
+
   function renderIdentityCard(ui, p) {
     const xpPct = Math.max(0, Math.min(100, Number(p.xpPct) || 0));
     const levelName = p.freedomRankLabel || p.levelName || "Starter";
@@ -770,6 +804,7 @@
 
         ${renderDayBoard(ui, stats, step)}
         ${renderTeacherFeedback(ui)}
+        ${renderEinstiegXp(ui, p)}
 
         <section class="hub-block">
           <h2 class="hub-block-label">Dein Kontrollzentrum</h2>

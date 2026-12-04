@@ -1968,6 +1968,11 @@
       <div id="wasGoalsTabRoot"></div>
     </div>
 
+    <!-- GEMEINSAMER EINSTIEG -->
+    <div id="einstiegTab" class="tab hidden">
+      <div id="einstiegTabRoot"></div>
+    </div>
+
     <!-- LEVELPLAN IMPORT -->
     <div id="levelplanImportTab" class="tab hidden">
       <div id="levelplanImportTabRoot"></div>
@@ -2415,6 +2420,7 @@
 <script src="/js/teacher-lesson-goals.js?v=3"></script>
 <script src="/js/teacher-week.js"></script>
 <script src="/js/teacher-was-goals.js?v=7"></script>
+<script src="/js/teacher-einstieg.js?v=1"></script>
 <script src="/js/teacher-levelplan-import.js?v=12"></script>
 <script src="/js/teacher-levelplan.js?v=19"></script>
 <script src="/js/teacher-levelplan-zuordnung.js?v=8"></script>
@@ -2435,6 +2441,7 @@ const TEACHER_TAB_ROUTES = {
   levelplanZuordnungTab: "/teacher/levelplan-zuordnung",
   lessonGoalsTab: "/teacher/lesson-goals",
   wasGoalsTab: "/teacher/was-goals",
+  einstiegTab: "/teacher/einstieg",
   levelplanImportTab: "/teacher/levelplan-import",
   termineTab: "/teacher/termine",
   gruppenmodusTab: "/teacher/gruppenmodus",
@@ -2462,6 +2469,7 @@ const ROUTE_TABS = {
   "/teacher/kompetenzraster": "levelplanTab",
   "/teacher/lesson-goals": "lessonGoalsTab",
   "/teacher/was-goals": "wasGoalsTab",
+  "/teacher/einstieg": "einstiegTab",
   "/teacher/levelplan-import": "levelplanImportTab",
   "/teacher/termine": "termineTab",
   "/teacher/gruppenmodus": "gruppenmodusTab",
@@ -2495,6 +2503,7 @@ const HASH_TABS = {
   "levelplan-zuordnung": "levelplanZuordnungTab",
   "lesson-goals": "lessonGoalsTab",
   "was-goals": "wasGoalsTab",
+  einstieg: "einstiegTab",
   "levelplan-import": "levelplanImportTab",
   termine: "termineTab",
   gruppenmodus: "gruppenmodusTab",
@@ -2589,6 +2598,7 @@ const TEACHER_TOOL_TITLES = {
   levelplanZuordnungTab: "Levelplan-Zuordnung",
   lessonGoalsTab: "Wie-Ziele",
   wasGoalsTab: "Was-Ziele",
+  einstiegTab: "Gemeinsamer Einstieg",
   levelplanImportTab: "Levelplan importieren",
   termineTab: "Termine",
   gruppenmodusTab: "Gruppenmodus",
@@ -2773,6 +2783,7 @@ function showTab(id, ev, options = {}) {
   if (id === "timetableTab" && window.TeacherTimetable) TeacherTimetable.init();
   if (id === "lessonGoalsTab" && window.TeacherLessonGoals) TeacherLessonGoals.init();
   if (id === "wasGoalsTab" && window.TeacherWasGoals) TeacherWasGoals.init();
+  if (id === "einstiegTab" && window.TeacherEinstieg) TeacherEinstieg.init();
   if (id === "levelplanImportTab" && window.TeacherLevelplanImport) TeacherLevelplanImport.init();
   if (id === "levelplanTab" && window.TeacherLevelplan) TeacherLevelplan.init();
   if (id === "levelplanZuordnungTab" && window.TeacherLevelplanZuordnung) TeacherLevelplanZuordnung.init();

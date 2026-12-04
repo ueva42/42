@@ -17,7 +17,8 @@
     "test:levelcheck-digital": "node scripts/test-levelcheck-digital.js",
     "test:cockpit-autopilot": "node scripts/test-cockpit-autopilot.js",
     "test:passwords-auth": "node scripts/test-passwords-auth.js",
-    "test": "npm run test:group-mode && npm run test:freedom-ranks && npm run test:levelplan-import && npm run test:student-day-checks && npm run test:session-logout && npm run test:session-scope && npm run test:training && npm run test:teacher-cockpit && npm run test:levelcheck-digital && npm run test:cockpit-autopilot && npm run test:passwords-auth"
+    "test:einstieg": "node scripts/test-einstieg-api.js",
+    "test": "npm run test:group-mode && npm run test:freedom-ranks && npm run test:levelplan-import && npm run test:student-day-checks && npm run test:session-logout && npm run test:session-scope && npm run test:training && npm run test:teacher-cockpit && npm run test:levelcheck-digital && npm run test:cockpit-autopilot && npm run test:passwords-auth && npm run test:einstieg"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.932.0",
