@@ -54,6 +54,7 @@ import {
   statusFromTraining,
   trainingOpenUrl,
   storedTrainingWz,
+  resolveTrainingWz,
   trainingWzForTopicGoal,
   topicIsFunktionen,
   trainingAllowOrigin,
@@ -1347,6 +1348,16 @@ assert.equal(
   trainingWzForTopicGoal("Quadratische Gleichungen", "Fit für die Klassenarbeit?"),
   "qg-06"
 );
+assert.deepEqual(
+  resolveTrainingWz("Quadratische Gleichungen", "Fit für die Klassenarbeit?", ""),
+  { ok: true, value: "qg-06" }
+);
+assert.deepEqual(resolveTrainingWz("Quadratische Gleichungen", "Fit für die Klassenarbeit?", " QG-06 "), {
+  ok: true,
+  value: "qg-06"
+});
+assert.equal(resolveTrainingWz("Sonst", "Eigenes Ziel", "kaputt schlüssel").ok, false);
+assert.deepEqual(resolveTrainingWz("Sonst", "Eigenes Ziel", ""), { ok: true, value: null });
 assert.equal(trainingWzForTopicGoal("Quadratische Gleichungen", "Rein quadratische Gleichungen"), "qg-02");
 assert.equal(trainingWzForTopicGoal("Binomische Formeln", "Binomische Formeln"), "qg-01");
 assert.equal(trainingWzForTopicGoal("Quadratische Gleichungen", "Unbekannt"), null);

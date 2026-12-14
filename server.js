@@ -90,6 +90,7 @@ import {
   assignPotenzenGoalIds,
   assignPythagorasGoalIds,
   assignQuadratischeGoalIds,
+  ensureQuadratischeMission6,
   assignTrainingGoalIds,
   assignTrigonometrieGoalIds,
   captureTrainingResultBody,
@@ -115,7 +116,7 @@ import {
   DEFAULT_AUFGABEN,
   DEFAULT_SCHWELLE
 } from "./lib/levelcheck-digital.js";
-import { trainingWzForTopicGoal } from "./lib/training-merge.js";
+import { resolveTrainingWz } from "./lib/training-merge.js";
 import {
   parseLevelplanImportText as parseLevelplanImportTextBase,
   normalizeLevelplanImportRows as normalizeLevelplanImportRowsBase
@@ -13415,7 +13416,9 @@ function readLevelplanGoalBody(body) {
   const rookie = String(body?.rookieGoalText || "").trim().slice(0, 500);
   const operator = String(body?.operatorGoalText || "").trim().slice(0, 500);
   const streetLegend = String(body?.streetLegendGoalText || "").trim().slice(0, 500);
-  return { text, rookie, operator, streetLegend };
+  const hasTrainingWz = body != null && Object.prototype.hasOwnProperty.call(body, "trainingWz");
+  const trainingWz = hasTrainingWz ? String(body.trainingWz || "").trim().slice(0, 40) : "";
+  return { text, rookie, operator, streetLegend, trainingWz };
 }
 
 app.post("/api/teacher/level-plan-catalogs/:id/topics", isTeacher, async (req, res) => {
@@ -13509,7 +13512,14 @@ app.post(
         "SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_order FROM level_check_goals WHERE level_check_id = $1",
         [topic.id]
       );
-      const trainingWz = trainingWzForTopicGoal(topic.name, g.text);
+      const resolved = resolveTrainingWz(topic.name, g.text, g.trainingWz);
+      if (!resolved.ok) {
+        return res.json({
+          success: false,
+          message: "Training-Schlüssel ungültig. Beispiel: qg-06."
+        });
+      }
+      const trainingWz = resolved.value;
       const ins = await pool.query(
         `INSERT INTO level_check_goals (
            school_id, level_check_id, goal_text, sort_order,
@@ -13576,7 +13586,14 @@ app.patch(
         cur.rows[0].level_check_id
       ]);
       const topicName = topicMeta.rows[0]?.name || "";
-      const trainingWz = trainingWzForTopicGoal(topicName, g.text);
+      const resolved = resolveTrainingWz(topicName, g.text, g.trainingWz);
+      if (!resolved.ok) {
+        return res.json({
+          success: false,
+          message: "Training-Schlüssel ungültig. Beispiel: qg-06."
+        });
+      }
+      const trainingWz = resolved.value;
       await pool.query(
         `UPDATE level_check_goals
          SET goal_text = $1, rookie_goal_text = $2, operator_goal_text = $3,
@@ -13603,6 +13620,7 @@ app.post("/api/teacher/training-wz/sync", isTeacher, async (req, res) => {
   try {
     await assignTrainingGoalIds(pool);
     await assignPotenzenGoalIds(pool);
+    await ensureQuadratischeMission6(pool);
     await assignQuadratischeGoalIds(pool);
     await assignTrigonometrieGoalIds(pool);
     await assignPythagorasGoalIds(pool);

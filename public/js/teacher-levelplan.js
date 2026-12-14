@@ -174,6 +174,10 @@
             <textarea data-lp-field="streetLegend" maxlength="500" placeholder="Ich kann …" ${dis}>${escapeHtml(d.streetLegend || "")}</textarea>
           </label>
         </div>
+        <label>Training-Schlüssel
+          <input type="text" maxlength="40" data-lp-field="trainingWz" value="${escapeHtml(d.trainingWz || "")}" placeholder="z. B. qg-06" autocomplete="off" spellcheck="false" ${dis}>
+        </label>
+        <p class="hint">Was-Ziel im Trainingscenter, zum Beispiel <code>qg-06</code>. Leer lassen, wenn der Name schon bekannt ist – „Fit für die Klassenarbeit?“ wird dann automatisch qg-06.</p>
         <div class="lp-form-actions">
           <button type="button" class="kr-practice-btn" data-lp-save-editor ${dis}>${state.savingEditor ? "Speichern…" : escapeHtml(saveLabel)}</button>
           <button type="button" class="kr-practice-btn kr-practice-btn--ghost" data-lp-cancel-editor ${dis}>Abbrechen</button>
@@ -541,7 +545,8 @@
         text: String(d.text || "").trim(),
         rookieGoalText: String(d.rookie || "").trim(),
         operatorGoalText: String(d.operator || "").trim(),
-        streetLegendGoalText: String(d.streetLegend || "").trim()
+        streetLegendGoalText: String(d.streetLegend || "").trim(),
+        trainingWz: String(d.trainingWz || "").trim()
       };
       if (!body.text) return fail("Bitte einen Namen für das Unterthema eingeben.");
       if (!body.rookieGoalText || !body.operatorGoalText || !body.streetLegendGoalText) {
@@ -646,7 +651,8 @@
             text: found.goal.text || "",
             rookie: found.goal.rookieGoalText || "",
             operator: found.goal.operatorGoalText || "",
-            streetLegend: found.goal.streetLegendGoalText || ""
+            streetLegend: found.goal.streetLegendGoalText || "",
+            trainingWz: found.goal.trainingWz || ""
           }
         });
       })
