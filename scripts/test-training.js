@@ -26,6 +26,7 @@ import {
   QG_CITY,
   QG_GOAL_ASSIGNMENTS,
   QG_LEVEL_TEXTS,
+  QG_MISSION6,
   QG_THEMA,
   TRAINING_ASSIGN_TOPIC,
   TRAINING_GOAL_ASSIGNMENTS,
@@ -69,6 +70,7 @@ import {
   assignPythagorasLevelTexts,
   assignQuadratischeGoalIds,
   assignQuadratischeLevelTexts,
+  ensureQuadratischeMission6,
   assignTrainingGoalIds,
   assignTrigonometrieGoalIds,
   assignTrigonometrieLevelTexts,
@@ -150,9 +152,10 @@ const quadratErwartet = [
   [2, "qg-02", "Rein quadratische Gleichungen", "quadratische-gleichungen/rein-quadratische-gleichungen/"],
   [3, "qg-03", "Satz vom Nullprodukt", "quadratische-gleichungen/satz-vom-nullprodukt/"],
   [4, "qg-04", "Quadratische Ergänzung", "quadratische-gleichungen/quadratische-ergaenzung/"],
-  [5, "qg-05", "Lösungsformel", "quadratische-gleichungen/loesungsformel/"]
+  [5, "qg-05", "Lösungsformel", "quadratische-gleichungen/loesungsformel/"],
+  [6, "qg-06", "Fit für die Klassenarbeit?", "quadratische-gleichungen/ueben-klassenarbeit/"]
 ];
-assert.equal(quadratische.length, 5);
+assert.equal(quadratische.length, 6);
 assert.deepEqual(
   quadratische.map((item) => [item.n, item.wz, item.name, item.url]),
   quadratErwartet
@@ -161,7 +164,7 @@ assert.equal(
   quadratische.some((item) => String(item.url).includes("quadratische-gleichungen/quadratische-gleichungen")),
   false
 );
-assert.equal(wzForThema("quadratische-gleichungen").size, 5);
+assert.equal(wzForThema("quadratische-gleichungen").size, 6);
 assert.equal(QG_THEMA, "quadratische-gleichungen");
 for (const wz of wzForThema("quadratische-gleichungen")) {
   assert.equal(wzForThema("funktionen").has(wz), false);
@@ -600,6 +603,10 @@ assert.equal(cityQuadrat.includes("h="), false);
 assert.equal(cityQuadrat.includes("k=10"), false);
 assert.equal(cityQuadrat.includes("d=funktionen"), false);
 assert.equal(cityQuadrat.includes("d=potenzen"), false);
+assert.equal(
+  cityUrl(TOKEN, "3", haltForStoredWz(quadratische, "qg-06").n, QG_CITY),
+  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=9&d=quadratische-gleichungen&h=6`
+);
 assert.equal(cityMapLabel(QG_THEMA), "Stadtkarte öffnen");
 assert.equal(cityMapLabel(POTENZEN_THEMA), "Trainingscenter öffnen");
 assert.equal(cityMapLabel("funktionen"), "Stadtkarte öffnen");
@@ -1327,6 +1334,8 @@ assert.equal(qgAssign[1].params.includes("qg-02"), true);
 assert.equal(qgAssign[1].params.includes("qg-03"), true);
 assert.equal(qgAssign[1].params.includes("qg-04"), true);
 assert.equal(qgAssign[1].params.includes("qg-05"), true);
+assert.equal(qgAssign[1].params.includes("qg-06"), true);
+assert.equal(qgAssign[1].params.includes("fit für die klassenarbeit?"), true);
 assert.equal(qgAssign[1].params.includes("rein quadratische gleichungen"), true);
 assert.equal(qgAssign[1].params.includes("satz vom nullprodukt"), true);
 assert.equal(qgAssign[1].params.includes("quadratische ergänzung"), true);
@@ -1334,6 +1343,10 @@ assert.equal(qgAssign[1].params.includes("lösungsformel"), true);
 assert.equal(qgAssign[1].params.includes("qg-01"), true);
 assert.equal(qgAssign[1].params.includes("binomische formeln"), true);
 assert.equal(trainingWzForTopicGoal("Quadratische Gleichungen", "Binomische Formeln"), "qg-01");
+assert.equal(
+  trainingWzForTopicGoal("Quadratische Gleichungen", "Fit für die Klassenarbeit?"),
+  "qg-06"
+);
 assert.equal(trainingWzForTopicGoal("Quadratische Gleichungen", "Rein quadratische Gleichungen"), "qg-02");
 assert.equal(trainingWzForTopicGoal("Binomische Formeln", "Binomische Formeln"), "qg-01");
 assert.equal(trainingWzForTopicGoal("Quadratische Gleichungen", "Unbekannt"), null);
@@ -1342,11 +1355,24 @@ assert.equal(qgAssign[1].params.includes("pw-01"), false);
 assert.match(qgAssign[1].sql, /SET training_wz = m\.wz/);
 assert.doesNotMatch(qgAssign[1].sql, /training_wz IS NULL/);
 assert.equal(BINOM_GOAL_ASSIGNMENTS.length, 1);
-assert.equal(QG_GOAL_ASSIGNMENTS.length, 5);
+assert.equal(QG_GOAL_ASSIGNMENTS.length, 6);
 assert.deepEqual(
   QG_GOAL_ASSIGNMENTS.map(([wz]) => wz),
-  ["qg-01", "qg-02", "qg-03", "qg-04", "qg-05"]
+  ["qg-01", "qg-02", "qg-03", "qg-04", "qg-05", "qg-06"]
 );
+const qgMission = await captureAssign(ensureQuadratischeMission6);
+assert.equal(qgMission.length, 2);
+assert.match(qgMission[0].sql, /INSERT INTO level_check_goals/);
+assert.match(qgMission[1].sql, /UPDATE level_check_goals/);
+assert.equal(qgMission[0].params[0], QG_ASSIGN_TOPIC);
+assert.equal(qgMission[0].params.includes(QG_MISSION6.name), true);
+assert.equal(qgMission[0].params.includes(QG_MISSION6.rookie), true);
+assert.equal(qgMission[0].params.includes(QG_MISSION6.operator), true);
+assert.equal(qgMission[0].params.includes(QG_MISSION6.streetLegend), true);
+assert.equal(qgMission[0].params.includes("qg-06"), true);
+assert.equal(qgMission[1].params.includes(QG_MISSION6.rookie), true);
+assert.doesNotMatch(qgMission[0].sql, /level_check_marks/);
+assert.doesNotMatch(qgMission[1].sql, /binomische formeln/i);
 for (const [wz, name] of BINOM_GOAL_ASSIGNMENTS) {
   assert.equal(quadratische.find((item) => item.wz === wz).name, name);
 }
@@ -1653,6 +1679,23 @@ const pensum = pensumText(
   }
 );
 assert.equal(pensum, "Operator: 1 von 2");
+const pensumSechs = pensumText(
+  Array.from({ length: 6 }, () => ({
+    levels: levels({ safe: true }, { safe: false }, { safe: false })
+  })),
+  "3",
+  (total, key) => {
+    assert.equal(total, 6);
+    assert.equal(key, "3");
+    const rules = { rookie: 1, operator: 0.8, street_legend: 0 };
+    return {
+      rookie: Math.ceil(total * rules.rookie),
+      operator: Math.ceil(total * rules.operator),
+      street_legend: Math.ceil(total * rules.street_legend)
+    };
+  }
+);
+assert.equal(pensumSechs, "Operator: 0 von 5");
 const full = pensumText(
   [{ levels: levels({ safe: true }, { safe: true }, { safe: false }) }],
   "3",
