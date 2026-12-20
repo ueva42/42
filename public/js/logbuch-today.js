@@ -345,16 +345,29 @@
     return hint.targetGradeLabel ? `Zielnote ${hint.targetGradeLabel}` : "";
   }
 
+  function fachKachel(subject) {
+    const slug = String(subject || "")
+      .toLowerCase()
+      .replace(/ä/g, "ae")
+      .replace(/ö/g, "oe")
+      .replace(/ü/g, "ue")
+      .replace(/ß/g, "ss");
+    if (slug.includes("mathe")) return "fach-mathe";
+    if (slug.includes("physik")) return "fach-physik";
+    if (slug.includes("englisch")) return "fach-englisch";
+    return "fach-fallback";
+  }
+
+  function subjectLineIcon(subject, group) {
+    const visual = subjectVisual(subject);
+    return `<span class="student-section-icon hub-line-icon-wrap" aria-hidden="true">${subjectGlyph(group ? "group" : visual.icon)}</span>`;
+  }
+
   function renderSubjectTile({ subject, time, hint, cta, nav, query, done, group }) {
     const ui = UI();
     const visual = subjectVisual(subject);
     const accent = visual.accent;
-    const artSrc = window.LogbuchVisuals?.subjectIconSrc(subject) || "";
-    const art = artSrc
-      ? `<div class="dashboard-card__artwork hub-tile-art" data-fit="cover" aria-hidden="true">
-          <img class="dashboard-card__hero" src="${ui.escapeHtml(artSrc)}" alt="" loading="lazy" decoding="async" style="--art-position: center right">
-        </div>`
-      : `<span class="today-subject-tile__glyph" aria-hidden="true">${subjectGlyph(group ? "group" : visual.icon)}</span>`;
+    const kachel = fachKachel(subject);
     const title = ui.escapeHtml(subject || "Lernzeit");
     const timeHtml = time ? `<span class="today-subject-tile__time">${ui.escapeHtml(time)}</span>` : "";
     const hintHtml = hint
@@ -367,10 +380,11 @@
     const ctaHtml = cta
       ? `<span class="today-subject-tile__cta">${ui.escapeHtml(cta)} <span class="hub-tile-arrow" aria-hidden="true">→</span></span>`
       : "";
-    const tileClass = `today-subject-tile hub-tile hub-tile-sm dashboard-card app-card hub-accent-${accent}${done ? " is-done" : ""}${artSrc ? " today-subject-tile--has-art" : ""}`;
+    const tileClass = `today-subject-tile hub-tile hub-tile-sm dashboard-card app-card hub-accent-${accent}${done ? " is-done" : ""}`;
     const inner = `
-      ${art}
+      <span class="hub-tile-photo" aria-hidden="true"></span>
       <span class="today-subject-tile__copy hub-tile-content">
+        ${subjectLineIcon(subject, group)}
         ${timeHtml}
         <span class="today-subject-tile__title">${title}</span>
         ${hintHtml}
@@ -379,11 +393,12 @@
       </span>`;
 
     if (!nav) {
-      return `<article class="${tileClass}">${inner}</article>`;
+      return `<article class="${tileClass}" data-kachel="${ui.escapeHtml(kachel)}">${inner}</article>`;
     }
     return `
       <button type="button"
         class="${tileClass}"
+        data-kachel="${ui.escapeHtml(kachel)}"
         data-nav="${ui.escapeHtml(nav)}"
         data-query="${ui.escapeHtml(query || "")}">
         ${inner}
@@ -454,10 +469,11 @@
 
     return `
       <section class="today-overview" aria-label="Mein Tag">
-        <article class="today-overview-hero">
+        <article class="today-overview-hero" data-kachel="banner-tag">
+          <span class="hub-tile-photo" aria-hidden="true"></span>
           <div class="today-overview-hero__content">
-            <div class="today-overview-hero__icon" aria-hidden="true">
-              <img src="/icons/student/png/mein-tag.png" alt="" aria-hidden="true">
+            <div class="today-overview-hero__icon hub-line-icon-wrap" aria-hidden="true">
+              <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             </div>
             <div class="today-overview-hero__copy">
               <p class="today-overview-hero__eyebrow">Mein Tag</p>
@@ -468,9 +484,6 @@
           <div class="today-overview-hero__nav">
             <button type="button" class="today-arrow" data-dir="prev" aria-label="Vorheriger Tag">‹</button>
             <button type="button" class="today-arrow" data-dir="next" aria-label="Nächster Tag">›</button>
-          </div>
-          <div class="today-overview-hero__visual" aria-hidden="true">
-            <img src="/icons/student/hero/mein-tag-hero.png?v=6" alt="" aria-hidden="true" loading="lazy">
           </div>
         </article>
       </section>`;

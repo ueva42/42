@@ -121,6 +121,29 @@ body {
   max-width: 100vw;
 }
 
+/* ---------- Kachelbilder (Dateiname hier tauschen) ----------
+   Eigene Fotos: /assets/glas-look/kacheln/app-….webp
+   Fehlt ein Foto, steht hier das Ersatzbild aus /assets/glas-look/. */
+:root {
+  --kachel-mein-tag: url("/assets/glas-look/kacheln/app-mein-tag.webp");
+  --kachel-ueben-zu-hause: url("/assets/glas-look/kacheln/app-ueben-zu-hause.webp");
+  --kachel-lernstand: url("/assets/glas-look/kacheln/app-lernstand.webp");
+  --kachel-zielsetzung: url("/assets/glas-look/kacheln/app-zielsetzung.webp");
+  --kachel-hausaufgaben: url("/assets/glas-look/kacheln/app-hausaufgaben.webp");
+  --kachel-checks: url("/assets/glas-look/kacheln/app-checks.webp");
+  --kachel-materialschrank: url("/assets/glas-look/kacheln/app-materialschrank.webp");
+  --kachel-gruppenarbeit: url("/assets/glas-look/kacheln/app-gruppenarbeit.webp");
+  --kachel-meine-woche: url("/assets/glas-look/kacheln/app-meine-woche.webp");
+  --kachel-taktik-deck: url("/assets/glas-look/kacheln/app-taktik-deck.webp");
+  --kachel-logic-coach: url("/assets/glas-look/kacheln/app-logic-coach.webp");
+  --kachel-banner-tag: url("/assets/glas-look/kacheln/app-banner-tag.webp");
+  --kachel-fach-mathe: url("/assets/glas-look/kacheln/app-fach-mathe.webp");
+  --kachel-fach-physik: url("/assets/glas-look/kacheln/app-fach-physik.webp");
+  --kachel-fach-englisch: url("/assets/glas-look/kacheln/app-fach-englisch.webp");
+  --kachel-fach-fallback: url("/assets/glas-look/strasse.webp");
+  --kachel-overlay: linear-gradient(90deg, rgba(10, 12, 22, 0.92) 0%, rgba(10, 12, 22, 0.75) 40%, rgba(10, 12, 22, 0.15) 100%);
+}
+
 /* ---------- Hintergrund ---------- */
 body.student-app,
 body.td-shell,
@@ -800,5 +823,246 @@ img, svg, video, canvas, table, .student-shell, .td-main, .login-shell, .login-p
   .td-tabs {
     max-width: 100%;
     overflow-x: auto;
+  }
+}
+
+/* ---------- Foto-Kacheln im Glas-Look ---------- */
+.hub-tile[data-kachel],
+.today-overview-hero[data-kachel] {
+  position: relative !important;
+  background: #0a0c16 !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: var(--g-shadow) !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  transition: transform 0.4s ease, box-shadow 0.4s ease !important;
+}
+
+.hub-tile-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  transform: scale(1);
+  transition: transform 0.4s ease;
+  pointer-events: none;
+}
+
+.hub-tile[data-kachel="mein-tag"] .hub-tile-photo,
+.today-overview-hero[data-kachel="mein-tag"] .hub-tile-photo { background-image: var(--kachel-mein-tag); }
+.hub-tile[data-kachel="ueben-zu-hause"] .hub-tile-photo { background-image: var(--kachel-ueben-zu-hause); }
+.hub-tile[data-kachel="lernstand"] .hub-tile-photo { background-image: var(--kachel-lernstand); }
+.hub-tile[data-kachel="zielsetzung"] .hub-tile-photo { background-image: var(--kachel-zielsetzung); }
+.hub-tile[data-kachel="hausaufgaben"] .hub-tile-photo { background-image: var(--kachel-hausaufgaben); }
+.hub-tile[data-kachel="checks"] .hub-tile-photo { background-image: var(--kachel-checks); }
+.hub-tile[data-kachel="materialschrank"] .hub-tile-photo { background-image: var(--kachel-materialschrank); }
+.hub-tile[data-kachel="gruppenarbeit"] .hub-tile-photo { background-image: var(--kachel-gruppenarbeit); }
+.hub-tile[data-kachel="meine-woche"] .hub-tile-photo { background-image: var(--kachel-meine-woche); }
+.hub-tile[data-kachel="taktik-deck"] .hub-tile-photo { background-image: var(--kachel-taktik-deck); }
+.hub-tile[data-kachel="logic-coach"] .hub-tile-photo { background-image: var(--kachel-logic-coach); }
+.today-overview-hero[data-kachel="banner-tag"] .hub-tile-photo { background-image: var(--kachel-banner-tag); }
+.hub-tile[data-kachel="fach-mathe"] .hub-tile-photo { background-image: var(--kachel-fach-mathe); }
+.hub-tile[data-kachel="fach-physik"] .hub-tile-photo { background-image: var(--kachel-fach-physik); }
+.hub-tile[data-kachel="fach-englisch"] .hub-tile-photo { background-image: var(--kachel-fach-englisch); }
+.hub-tile[data-kachel="fach-fallback"] .hub-tile-photo { background-image: var(--kachel-fach-fallback); }
+
+.hub-tile[data-kachel]::before,
+.today-overview-hero[data-kachel]::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: var(--kachel-overlay) !important;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+  width: auto !important;
+  height: auto !important;
+  top: 0 !important;
+}
+
+.hub-tile[data-kachel]::after,
+.today-overview-hero[data-kachel]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--g-shine);
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 2;
+}
+
+.hub-tile[data-kachel] > *,
+.today-overview-hero[data-kachel] > * {
+  position: relative;
+  z-index: 3;
+}
+
+.hub-tile[data-kachel] .hub-tile-photo,
+.today-overview-hero[data-kachel] .hub-tile-photo {
+  position: absolute;
+  z-index: 0;
+}
+
+.hub-tile[data-kachel]:hover,
+.today-subject-tile[data-kachel]:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+
+.hub-tile[data-kachel]:hover .hub-tile-photo,
+.today-overview-hero[data-kachel]:hover .hub-tile-photo {
+  transform: scale(1.04);
+}
+
+article.today-subject-tile[data-kachel]:hover {
+  transform: none !important;
+}
+
+.hub-tile[data-kachel] .hub-tile-content,
+.hub-tile[data-kachel] .today-subject-tile__copy {
+  max-width: min(62%, 28rem);
+}
+
+.hub-line-icon-wrap,
+.hub-tile[data-kachel] .student-section-icon,
+.today-overview-hero .today-overview-hero__icon.hub-line-icon-wrap,
+.today-subject-tile .hub-line-icon-wrap {
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px !important;
+  display: grid !important;
+  place-items: center;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--g-line2);
+  color: #fff;
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+.hub-line-icon,
+.hub-line-icon-wrap svg,
+.today-subject-tile .hub-line-icon-wrap svg {
+  width: 30px !important;
+  height: 30px !important;
+  display: block;
+  stroke: #fff;
+  fill: none;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.today-overview-hero[data-kachel] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 132px;
+  padding: 20px 22px 18px;
+}
+
+.today-overview-hero[data-kachel] .today-overview-hero__content,
+.today-overview-hero[data-kachel] .today-overview-hero__nav {
+  position: relative;
+  z-index: 3;
+}
+
+.today-overview-hero[data-kachel] .today-overview-hero__visual {
+  display: none !important;
+}
+
+.today-subject-tile__cta {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  font: 700 italic 16px var(--f-display) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+
+.today-subject-tile__time {
+  color: var(--g-muted) !important;
+}
+
+/* Erinnerungen + übrige Knöpfe */
+.today-app-btn:not(.today-app-btn--ghost),
+#plan-section .btn-primary.logbuch-submit,
+#check-section .btn-primary.logbuch-submit,
+#reflect-section .btn-primary.logbuch-submit,
+.ck-btn-go,
+.gm-primary,
+.sol-invite-btn--accept,
+.tam-save,
+body.admin-app .kr-practice-btn,
+body.admin-app .td-retry-btn {
+  background: var(--g-y) !important;
+  background-image: none !important;
+  color: #11131c !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  font: 700 italic 20px var(--f-display) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+.today-app-btn--ghost,
+#plan-section .logbuch-btn-ghost,
+.gm-ghost,
+.sol-invite-btn--decline {
+  background: rgba(255, 255, 255, 0.08) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+#reminderOptInYes {
+  width: auto !important;
+  min-width: 0;
+  padding: 10px 16px !important;
+}
+
+#reminderOptInLater {
+  width: auto !important;
+}
+
+.hub-identity-cta,
+.hub-identity-card:hover .hub-identity-cta {
+  color: #fff !important;
+}
+
+.hub-identity-cta span {
+  color: var(--g-y) !important;
+}
+
+.hub-progress-fill-xp,
+.xp-bar__fill,
+.today-dash__fill--cyan {
+  background: var(--g-y) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.hub-progress-track,
+.hub-xp-track,
+.xp-bar {
+  background: rgba(8, 10, 18, 0.62) !important;
+  border: 1px solid var(--g-line);
+}
+
+@media (max-width: 720px) {
+  .hub-tile[data-kachel] .hub-tile-content,
+  .hub-tile[data-kachel] .today-subject-tile__copy {
+    max-width: 82%;
+  }
+  .today-overview-hero[data-kachel] {
+    grid-template-columns: 1fr;
   }
 }
