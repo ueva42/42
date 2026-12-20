@@ -266,12 +266,25 @@
       <p class="ueben-muted">Zielnote setzen</p>`;
   }
 
+  function fachKachel(subject) {
+    const slug = String(subject || "")
+      .toLowerCase()
+      .replace(/ä/g, "ae")
+      .replace(/ö/g, "oe")
+      .replace(/ü/g, "ue")
+      .replace(/ß/g, "ss");
+    if (slug.includes("mathe")) return "fach-mathe";
+    if (slug.includes("physik")) return "fach-physik";
+    if (slug.includes("englisch")) return "fach-englisch";
+    return "fach-fallback";
+  }
+
   function renderEntryTile(entry, editable) {
     const ui = UI();
     const subject = entry.subject || "Fach";
     const hint = goalHint(entry);
     const done = !!entry.hasReflection;
-    const artSrc = window.LogbuchVisuals?.subjectIconSrc(subject) || "";
+    const kachel = fachKachel(subject);
     const accent = subjectAccent(subject);
 
     let cta = "Ansehen";
@@ -291,21 +304,16 @@
       }).toString();
     }
 
-    const art = artSrc
-      ? `<div class="dashboard-card__artwork hub-tile-art" data-fit="cover" aria-hidden="true">
-          <img class="dashboard-card__hero" src="${ui.escapeHtml(artSrc)}" alt="" loading="lazy" decoding="async" style="--art-position: center right">
-        </div>`
-      : "";
-
     return `
       <div class="ueben-entry-stack">
         <button type="button"
           class="today-subject-tile hub-tile hub-tile-sm dashboard-card app-card hub-accent-${accent}${
             done ? " is-done" : ""
-          }${artSrc ? " today-subject-tile--has-art" : ""}"
+          }"
+          data-kachel="${ui.escapeHtml(kachel)}"
           data-nav="${ui.escapeHtml(nav)}"
           data-query="${ui.escapeHtml(query)}">
-          ${art}
+          <span class="hub-tile-photo" aria-hidden="true"></span>
           <span class="today-subject-tile__copy hub-tile-content">
             <span class="today-subject-tile__time">${done ? "Abgeschlossen" : "Offen"}</span>
             <span class="today-subject-tile__title">${ui.escapeHtml(subject)}</span>

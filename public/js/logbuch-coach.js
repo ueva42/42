@@ -383,7 +383,7 @@
       <div class="logic-coach-backdrop" data-coach-action="close"></div>
       <section class="logic-coach-panel" role="dialog" aria-modal="true" aria-labelledby="logicCoachTitle">
         <header class="logic-coach-head">
-          <img src="/icons/student/png/logic-coach.png?v=1" alt="" width="48" height="48">
+          <span class="hub-line-icon-wrap" aria-hidden="true"><svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
           <h2 class="logic-coach-title" id="logicCoachTitle">Logic Coach</h2>
           <button type="button" class="logic-coach-close" data-coach-action="close" aria-label="Schließen">✕</button>
         </header>

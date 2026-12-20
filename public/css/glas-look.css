@@ -141,6 +141,10 @@ body {
   --kachel-fach-physik: url("/assets/glas-look/kacheln/app-fach-physik.webp");
   --kachel-fach-englisch: url("/assets/glas-look/kacheln/app-fach-englisch.webp");
   --kachel-fach-fallback: url("/assets/glas-look/strasse.webp");
+  --kachel-charakter: url("/assets/glas-look/werkhafen.webp");
+  --kachel-missionen: url("/assets/glas-look/industrie.webp");
+  --kachel-belohnungen: url("/assets/glas-look/store.webp");
+  --kachel-xp: url("/assets/glas-look/westkreuz.webp");
   --kachel-overlay: linear-gradient(90deg, rgba(10, 12, 22, 0.92) 0%, rgba(10, 12, 22, 0.75) 40%, rgba(10, 12, 22, 0.15) 100%);
 }
 
@@ -159,10 +163,12 @@ body:has(.sidebar) {
   background-attachment: fixed !important;
 }
 
+body.student-app::before,
 body.student-app::after,
 body.td-shell::before,
 body.admin-app::before {
   display: none !important;
+  background-image: none !important;
 }
 
 body.student-app:has(#hub-section[style*="block"]),
@@ -868,6 +874,27 @@ img, svg, video, canvas, table, .student-shell, .td-main, .login-shell, .login-p
 .hub-tile[data-kachel="fach-physik"] .hub-tile-photo { background-image: var(--kachel-fach-physik); }
 .hub-tile[data-kachel="fach-englisch"] .hub-tile-photo { background-image: var(--kachel-fach-englisch); }
 .hub-tile[data-kachel="fach-fallback"] .hub-tile-photo { background-image: var(--kachel-fach-fallback); }
+.page-hero[data-kachel="mein-tag"] .hub-tile-photo,
+.plan-app-hero[data-kachel="mein-tag"] .hub-tile-photo { background-image: var(--kachel-banner-tag); }
+.page-hero[data-kachel="ueben-zu-hause"] .hub-tile-photo { background-image: var(--kachel-ueben-zu-hause); }
+.page-hero[data-kachel="lernstand"] .hub-tile-photo,
+.plan-app-hero[data-kachel="lernstand"] .hub-tile-photo { background-image: var(--kachel-lernstand); }
+.page-hero[data-kachel="zielsetzung"] .hub-tile-photo,
+.plan-app-hero[data-kachel="zielsetzung"] .hub-tile-photo { background-image: var(--kachel-zielsetzung); }
+.page-hero[data-kachel="hausaufgaben"] .hub-tile-photo { background-image: var(--kachel-hausaufgaben); }
+.page-hero[data-kachel="checks"] .hub-tile-photo,
+.mcp-hero[data-kachel="checks"] .hub-tile-photo,
+.plan-app-hero[data-kachel="checks"] .hub-tile-photo { background-image: var(--kachel-checks); }
+.page-hero[data-kachel="materialschrank"] .hub-tile-photo { background-image: var(--kachel-materialschrank); }
+.page-hero[data-kachel="gruppenarbeit"] .hub-tile-photo,
+.plan-app-hero[data-kachel="gruppenarbeit"] .hub-tile-photo { background-image: var(--kachel-gruppenarbeit); }
+.page-hero[data-kachel="meine-woche"] .hub-tile-photo { background-image: var(--kachel-meine-woche); }
+.page-hero[data-kachel="taktik-deck"] .hub-tile-photo { background-image: var(--kachel-taktik-deck); }
+.page-hero[data-kachel="logic-coach"] .hub-tile-photo { background-image: var(--kachel-logic-coach); }
+.page-hero[data-kachel="charakter"] .hub-tile-photo { background-image: var(--kachel-charakter); }
+.page-hero[data-kachel="missionen"] .hub-tile-photo { background-image: var(--kachel-missionen); }
+.page-hero[data-kachel="belohnungen"] .hub-tile-photo { background-image: var(--kachel-belohnungen); }
+.page-hero[data-kachel="xp"] .hub-tile-photo { background-image: var(--kachel-xp); }
 
 .hub-tile[data-kachel]::before,
 .today-overview-hero[data-kachel]::before {
@@ -1065,4 +1092,97 @@ body.admin-app .td-retry-btn {
   .today-overview-hero[data-kachel] {
     grid-template-columns: 1fr;
   }
+}
+
+/* Innenseiten: Foto-Banner statt alter Neon-Symbolbilder */
+.page-hero[data-kachel],
+.plan-app-hero[data-kachel],
+.mcp-hero[data-kachel] {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: #0a0c16 !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+
+.page-hero[data-kachel] .hub-tile-photo,
+.plan-app-hero[data-kachel] .hub-tile-photo,
+.mcp-hero[data-kachel] .hub-tile-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.page-hero[data-kachel]::before,
+.plan-app-hero[data-kachel]::before,
+.mcp-hero[data-kachel]::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: var(--kachel-overlay) !important;
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.page-hero[data-kachel]::after,
+.plan-app-hero[data-kachel]::after,
+.mcp-hero[data-kachel]::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: var(--g-shine) !important;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 2;
+}
+
+.page-hero[data-kachel] > *:not(.hub-tile-photo),
+.plan-app-hero[data-kachel] > *:not(.hub-tile-photo),
+.mcp-hero[data-kachel] > *:not(.hub-tile-photo) {
+  position: relative;
+  z-index: 3;
+}
+
+.page-hero[data-kachel] .hub-tile-photo,
+.plan-app-hero[data-kachel] .hub-tile-photo,
+.mcp-hero[data-kachel] .hub-tile-photo {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0 !important;
+}
+
+.page-hero[data-kachel] .page-hero__content,
+.plan-app-hero[data-kachel] .plan-app-hero__content,
+.mcp-hero[data-kachel] .mcp-hero__content {
+  max-width: min(62%, 32rem);
+}
+
+.page-hero[data-kachel] .sol-hero__art,
+.page-hero[data-kachel] .page-hero__image,
+.plan-app-hero[data-kachel] .plan-app-hero__visual,
+.mcp-hero[data-kachel] .mcp-hero__img,
+.dashboard-card__hero,
+.page-hero__image,
+.sol-hero__img {
+  display: none !important;
+}
+
+.page-hero[data-kachel] .student-section-icon.hub-line-icon-wrap,
+.plan-app-hero[data-kachel] .plan-app-hero__icon.hub-line-icon-wrap {
+  margin-bottom: 12px;
+}
+
+.student-bottomnav-icon .hub-line-icon {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.logic-coach-head .hub-line-icon-wrap {
+  width: 44px;
+  height: 44px;
 }

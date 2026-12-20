@@ -368,7 +368,6 @@ window.LogbuchVisuals = {
   emptyState({ eyebrow, title, text, hint, heroSrc }) {
     return `
       <div class="student-card empty-state-card dashboard-card">
-        ${heroSrc ? `<img class="page-hero__image dashboard-card__hero" src="${this.escape(heroSrc)}" alt="" aria-hidden="true" onerror="this.style.display='none'">` : ""}
         <div class="card-content dashboard-card__content">
           ${eyebrow ? `<p class="empty-state-card__eyebrow">${this.escape(eyebrow)}</p>` : ""}
           <h3 class="empty-state-card__title">${this.escape(title)}</h3>

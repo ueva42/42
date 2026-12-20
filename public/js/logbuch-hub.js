@@ -803,7 +803,6 @@
               </div>
               <p class="hub-hero-hint" id="hubNextHint">${ui.escapeHtml(step.hint)}</p>
             </div>
-            ${featureVisual(DASHBOARD_HERO.hub)}
           </div>
 
           ${

@@ -703,10 +703,11 @@
     ].filter(Boolean);
 
     return `
-      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--check">
+      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--check" data-kachel="checks">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
         <div class="plan-app-hero__content">
-          <div class="plan-app-hero__icon" aria-hidden="true">
-            <img src="/icons/student/png/meine-checks.png" alt="" aria-hidden="true">
+          <div class="plan-app-hero__icon hub-line-icon-wrap" aria-hidden="true">
+            <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           </div>
           <div class="plan-app-hero__copy">
             <p class="plan-app-hero__eyebrow">Schritt 2 von 3 · Check</p>
@@ -720,9 +721,6 @@
                 : ""
             }
           </div>
-        </div>
-        <div class="plan-app-hero__visual" aria-hidden="true">
-          <img src="/icons/student/hero/meine-checks-hero.png?v=6" alt="" aria-hidden="true" loading="lazy">
         </div>
         <nav class="phase-rail" aria-label="Lernschritte">
           <span class="phase-rail__item is-done">1 · Tagesziel</span>

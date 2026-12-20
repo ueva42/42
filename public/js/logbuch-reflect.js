@@ -660,10 +660,11 @@
     const chips = [formatMetaLine(e), e.subject, who ? `für ${who}` : null].filter(Boolean);
 
     return `
-      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--reflect">
+      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--reflect" data-kachel="lernstand">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
         <div class="plan-app-hero__content">
-          <div class="plan-app-hero__icon" aria-hidden="true">
-            <img src="/icons/student/png/lernstand.png" alt="" aria-hidden="true">
+          <div class="plan-app-hero__icon hub-line-icon-wrap" aria-hidden="true">
+            <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
           </div>
           <div class="plan-app-hero__copy">
             <p class="plan-app-hero__eyebrow">Schritt 3 von 3 · Abschluss${who ? ` · ${ui.escapeHtml(who)}` : ""}</p>
@@ -677,9 +678,6 @@
                 : ""
             }
           </div>
-        </div>
-        <div class="plan-app-hero__visual" aria-hidden="true">
-          <img src="/icons/student/hero/lernstand-hero.png?v=6" alt="" aria-hidden="true" loading="lazy">
         </div>
         <nav class="phase-rail" aria-label="Lernschritte">
           <span class="phase-rail__item is-done">1 · Tagesziel</span>

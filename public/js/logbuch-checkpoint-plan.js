@@ -219,19 +219,13 @@
 
   function renderHero() {
     return `
-      <header class="mcp-hero">
+      <header class="mcp-hero" data-kachel="checks">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
         <div class="mcp-hero__content">
           <p class="mcp-kicker">Leistungsnachweise</p>
           <h2 class="mcp-hero__title">Meine Checks</h2>
           <p class="mcp-hero__sub">Behalte Tests, Klassenarbeiten und Levelchecks im Blick. Levelchecks zählen ohne Note.</p>
         </div>
-        <img
-          class="mcp-hero__img"
-          src="/icons/student/hero/meine-checks-hero.png?v=6"
-          alt=""
-          aria-hidden="true"
-          onerror="this.style.display='none'"
-        >
       </header>`;
   }
 

@@ -511,10 +511,11 @@
     const chips = (opts.chips || []).filter(Boolean);
     return `
       <div class="gm-app plan-app plan-app--accordion">
-        <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan">
+        <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan" data-kachel="gruppenarbeit">
+          <span class="hub-tile-photo" aria-hidden="true"></span>
           <div class="plan-app-hero__content">
-            <div class="plan-app-hero__icon" aria-hidden="true">
-              <img src="/icons/student/png/zielsetzung.png" alt="" aria-hidden="true">
+            <div class="plan-app-hero__icon hub-line-icon-wrap" aria-hidden="true">
+              <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </div>
             <div class="plan-app-hero__copy">
               ${stepLabel ? `<p class="plan-app-hero__eyebrow">${esc(stepLabel)}</p>` : `<p class="plan-app-hero__eyebrow">Laborarbeit</p>`}
@@ -528,9 +529,6 @@
                   : ""
               }
             </div>
-          </div>
-          <div class="plan-app-hero__visual" aria-hidden="true">
-            <img src="/icons/student/hero/zielsetzung-hero.png?v=6" alt="" aria-hidden="true" loading="lazy">
           </div>
           <div class="gm-hero-tools">
             <button type="button" class="gm-back" id="gmBackBtn" aria-label="Zurück">←</button>

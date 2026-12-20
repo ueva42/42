@@ -1772,10 +1772,11 @@
   function renderReadonlyHero(ui, dateLabel, entry) {
     const chips = [dateLabel, entry.timeslot, entry.subject].filter(Boolean);
     return `
-      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan">
+      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan" data-kachel="zielsetzung">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
         <div class="plan-app-hero__content">
-          <div class="plan-app-hero__icon" aria-hidden="true">
-            <img src="/icons/student/png/zielsetzung.png" alt="" aria-hidden="true">
+          <div class="plan-app-hero__icon hub-line-icon-wrap" aria-hidden="true">
+            <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
           </div>
           <div class="plan-app-hero__copy">
             <p class="plan-app-hero__eyebrow">Abgeschlossen · nur Ansicht</p>
@@ -1789,9 +1790,6 @@
                 : ""
             }
           </div>
-        </div>
-        <div class="plan-app-hero__visual" aria-hidden="true">
-          <img src="/icons/student/hero/zielsetzung-hero.png?v=6" alt="" aria-hidden="true" loading="lazy">
         </div>
       </article>`;
   }
@@ -2017,10 +2015,11 @@
     ].filter(Boolean);
 
     return `
-      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan">
+      <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan" data-kachel="zielsetzung">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
         <div class="plan-app-hero__content">
-          <div class="plan-app-hero__icon" aria-hidden="true">
-            <img src="/icons/student/png/zielsetzung.png" alt="" aria-hidden="true">
+          <div class="plan-app-hero__icon hub-line-icon-wrap" aria-hidden="true">
+            <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
           </div>
           <div class="plan-app-hero__copy">
             <p class="plan-app-hero__eyebrow">${
@@ -2046,9 +2045,6 @@
                 : ""
             }
           </div>
-        </div>
-        <div class="plan-app-hero__visual" aria-hidden="true">
-          <img src="/icons/student/hero/zielsetzung-hero.png?v=6" alt="" aria-hidden="true" loading="lazy">
         </div>
         <nav class="phase-rail" aria-label="Lernschritte">
           <span class="phase-rail__item is-active">1 · Tagesziel</span>
