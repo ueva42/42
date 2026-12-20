@@ -2,6 +2,10 @@
  * SRL-Logbuch – Lernstand als Strecke.
  * Eine Prozentzahl pro Thema, nur im Chip „Levelcheck“.
  * Offen, In Arbeit und Sicher speichern weiter über /api/student/levelcheck-mark.
+ *
+ * ANSICHTEN ändern: Liste LERNSTAND_VIEWS weiter unten.
+ * ÜBERSICHTS-KACHELN ändern: Funktion renderLernstandOverview().
+ * Die Hülle mit den zwei Rädern liegt in public/js/spielfeld.js.
  */
 (function () {
   const TIER_META = [
@@ -433,6 +437,21 @@
 
   const HINT_KEY = "sol-levelplan-hint";
   const TIER_ACCENT = { rookie: "var(--rk)", operator: "var(--op)", street_legend: "var(--sl)" };
+
+  /**
+   * Ansichten der Lernstand-Seite (höchstens 7 inkl. Übersicht).
+   * id = intern, slug = Adresse (#route), title = Name im Rad, icon = Symbol.
+   * Inhalt der Ansicht: renderBody() weiter unten, Abschnitt mit data-view.
+   */
+  const LERNSTAND_VIEWS = [
+    { id: "uebersicht", slug: "", title: "Übersicht", icon: "ueb" },
+    { id: "route", slug: "route", title: "Route", icon: "route" },
+    { id: "jetzt-dran", slug: "jetzt-dran", title: "Jetzt dran", icon: "jetzt" },
+    { id: "pensum", slug: "pensum", title: "Pensum", icon: "pensum" },
+    { id: "missionen", slug: "missionen", title: "Missionen", icon: "mis" },
+    { id: "logbuch", slug: "logbuch", title: "Logbuch", icon: "log" },
+    { id: "levelchecks", slug: "levelchecks", title: "Levelchecks", icon: "lc" }
+  ];
   const lcResultSaveTimers = {};
   let sheetKeyHandler = null;
   let ignorePercentBlur = false;
@@ -1813,34 +1832,158 @@
       </section>`;
   }
 
+  function wrapView(id, html) {
+    return `<section class="spielfeld-view" data-view="${escapeHtml(id)}">${html || ""}</section>`;
+  }
+
+  function renderSpielfeldHead(thema, progress, model) {
+    const subject = state.selectedSubject || "";
+    const kicker = subject ? `Mein Lernstand · ${subject}` : "Mein Lernstand";
+    const title = thema?.name || "Mein Lernstand";
+    const filters = thema && progress ? renderBar(thema, progress, { hideKa: !!model }) : "";
+    return `
+      <header class="spielfeld-head" data-kachel="lernstand">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
+        <div class="spielfeld-head__row">
+          <div>
+            <span class="g-kicker">${escapeHtml(kicker)}</span>
+            <h1 class="spielfeld-head__title">${escapeHtml(title)}</h1>
+          </div>
+          <div class="spielfeld-head__where" data-spielfeld-where>Übersicht</div>
+        </div>
+        ${filters ? `<div class="spielfeld-head__filters">${filters}</div>` : ""}
+      </header>`;
+  }
+
+  function overviewPensumFields(thema, progress) {
+    const total = (thema?.goals || []).length;
+    const rules = progress.hasTarget
+      ? window.LOGBUCH?.getGradeRequirements?.(progress.targetGrade)
+      : null;
+    return markTiers()
+      .map((tier) => {
+        const sicher = tierCounts(thema, tier.id).sicher;
+        const ratio = rules ? Number(rules[tier.id]) || 0 : 1;
+        const needed = progress.hasTarget ? Math.ceil(total * ratio) : total;
+        const free = progress.hasTarget && needed <= 0;
+        const count = free
+          ? "freiwillig"
+          : needed < total
+            ? `${sicher} / ${total} · ${needed} nötig`
+            : `${sicher} / ${total}`;
+        const cls = tier.id === "operator" ? "op" : tier.id === "street_legend" ? "sl" : "rk";
+        const name = tier.id === "street_legend" ? "Legend" : tier.label;
+        return `<div class="${cls}"><b>${escapeHtml(name)}</b><span>${escapeHtml(count)}</span></div>`;
+      })
+      .join("");
+  }
+
+  function logbuchSicherCount(thema) {
+    const goals = thema?.goals || [];
+    const tiers = markTiers();
+    let sicher = 0;
+    let total = 0;
+    for (const goal of goals) {
+      for (const tier of tiers) {
+        total += 1;
+        if (tierStatus(goal, tier.id) === "sicher") sicher += 1;
+      }
+    }
+    return { sicher, total };
+  }
+
+  /**
+   * Kacheln der Übersicht. Nur vorhandene Lernstand-Daten.
+   * Texte, Zahlen und Links hier ändern.
+   */
+  function renderLernstandOverview(thema, progress, model) {
+    if (!model) {
+      return `<p class="lp-empty">Für dieses Thema gibt es noch keine Missionen.</p>`;
+    }
+    const goal = model.goals[model.cur] || model.goals[0];
+    const tier = markTiers().find((entry) => entry.id === model.focus?.id) || null;
+    const raw = tier && goal ? model.statusOf(goal, tier.id) : "sicher";
+    const status = STATUS_META[raw] ? raw : "offen";
+    const statusLabel = tier ? STATUS_META[status].label : "Sicher";
+    const meta = [
+      tier ? tier.label : "",
+      statusLabel,
+      `Mission ${model.cur + 1} von ${model.goals.length}`
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const url = goal ? trainingForGoal(thema, goal)?.trainingUrl || "" : "";
+    const train = url
+      ? `<a class="spielfeld-go" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten →</a>`
+      : `<button type="button" class="spielfeld-go" data-spielfeld-go="jetzt-dran">Jetzt dran →</button>`;
+    const ka = kaDaysChip(thema);
+    const kaText = ka ? `${ka.label} ${ka.value}` : "";
+    const planText = model.plan?.showPin ? `Plan: Mission ${model.plan.planIndex + 1}` : "";
+    const routeLead = [kaText, planText].filter(Boolean).join(" · ");
+    const pensumTitle = progress.hasTarget ? `Pensum Note ${progress.targetGradeLabel}` : "Pensum";
+    const log = logbuchSicherCount(thema);
+    return `
+      <div class="spielfeld-grid">
+        <div class="g-panel spielfeld-tile hot">
+          <span class="g-kicker">Jetzt dran</span>
+          <h3>${escapeHtml(goal?.text || "Mission")}</h3>
+          <p>${escapeHtml(meta)}</p>
+          <div>${train}</div>
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Route</span>
+          <div class="spielfeld-big">${model.cur + 1}<small> / ${model.goals.length} Missionen</small></div>
+          ${routeLead ? `<p>${escapeHtml(routeLead)}</p>` : `<p>Dein Weg durch die Missionen.</p>`}
+          <button type="button" class="spielfeld-link" data-spielfeld-go="route">Route ansehen</button>
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">${escapeHtml(pensumTitle)}</span>
+          <div class="spielfeld-lv">${overviewPensumFields(thema, progress)}</div>
+          <button type="button" class="spielfeld-link" data-spielfeld-go="pensum">Pensum ansehen</button>
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Logbuch</span>
+          <div class="spielfeld-big">${log.sicher}<small> von ${log.total} Stufen sicher</small></div>
+          <p>Trag ein, was du schon kannst.</p>
+          <button type="button" class="spielfeld-link" data-spielfeld-go="logbuch">Logbuch öffnen</button>
+        </div>
+      </div>`;
+  }
+
   function renderBody() {
     const visuals = V();
     if (!state.data?.hasClass) {
-      return (
-        visuals?.emptyState({
-          title: "Dir ist noch keine Klasse zugeordnet.",
-          text: "Bitte wende dich an deine Lehrkraft.",
-          heroSrc: ""
-        }) || ""
-      );
+      return `
+        ${renderSpielfeldHead(null, null, null)}
+        ${
+          visuals?.emptyState({
+            title: "Dir ist noch keine Klasse zugeordnet.",
+            text: "Bitte wende dich an deine Lehrkraft.",
+            heroSrc: ""
+          }) || ""
+        }`;
     }
     if (!subjectsWithData().length) {
-      return (
-        visuals?.emptyState({
-          title: "Noch keine Klassenarbeit geplant.",
-          text: "Hier erscheinen nur Themen mit Klassenarbeit, Test oder ähnlichem Termin. Deine Lehrkraft legt die Termine im Checkpoint-Plan an."
-        }) || ""
-      );
+      return `
+        ${renderSpielfeldHead(null, null, null)}
+        ${
+          visuals?.emptyState({
+            title: "Noch keine Klassenarbeit geplant.",
+            text: "Hier erscheinen nur Themen mit Klassenarbeit, Test oder ähnlichem Termin. Deine Lehrkraft legt die Termine im Checkpoint-Plan an."
+          }) || ""
+        }`;
     }
     ensureSelection();
     const thema = selectedThema();
     if (!thema) {
-      return (
-        visuals?.emptyState({
-          title: "Noch kein Thema.",
-          text: "Für dieses Fach ist gerade kein Thema mit Termin ausgewählt."
-        }) || ""
-      );
+      return `
+        ${renderSpielfeldHead(null, null, null)}
+        ${
+          visuals?.emptyState({
+            title: "Noch kein Thema.",
+            text: "Für dieses Fach ist gerade kein Thema mit Termin ausgewählt."
+          }) || ""
+        }`;
     }
     const progress = computeTopicProgress(thema);
     const model = buildRouteModel(thema, progress);
@@ -1849,18 +1992,20 @@
     const missingLine = missing.length
       ? `<p class="lp-train-miss">Ohne Trainingsknopf: ${escapeHtml(missing.join(", "))}</p>`
       : "";
-    const strecke = model
-      ? `<div class="lp-cockpit${model.narrow ? " is-stack" : ""}">${renderRouteMap(thema, progress, model)}<div class="lp-deck">${renderJetzt(thema, model)}${renderPensum(thema, progress)}${renderMissionRail(thema, model)}</div></div>${renderLogbook(model)}`
-      : `<p class="lp-empty">Für dieses Thema gibt es noch keine Missionen.</p>`;
+    const emptyMissions = `<p class="lp-empty">Für dieses Thema gibt es noch keine Missionen.</p>`;
     return `
+      ${renderSpielfeldHead(thema, progress, model)}
       <div class="lp-top">
-        ${renderBar(thema, progress, { hideKa: !!model })}
         ${missingLine}
         ${renderLive()}
       </div>
-      ${strecke}
-      ${renderLevelchecks(thema)}
-      ${renderRedeem(thema)}
+      ${wrapView("uebersicht", renderLernstandOverview(thema, progress, model))}
+      ${wrapView("route", model ? renderRouteMap(thema, progress, model) : emptyMissions)}
+      ${wrapView("jetzt-dran", model ? renderJetzt(thema, model) : emptyMissions)}
+      ${wrapView("pensum", renderPensum(thema, progress))}
+      ${wrapView("missionen", model ? renderMissionRail(thema, model) : emptyMissions)}
+      ${wrapView("logbuch", model ? renderLogbook(model) : emptyMissions)}
+      ${wrapView("levelchecks", `${renderLevelchecks(thema)}${renderRedeem(thema)}`)}
       ${renderOverlay()}`;
   }
 
@@ -1873,6 +2018,7 @@
     state.focusSelect = { goalId: String(goalId), src: src || "" };
     state.focusGoalId = null;
     closeOverlay();
+    window.Spielfeld?.showView("jetzt-dran", { push: true, animate: false, scroll: false });
     render();
   }
 
@@ -1896,7 +2042,9 @@
       target?.focus();
     }
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    root.querySelector(".lp-now")?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    if (window.Spielfeld?.currentView?.() === "jetzt-dran") {
+      root.querySelector(".lp-now")?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
   }
 
   function render() {
@@ -1914,8 +2062,19 @@
       root.innerHTML = `<div class="logbuch-msg logbuch-msg-error">Levelplan konnte nicht geladen werden.</div>`;
       return;
     }
-    root.innerHTML = visuals?.pageShell(`<div class="lp-wrap">${renderBody()}</div>`) || "";
+    if (state.data?.hasClass && subjectsWithData().length) ensureSelection();
+    const thema = selectedThema();
+    const progress = thema ? computeTopicProgress(thema) : null;
+    const model = thema && progress ? buildRouteModel(thema, progress) : null;
+    const views = model ? LERNSTAND_VIEWS : [];
+    window.Spielfeld?.mount({
+      section: "levelplan",
+      views,
+      defaultView: "uebersicht"
+    });
+    root.innerHTML = visuals?.pageShell(`<div class="lp-wrap spielfeld-page">${renderBody()}</div>`) || "";
     bindHandlers(root);
+    window.Spielfeld?.afterRender();
     restoreSelection(root, roadScroll);
     scrollFocusGoalIntoView();
     scrollOpenPanel();
@@ -2086,6 +2245,12 @@
         redeemTraining(state.redeemCode);
       });
     }
+
+    root.querySelectorAll("[data-spielfeld-go]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.Spielfeld?.showView(btn.getAttribute("data-spielfeld-go"), { push: true });
+      });
+    });
 
     root.querySelectorAll("[data-lp-help]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2611,5 +2776,5 @@
     return initPromise;
   }
 
-  window.LogbuchLevelplan = { init };
+  window.LogbuchLevelplan = { init, LERNSTAND_VIEWS };
 })();

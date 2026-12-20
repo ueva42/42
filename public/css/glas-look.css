@@ -1016,7 +1016,8 @@ img, svg, video, canvas, table, .student-shell, .td-main, .login-shell, .login-p
 .plan-app-hero[data-kachel="mein-tag"] .hub-tile-photo { background-image: var(--kachel-banner-tag); }
 .page-hero[data-kachel="ueben-zu-hause"] .hub-tile-photo { background-image: var(--kachel-ueben-zu-hause); }
 .page-hero[data-kachel="lernstand"] .hub-tile-photo,
-.plan-app-hero[data-kachel="lernstand"] .hub-tile-photo { background-image: var(--kachel-lernstand); }
+.plan-app-hero[data-kachel="lernstand"] .hub-tile-photo,
+.spielfeld-head[data-kachel="lernstand"] .hub-tile-photo { background-image: var(--kachel-lernstand); }
 .page-hero[data-kachel="zielsetzung"] .hub-tile-photo,
 .plan-app-hero[data-kachel="zielsetzung"] .hub-tile-photo { background-image: var(--kachel-zielsetzung); }
 .page-hero[data-kachel="hausaufgaben"] .hub-tile-photo { background-image: var(--kachel-hausaufgaben); }
@@ -2769,5 +2770,395 @@ body.student-app #hub-section {
   .hub-bub {
     opacity: 1;
     transform: rotate(var(--a)) translateY(calc(-1 * var(--R))) rotate(calc(-1 * var(--a))) scale(1);
+  }
+}
+
+/* ---------- Spielfeld: Unterseiten mit zwei Rädern ----------
+   Vorlage: docs/glas-look/menuerad-entwurf/spielfeld.html
+   Startseite (/student/hub) bleibt unberührt. */
+body.spielfeld-on .student-bottomnav {
+  display: none !important;
+}
+body.spielfeld-on .student-main {
+  padding-bottom: 150px !important;
+  overflow-x: hidden;
+}
+body.spielfeld-on #levelplan-section > .page-hero {
+  display: none !important;
+}
+body.spielfeld-on .spielfeld-coach-lift,
+body.spielfeld-on .logic-coach-fab,
+body.spielfeld-on .coach-fab {
+  bottom: calc(100px + env(safe-area-inset-bottom)) !important;
+}
+
+.spielfeld-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 0 8px;
+  min-width: 0;
+}
+.spielfeld-head {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin-bottom: 16px;
+  padding: 20px 24px 16px;
+  background: var(--g-glass);
+  border: 1px solid var(--g-line);
+  border-radius: var(--g-r);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 54px rgba(0, 0, 0, 0.38);
+}
+.spielfeld-head[data-kachel] .hub-tile-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+.spielfeld-head[data-kachel]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--kachel-overlay);
+  pointer-events: none;
+  z-index: 1;
+  border-radius: inherit;
+}
+.spielfeld-head[data-kachel]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--g-shine);
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 2;
+}
+.spielfeld-head > * {
+  position: relative;
+  z-index: 3;
+}
+.spielfeld-head__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.spielfeld-head__title {
+  display: block !important;
+  font: 700 italic 44px/1 var(--f-display);
+  text-transform: uppercase;
+  margin: 10px 0 0;
+  color: #fff;
+}
+.spielfeld-head__where {
+  font: 700 italic 24px var(--f-display);
+  text-transform: uppercase;
+  color: var(--g-y);
+  white-space: nowrap;
+}
+.spielfeld-head__filters {
+  margin-top: 14px;
+}
+.spielfeld-head__filters .lp-bar {
+  margin: 0;
+}
+.spielfeld-head__filters .lp-chip,
+.spielfeld-head__filters .lp-help {
+  white-space: nowrap;
+}
+.spielfeld-view {
+  display: none;
+}
+.spielfeld-view.is-on {
+  display: block;
+}
+.spielfeld-view.is-in {
+  animation: spielfeld-in 0.35s ease;
+}
+@keyframes spielfeld-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.spielfeld-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.spielfeld-tile {
+  padding: 20px 22px 18px;
+  overflow: hidden;
+}
+.spielfeld-tile.hot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  background: var(--g-stripe);
+  z-index: 2;
+}
+.spielfeld-tile h3 {
+  font: 700 italic 24px/1.1 var(--f-display);
+  text-transform: uppercase;
+  margin: 12px 0 4px;
+}
+.spielfeld-tile p {
+  margin: 0 0 14px;
+  color: var(--g-muted);
+}
+.spielfeld-big {
+  font: 700 italic 54px/1 var(--f-display);
+  margin-top: 12px;
+}
+.spielfeld-big small {
+  font-size: 24px;
+  color: var(--g-muted);
+}
+.spielfeld-link {
+  all: unset;
+  cursor: pointer;
+  color: #fff;
+  font: 600 15px var(--f-body);
+}
+.spielfeld-link::after {
+  content: " →";
+  color: var(--g-y);
+}
+.spielfeld-go {
+  background: var(--g-y);
+  color: #11131c;
+  font: 700 italic 21px var(--f-display);
+  text-transform: uppercase;
+  border-radius: 10px;
+  padding: 12px 20px;
+  border: 0;
+  text-decoration: none;
+  display: inline-block;
+}
+.spielfeld-lv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+.spielfeld-lv div {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--g-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.spielfeld-lv b {
+  display: block;
+  font: 700 italic 18px var(--f-display);
+  text-transform: uppercase;
+}
+.spielfeld-lv span {
+  font-size: 13px;
+  color: var(--g-muted);
+}
+.spielfeld-lv .rk { border-top: 3px solid var(--rk); }
+.spielfeld-lv .op { border-top: 3px solid var(--op); }
+.spielfeld-lv .sl { border-top: 3px solid var(--sl); }
+
+#spielfeldHudRoot[hidden] {
+  display: none !important;
+}
+.spielfeld-hudfade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(5, 6, 12, 0.75));
+}
+.spielfeld-hud {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 40;
+  --o: 66px;
+  --b: 50px;
+}
+.spielfeld-hud.l { left: max(20px, env(safe-area-inset-left)); }
+.spielfeld-hud.r { right: max(20px, env(safe-area-inset-right)); }
+.spielfeld-hud .spielfeld-fan {
+  position: absolute;
+  bottom: 0;
+  width: 660px;
+  height: 660px;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(closest-side, rgba(5, 6, 12, 0.85), rgba(5, 6, 12, 0.7) 75%, transparent);
+}
+.spielfeld-hud.l .spielfeld-fan { left: 0; transform: translate(-50%, 50%); }
+.spielfeld-hud.r .spielfeld-fan { right: 0; transform: translate(50%, 50%); }
+.spielfeld-hud.open .spielfeld-fan { opacity: 1; }
+.spielfeld-orb {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 2;
+  width: var(--o);
+  height: var(--o);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #fff;
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.04) 40%, transparent 60%),
+    linear-gradient(160deg, #2a2e44, #0c0e18);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -12px 22px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(242, 196, 0, 0.6),
+    0 0 0 6px rgba(242, 196, 0, 0.12),
+    0 16px 36px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s;
+}
+.spielfeld-orb:hover { transform: scale(1.06); }
+.spielfeld-orb svg,
+.spielfeld-orb .spielfeld-i { width: 30px; height: 30px; }
+.spielfeld-hud.open .spielfeld-orb {
+  background: var(--g-y);
+  color: #11131c;
+  border-color: #fff3b0;
+}
+.spielfeld-cap {
+  position: absolute;
+  bottom: calc(var(--o) + 8px);
+  white-space: nowrap;
+  font: 600 12px var(--f-body);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(10, 12, 22, 0.78);
+  border: 1px solid var(--g-line);
+  transition: opacity 0.2s;
+}
+.spielfeld-hud.l .spielfeld-cap { left: 0; }
+.spielfeld-hud.r .spielfeld-cap { right: 0; }
+.spielfeld-cap b { color: var(--g-y); }
+.spielfeld-hud.open .spielfeld-cap { opacity: 0; }
+.spielfeld-it {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 1;
+  width: var(--b);
+  height: var(--b);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #fff;
+  left: calc(var(--o) / 2 - var(--b) / 2);
+  bottom: calc(var(--o) / 2 - var(--b) / 2);
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0.1) 22%, rgba(255, 255, 255, 0) 46%),
+    rgba(26, 30, 50, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 -8px 16px rgba(0, 0, 0, 0.32), 0 10px 24px rgba(0, 0, 0, 0.45);
+  transform: translate(0, 0) scale(0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.15) var(--d),
+    opacity 0.2s var(--d),
+    background 0.15s,
+    color 0.15s;
+}
+.spielfeld-hud.r .spielfeld-it {
+  left: auto;
+  right: calc(var(--o) / 2 - var(--b) / 2);
+}
+.spielfeld-hud.open .spielfeld-it {
+  transform: translate(var(--x), var(--y)) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.spielfeld-it svg,
+.spielfeld-it .spielfeld-i { width: 44%; height: 44%; }
+.spielfeld-it span {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 600 11.5px var(--f-body);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(10, 12, 22, 0.8);
+  color: #fff;
+}
+.spielfeld-it:hover,
+.spielfeld-it:focus-visible {
+  background: var(--g-y);
+  color: #11131c;
+  outline: none;
+}
+.spielfeld-it.cur { border: 2px solid var(--g-y); }
+.spielfeld-it.cur span { color: var(--g-y); }
+.spielfeld-i {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#levelplan-section .spielfeld-view .lp-route,
+#levelplan-section .spielfeld-view .lp-now,
+#levelplan-section .spielfeld-view .lp-pensum,
+#levelplan-section .spielfeld-view .lp-missions,
+#levelplan-section .spielfeld-view .lp-log {
+  max-width: 100%;
+}
+#levelplan-section .spielfeld-view[data-view="route"] .lp-route {
+  width: 100%;
+}
+#levelplan-section .spielfeld-view .lp-now {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .spielfeld-hud { --o: 58px; --b: 44px; }
+  .spielfeld-it span { font-size: 10.5px; }
+  .spielfeld-head { padding: 16px 16px 14px; }
+  .spielfeld-head__row { flex-direction: column; align-items: flex-start; }
+  .spielfeld-head__title { font-size: 36px; }
+  .spielfeld-grid { grid-template-columns: 1fr; }
+  .spielfeld-hud .spielfeld-fan { width: 560px; height: 560px; }
+}
+@media (max-width: 900px) {
+  body.spielfeld-on .student-main {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spielfeld-it,
+  .spielfeld-view.is-in {
+    transition: none;
+    animation: none;
+  }
+}
+@media print {
+  .spielfeld-hud,
+  .spielfeld-hudfade,
+  #spielfeldHudRoot {
+    display: none !important;
+  }
+  .spielfeld-view,
+  .spielfeld-view[hidden] {
+    display: block !important;
   }
 }

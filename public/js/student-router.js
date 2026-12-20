@@ -153,6 +153,7 @@
     if (backBtn) backBtn.hidden = section === "hub" || FLOW_SECTIONS.has(section);
 
     document.body.classList.toggle("student-on-hub", section === "hub");
+    window.Spielfeld?.syncSection?.(section);
 
     closeMoreSheet();
 
@@ -220,11 +221,12 @@
     section = gateSection(section);
     const normalizedPath = location.pathname.replace(/\/+$/, "") || "/student/hub";
     const url = buildUrl(section, query);
+    const keepHash = section === "levelplan" ? location.hash || "" : "";
 
     history.replaceState(
       { section, query: query.toString() },
       "",
-      normalizedPath === "/student/status" ? "/student/hub" : url
+      (normalizedPath === "/student/status" ? "/student/hub" : url) + keepHash
     );
     showSectionOnly(section);
   }
@@ -276,6 +278,10 @@
     const section = gateSection(
       e.state?.section || sectionFromPath(location.pathname, location.search).section
     );
+    const current = document.body.dataset.studentSection;
+    if (section === "levelplan" && current === "levelplan" && window.Spielfeld?.isActive?.()) {
+      return;
+    }
     showSectionOnly(section);
   });
 
