@@ -1,6 +1,10 @@
 /**
  * SRL-Logbuch – Zielsetzung / Mein Zielpfad (Zielnote, Aufgabenpfad, Reflexion, XP).
  * Fachliche Fortschritts- und Aufgabenzuordnung kommt aus der API (server.js).
+ *
+ * ANSICHTEN ändern: Liste ZIELE_VIEWS weiter unten.
+ * ÜBERSICHTS-KACHELN ändern: Funktion renderZieleOverview().
+ * Die Hülle mit den zwei Rädern liegt in public/js/spielfeld.js.
  */
 (function () {
   const CUSTOM_OPTION = "__custom__";
@@ -15,6 +19,14 @@
   const TIER_ACCENTS = { rookie: "var(--rk)", operator: "var(--op)", street_legend: "var(--sl)" };
   const TIER_SHORT = { rookie: "R", operator: "O", street_legend: "SL" };
   const PASS_PERCENT_DEFAULT = 70;
+
+  const ZIELE_VIEWS = [
+    { id: "uebersicht", slug: "", title: "Übersicht", icon: "ueb" },
+    { id: "zielnote", slug: "zielnote", title: "Zielnote", icon: "zielnote" },
+    { id: "zielprofil", slug: "zielprofil", title: "Zielprofil", icon: "zielprofil" },
+    { id: "naechster-schritt", slug: "naechster-schritt", title: "Nächster Schritt", icon: "schritt" },
+    { id: "lernziele", slug: "lernziele", title: "Lernziele", icon: "lernziele" }
+  ];
 
   /** Fallback-Matrix – gleiche Werte wie server.js, falls Constants nicht geladen sind */
   const FALLBACK_GRADE_RULES = {
@@ -1358,6 +1370,148 @@
       </article>`;
   }
 
+  function wrapView(id, html) {
+    return `<section class="spielfeld-view" data-view="${escapeHtml(id)}">${html || ""}</section>`;
+  }
+
+  function currentUpcomingTopic() {
+    const group = visibleGroups()[0];
+    if (!group) return null;
+    return splitTopicsForSubject(group).upcoming;
+  }
+
+  function renderSpielfeldHead(topic) {
+    const subject = state.selectedSubject || topic?.subject || "";
+    const kicker = subject ? `Meine Ziele · ${subject}` : "Meine Ziele";
+    const title = topic?.name || "Meine Ziele";
+    return `
+      <header class="spielfeld-head" data-kachel="zielsetzung">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
+        <div class="spielfeld-head__row">
+          <div>
+            <span class="g-kicker">${escapeHtml(kicker)}</span>
+            <h1 class="spielfeld-head__title">${escapeHtml(title)}</h1>
+          </div>
+          <div class="spielfeld-head__where" data-spielfeld-where>Übersicht</div>
+        </div>
+      </header>`;
+  }
+
+  function lernzieleSicherCount(topic) {
+    const items = allWorkItemsForTopic(topic);
+    const total = items.length;
+    const sicher = items.filter((item) => item.status === "sicher" || item.status === "geschafft").length;
+    return { sicher, total };
+  }
+
+  function overviewProfilFields(topic) {
+    return LEVEL_CHECK_TIER_ORDER.map((tier) => {
+      const p = topic?.targetGrade ? levelProgressForTarget(topic, tier) : null;
+      const cls = tier === "operator" ? "op" : tier === "street_legend" ? "sl" : "rk";
+      const name = LEVEL_CHECK_TIER_LABELS[tier] || tier;
+      const short = tier === "street_legend" ? "Legend" : name;
+      let count = "–";
+      if (p) count = p.isVoluntaryTier ? "freiwillig" : `${p.pctRequired} %`;
+      return `<div class="${cls}"><b>${escapeHtml(short)}</b><span>${escapeHtml(count)}</span></div>`;
+    }).join("");
+  }
+
+  /**
+   * Kacheln der Übersicht. Nur vorhandene Ziele-Daten.
+   * Texte, Zahlen und Links hier ändern.
+   */
+  function renderZieleOverview(topic) {
+    const hasTarget = !!topic?.targetGrade;
+    const gradeLabel = hasTarget
+      ? formatGradeLabel(topic.targetGradeLabel || topic.targetGrade)
+      : "–";
+    const next = hasTarget ? pickMinimumNext(topic) : null;
+    const nextText = !topic
+      ? "Wähle zuerst ein Fach und eine Zielnote."
+      : !hasTarget
+        ? "Lege zuerst eine Zielnote fest."
+        : next
+          ? `${next.tierLabel || ""} · ${next.goalText || next.taskText || "Nächster Schritt"}`.replace(/^ · /, "")
+          : topic.onTrack
+            ? "Ziel erreicht – stark gemacht!"
+            : "Markiere deinen Fortschritt im Mein Lernstand.";
+    const nextBtn = next
+      ? resolvePracticeUrl(next.practiceUrl)
+        ? `<button type="button" class="spielfeld-go" data-zs-practice-url="${escapeHtml(resolvePracticeUrl(next.practiceUrl))}">Für mein Ziel weiterarbeiten</button>`
+        : `<button type="button" class="spielfeld-go" data-zs-goto-levelplan>Für mein Ziel weiterarbeiten</button>`
+      : `<button type="button" class="spielfeld-go" data-spielfeld-go="naechster-schritt">Für mein Ziel weiterarbeiten</button>`;
+    const log = topic ? lernzieleSicherCount(topic) : { sicher: 0, total: 0 };
+    const profilLead = hasTarget
+      ? LEVEL_CHECK_TIER_ORDER.map((tier) => {
+          const p = levelProgressForTarget(topic, tier);
+          const name = LEVEL_CHECK_TIER_LABELS[tier] || tier;
+          return p.isVoluntaryTier ? `${name} frei` : `${name} ${p.pctRequired} %`;
+        }).join(" · ")
+      : "Lege zuerst eine Zielnote fest.";
+    return `
+      <div class="spielfeld-grid">
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Zielnote</span>
+          <div class="spielfeld-big">${escapeHtml(gradeLabel)}</div>
+          <p>${hasTarget ? "Für Klassenarbeit oder Test." : "Noch keine Zielnote gesetzt."}</p>
+          <button type="button" class="spielfeld-link" data-spielfeld-go="zielnote">Zielnote ändern</button>
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Zielprofil</span>
+          <div class="spielfeld-lv">${overviewProfilFields(topic)}</div>
+          <p>${escapeHtml(profilLead)}</p>
+          <button type="button" class="spielfeld-link" data-spielfeld-go="zielprofil">Zielprofil ansehen</button>
+        </div>
+        <div class="g-panel spielfeld-tile hot">
+          <span class="g-kicker">Nächster Schritt</span>
+          <h3>${escapeHtml(next?.goalText || "Nächster Schritt")}</h3>
+          <p>${escapeHtml(nextText)}</p>
+          <div>${nextBtn}</div>
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Lernziele</span>
+          <div class="spielfeld-big">${log.sicher}<small> von ${log.total} Stufen sicher</small></div>
+          <p>Alle Missionen für deine Zielnote.</p>
+          <button type="button" class="spielfeld-link" data-spielfeld-go="lernziele">Lernziele ansehen</button>
+        </div>
+      </div>`;
+  }
+
+  function renderZielnoteView(topic, past) {
+    const V = window.LogbuchVisuals;
+    const pastHtml = past.length
+      ? V?.sectionBlock(
+          "Vergangene Arbeiten",
+          `<div class="zielpfad-archived-grid">${past.map(renderArchivedTopicCard).join("")}</div>`
+        ) || ""
+      : "";
+    return `
+      ${renderSubjectToolbar()}
+      ${renderZielpfadHero(topic)}
+      ${topic ? renderResultSection(topic) : ""}
+      ${pastHtml}`;
+  }
+
+  function renderNaechsterSchrittView(topic) {
+    if (!topic) {
+      return `<p class="zielpfad-block__sub">Für dieses Fach ist noch keine anstehende Klassenarbeit hinterlegt.</p>`;
+    }
+    if (!topic.targetGrade) {
+      return `<p class="zielpfad-block__sub">Lege zuerst eine Zielnote fest – dann siehst du hier den nächsten Schritt.</p>`;
+    }
+    return `${renderNextStep(topic)}${renderOpenForGoalCard(topic)}`;
+  }
+
+  function renderLernzieleView(topic) {
+    if (!topic) {
+      return `<p class="zielpfad-block__sub">Für dieses Fach ist noch keine anstehende Klassenarbeit hinterlegt.</p>`;
+    }
+    if (!topic.targetGrade) {
+      return `<p class="zielpfad-block__sub">Lege zuerst eine Zielnote fest – dann siehst du hier die Lernziele.</p>`;
+    }
+    return renderGoalTasks(topic);
+  }
+
   function renderTopicZielpfad(topic) {
     return `
       <div class="zielpfad-topic" data-topic-id="${escapeHtml(topic.id)}">
@@ -1397,69 +1551,60 @@
     );
   }
 
-  function renderGrouped() {
+  function emptyZiele(title, text) {
     const V = window.LogbuchVisuals;
+    return (
+      V?.emptyState({
+        title,
+        text
+      }) || ""
+    );
+  }
+
+  function renderGrouped() {
     if (!state.data?.hasClass) {
-      return (
-        V?.emptyState({
-          title: "Dir ist noch keine Klasse zugeordnet.",
-          text: "Bitte wende dich an deine Lehrkraft."
-        }) || ""
-      );
+      return emptyZiele("Dir ist noch keine Klasse zugeordnet.", "Bitte wende dich an deine Lehrkraft.");
     }
 
     if (!state.selectedSubject) {
-      return (
-        V?.emptyState({
-          title: "Bitte wähle zuerst ein Fach.",
-          text: "Danach siehst du deinen Zielpfad für die anstehende Klassenarbeit.",
-          heroSrc: ""
-        }) || ""
+      return emptyZiele(
+        "Bitte wähle zuerst ein Fach.",
+        "Danach siehst du deinen Zielpfad für die anstehende Klassenarbeit."
       );
     }
 
     const groups = visibleGroups();
     if (!state.data?.grouped?.length) {
-      return (
-        V?.emptyState({
-          title: "Noch keine Themen.",
-          text: "Sobald deine Lehrkraft im Levelstatus Themen anlegt, kannst du hier deine Zielnote setzen."
-        }) || ""
+      return emptyZiele(
+        "Noch keine Themen.",
+        "Sobald deine Lehrkraft im Levelstatus Themen anlegt, kannst du hier deine Zielnote setzen."
       );
     }
 
     const group = groups[0];
     if (!group) {
-      return (
-        V?.emptyState({
-          title: `Für ${state.selectedSubject} gibt es noch kein Klassenarbeit-Thema.`,
-          text: "Deine Lehrkraft legt Themen im Levelstatus an – Termine im Checkpoint-Plan."
-        }) || ""
+      return emptyZiele(
+        `Für ${state.selectedSubject} gibt es noch kein Klassenarbeit-Thema.`,
+        "Deine Lehrkraft legt Themen im Levelstatus an – Termine im Checkpoint-Plan."
       );
     }
 
     const { upcoming, past } = splitTopicsForSubject(group);
     if (!upcoming && !past.length) {
-      return (
-        V?.emptyState({
-          title: `Für ${state.selectedSubject} gibt es noch kein Klassenarbeit-Thema.`,
-          text: "Deine Lehrkraft legt Themen im Levelstatus an – Termine im Checkpoint-Plan."
-        }) || ""
+      return emptyZiele(
+        `Für ${state.selectedSubject} gibt es noch kein Klassenarbeit-Thema.`,
+        "Deine Lehrkraft legt Themen im Levelstatus an – Termine im Checkpoint-Plan."
       );
     }
 
-    const upcomingHtml = upcoming
-      ? renderTopicZielpfad(upcoming)
-      : `<div class="student-card"><div class="card-content"><p class="goal-card__what">Für ${escapeHtml(state.selectedSubject)} ist noch keine anstehende Klassenarbeit hinterlegt.</p></div></div>`;
-
-    const pastHtml = past.length
-      ? V.sectionBlock(
-          "Vergangene Arbeiten",
-          `<div class="zielpfad-archived-grid">${past.map(renderArchivedTopicCard).join("")}</div>`
-        )
-      : "";
-
-    return `${upcomingHtml}${pastHtml}`;
+    const topic = upcoming;
+    const missing = `<p class="goal-card__what">Für ${escapeHtml(state.selectedSubject)} ist noch keine anstehende Klassenarbeit hinterlegt.</p>`;
+    return `
+      ${wrapView("uebersicht", renderZieleOverview(topic))}
+      ${wrapView("zielnote", renderZielnoteView(topic, past))}
+      ${wrapView("zielprofil", topic ? renderLevelCards(topic) : missing)}
+      ${wrapView("naechster-schritt", renderNaechsterSchrittView(topic))}
+      ${wrapView("lernziele", renderLernzieleView(topic))}`;
   }
 
   function render() {
@@ -1468,11 +1613,13 @@
     const V = window.LogbuchVisuals;
 
     if (state.loading && !state.data) {
+      window.Spielfeld?.unmount?.();
       root.innerHTML = `<div class="logbuch-loading">Lade Zielsetzung…</div>`;
       return;
     }
 
     if (!state.data) {
+      window.Spielfeld?.unmount?.();
       root.innerHTML = renderLoadError();
       root.querySelector(".empty-state-card")?.addEventListener("click", () => {
         state.error = "";
@@ -1482,16 +1629,28 @@
     }
 
     const group = visibleGroups()[0];
-    const { upcoming } = group ? splitTopicsForSubject(group) : { upcoming: null };
+    const split = group ? splitTopicsForSubject(group) : { upcoming: null, past: [] };
+    const upcoming = split.upcoming;
+    const canSplit = !!(state.data?.hasClass && upcoming) || !!(split.past && split.past.length);
+    const views = canSplit ? ZIELE_VIEWS : [];
+
+    window.Spielfeld?.mount({
+      section: "zielsetzung",
+      views,
+      defaultView: "uebersicht"
+    });
 
     root.innerHTML =
       V?.pageShell(`
-        <div class="zielpfad-app">
-          ${renderZielpfadHero(upcoming)}
-          ${renderSubjectToolbar()}
+        <div class="zielpfad-app spielfeld-page">
+          ${renderSpielfeldHead(upcoming)}
           ${state.message ? `<div class="logbuch-msg logbuch-msg-ok">${escapeHtml(state.message)}</div>` : ""}
           ${state.error ? `<div class="logbuch-msg logbuch-msg-error">${escapeHtml(state.error)}</div>` : ""}
-          ${renderGrouped()}
+          ${
+            canSplit
+              ? renderGrouped()
+              : `${renderSubjectToolbar()}${renderGrouped()}`
+          }
           ${renderTargetGradeModal()}
           ${renderAchievedGradeModal()}
           ${renderGoalDetailModal()}
@@ -1500,9 +1659,16 @@
       `) || "";
 
     bindHandlers(root);
+    window.Spielfeld?.afterRender();
   }
 
   function bindHandlers(root) {
+    root.querySelectorAll("[data-spielfeld-go]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.Spielfeld?.showView(btn.getAttribute("data-spielfeld-go"), { push: true });
+      });
+    });
+
     root.querySelectorAll("[data-zs-subject]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.selectedSubject = btn.dataset.zsSubject;
@@ -1971,5 +2137,5 @@
     return initPromise;
   }
 
-  window.LogbuchZielsetzung = { init };
+  window.LogbuchZielsetzung = { init, ZIELE_VIEWS };
 })();

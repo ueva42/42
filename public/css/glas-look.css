@@ -1019,11 +1019,13 @@ img, svg, video, canvas, table, .student-shell, .td-main, .login-shell, .login-p
 .plan-app-hero[data-kachel="lernstand"] .hub-tile-photo,
 .spielfeld-head[data-kachel="lernstand"] .hub-tile-photo { background-image: var(--kachel-lernstand); }
 .page-hero[data-kachel="zielsetzung"] .hub-tile-photo,
-.plan-app-hero[data-kachel="zielsetzung"] .hub-tile-photo { background-image: var(--kachel-zielsetzung); }
+.plan-app-hero[data-kachel="zielsetzung"] .hub-tile-photo,
+.spielfeld-head[data-kachel="zielsetzung"] .hub-tile-photo { background-image: var(--kachel-zielsetzung); }
 .page-hero[data-kachel="hausaufgaben"] .hub-tile-photo { background-image: var(--kachel-hausaufgaben); }
 .page-hero[data-kachel="checks"] .hub-tile-photo,
 .mcp-hero[data-kachel="checks"] .hub-tile-photo,
-.plan-app-hero[data-kachel="checks"] .hub-tile-photo { background-image: var(--kachel-checks); }
+.plan-app-hero[data-kachel="checks"] .hub-tile-photo,
+.spielfeld-head[data-kachel="checks"] .hub-tile-photo { background-image: var(--kachel-checks); }
 .page-hero[data-kachel="materialschrank"] .hub-tile-photo { background-image: var(--kachel-materialschrank); }
 .page-hero[data-kachel="gruppenarbeit"] .hub-tile-photo,
 .plan-app-hero[data-kachel="gruppenarbeit"] .hub-tile-photo { background-image: var(--kachel-gruppenarbeit); }
@@ -2783,7 +2785,9 @@ body.spielfeld-on .student-main {
   padding-bottom: 150px !important;
   overflow-x: hidden;
 }
-body.spielfeld-on #levelplan-section > .page-hero {
+body.spielfeld-on #levelplan-section > .page-hero,
+body.spielfeld-on #zielsetzung-section > .page-hero,
+body.spielfeld-on #checkpoint-plan-section > .page-hero {
   display: none !important;
 }
 body.spielfeld-on .spielfeld-coach-lift,
@@ -2918,6 +2922,44 @@ body.spielfeld-on .coach-fab {
 .spielfeld-big small {
   font-size: 24px;
   color: var(--g-muted);
+}
+.spielfeld-big--y {
+  color: var(--g-y);
+  font-size: clamp(28px, 6vw, 44px);
+}
+.spielfeld-topics {
+  margin: 12px 0 14px;
+  padding-left: 18px;
+  color: var(--g-muted);
+}
+.spielfeld-topics li { margin: 0 0 6px; }
+.spielfeld-view .mcp-filters,
+.spielfeld-view .zielpfad-hero-panel,
+.spielfeld-view .mcp-cal,
+.spielfeld-view .mcp-panel {
+  max-width: 100%;
+  min-width: 0;
+}
+#checkpoint-plan-screen-root .mcp-app.spielfeld-page,
+#zielsetzung-screen-root .zielpfad-app.spielfeld-page {
+  max-width: 1180px;
+}
+#checkpoint-plan-screen-root .spielfeld-view .mcp-filters {
+  margin-bottom: 16px;
+}
+#checkpoint-plan-screen-root .spielfeld-go {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  font: 700 italic 21px var(--f-display) !important;
+  text-transform: uppercase;
+  border-radius: 10px !important;
+  padding: 12px 20px !important;
+  border: 0 !important;
+}
+#checkpoint-plan-screen-root .spielfeld-link {
+  color: #fff !important;
+  font: 600 15px var(--f-body) !important;
+  background: transparent !important;
 }
 .spielfeld-link {
   all: unset;
@@ -3138,6 +3180,12 @@ body.spielfeld-on .coach-fab {
   .spielfeld-head__title { font-size: 36px; }
   .spielfeld-grid { grid-template-columns: 1fr; }
   .spielfeld-hud .spielfeld-fan { width: 560px; height: 560px; }
+  .spielfeld-it span {
+    white-space: normal;
+    max-width: 78px;
+    text-align: center;
+    line-height: 1.15;
+  }
 }
 @media (max-width: 900px) {
   body.spielfeld-on .student-main {

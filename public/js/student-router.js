@@ -221,7 +221,10 @@
     section = gateSection(section);
     const normalizedPath = location.pathname.replace(/\/+$/, "") || "/student/hub";
     const url = buildUrl(section, query);
-    const keepHash = section === "levelplan" ? location.hash || "" : "";
+    const keepHash =
+      section === "levelplan" || section === "zielsetzung" || section === "checkpoint-plan"
+        ? location.hash || ""
+        : "";
 
     history.replaceState(
       { section, query: query.toString() },
@@ -279,7 +282,11 @@
       e.state?.section || sectionFromPath(location.pathname, location.search).section
     );
     const current = document.body.dataset.studentSection;
-    if (section === "levelplan" && current === "levelplan" && window.Spielfeld?.isActive?.()) {
+    if (
+      (section === "levelplan" || section === "zielsetzung" || section === "checkpoint-plan") &&
+      current === section &&
+      window.Spielfeld?.isActive?.()
+    ) {
       return;
     }
     showSectionOnly(section);

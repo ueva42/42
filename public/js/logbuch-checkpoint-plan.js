@@ -1,9 +1,20 @@
 /**
  * SRL-Logbuch – Meine Checks (Hero, Als Nächstes, Filter, Monatskalender).
+ *
+ * ANSICHTEN ändern: Liste CHECKS_VIEWS weiter unten.
+ * ÜBERSICHTS-KACHELN ändern: Funktion renderChecksOverview().
+ * Die Hülle mit den zwei Rädern liegt in public/js/spielfeld.js.
  */
 (function () {
   const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
   const UPCOMING_LIMIT = 5;
+
+  const CHECKS_VIEWS = [
+    { id: "uebersicht", slug: "", title: "Übersicht", icon: "ueb" },
+    { id: "kalender", slug: "kalender", title: "Kalender", icon: "kalender" },
+    { id: "kommende-checks", slug: "kommende-checks", title: "Kommende Checks", icon: "kommend" },
+    { id: "vergangene-checks", slug: "vergangene-checks", title: "Vergangene Checks", icon: "vergangen" }
+  ];
 
   const TYPE_COLORS = {
     test: "#ffffff",
@@ -217,16 +228,82 @@
       </article>`;
   }
 
-  function renderHero() {
+  function wrapView(id, html) {
+    return `<section class="spielfeld-view" data-view="${escapeHtml(id)}">${html || ""}</section>`;
+  }
+
+  function renderSpielfeldHead() {
     return `
-      <header class="mcp-hero" data-kachel="checks">
+      <header class="spielfeld-head" data-kachel="checks">
         <span class="hub-tile-photo" aria-hidden="true"></span>
-        <div class="mcp-hero__content">
-          <p class="mcp-kicker">Leistungsnachweise</p>
-          <h2 class="mcp-hero__title">Meine Checks</h2>
-          <p class="mcp-hero__sub">Behalte Tests, Klassenarbeiten und Levelchecks im Blick. Levelchecks zählen ohne Note.</p>
+        <div class="spielfeld-head__row">
+          <div>
+            <span class="g-kicker">Leistungsnachweise</span>
+            <h1 class="spielfeld-head__title">Meine Checks</h1>
+          </div>
+          <div class="spielfeld-head__where" data-spielfeld-where>Übersicht</div>
         </div>
       </header>`;
+  }
+
+  function nextCheck() {
+    return upcomingEvents()[0] || null;
+  }
+
+  function nextCheckTopics(event) {
+    const labels = Array.isArray(event?.linkedGoalLabels)
+      ? event.linkedGoalLabels.map((g) => String(g || "").trim()).filter(Boolean)
+      : [];
+    return labels;
+  }
+
+  /**
+   * Kacheln der Übersicht. Nur vorhandene Check-Daten.
+   * Texte, Zahlen und Links hier ändern.
+   */
+  function renderChecksOverview() {
+    const next = nextCheck();
+    const topics = nextCheckTopics(next);
+    const upcoming = upcomingEvents();
+    const past = pastEvents();
+    const countdown = next ? countdownLabel(next.date) : "–";
+    const topicHtml = topics.length
+      ? `<ul class="spielfeld-topics">${topics.map((label) => `<li>${escapeHtml(label)}</li>`).join("")}</ul>`
+      : `<p>${next ? "Noch keine Missionen zu diesem Check." : "Kein anstehender Check."}</p>`;
+    return `
+      <div class="spielfeld-grid">
+        <div class="g-panel spielfeld-tile hot">
+          <span class="g-kicker">Nächster Check</span>
+          ${
+            next
+              ? `<h3>${escapeHtml(next.subject || next.title || "Check")}</h3>
+                 <p>${escapeHtml([next.typeLabel || next.type, formatDateShort(next.date)].filter(Boolean).join(" · "))}</p>
+                 <div class="spielfeld-big spielfeld-big--y">${escapeHtml(countdown)}</div>`
+              : `<h3>Kein Check</h3><p>Gerade steht kein Termin an.</p>`
+          }
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Themen des nächsten Checks</span>
+          ${topicHtml}
+          <button type="button" class="spielfeld-link" data-spielfeld-go="kommende-checks">Kommende Checks ansehen</button>
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Kommende Checks</span>
+          <div class="spielfeld-big">${upcoming.length}<small> ${upcoming.length === 1 ? "Termin" : "Termine"}</small></div>
+          <p>Alles, was noch vor dir liegt.</p>
+          <button type="button" class="spielfeld-link" data-spielfeld-go="kommende-checks">Kommende Checks ansehen</button>
+        </div>
+        <div class="g-panel spielfeld-tile">
+          <span class="g-kicker">Vergangene Checks</span>
+          <div class="spielfeld-big">${past.length}<small> ${past.length === 1 ? "Termin" : "Termine"}</small></div>
+          <p>Was schon hinter dir liegt.</p>
+          <button type="button" class="spielfeld-link" data-spielfeld-go="vergangene-checks">Vergangene Checks ansehen</button>
+        </div>
+      </div>`;
+  }
+
+  function renderHero() {
+    return renderSpielfeldHead();
   }
 
   function renderFilters() {
@@ -478,20 +555,22 @@
 
   function renderPast() {
     const list = pastEvents();
-    if (!list.length) return "";
-    const countLabel = list.length === 1 ? "1 Termin" : `${list.length} Termine`;
     return `
-      <section class="mcp-past">
-        <button type="button" class="mcp-past-toggle" id="mcpPastToggle" aria-expanded="${state.pastOpen ? "true" : "false"}">
-          <span class="mcp-past-toggle__label g-kicker">Vergangene Checks</span>
-          <span class="mcp-past-toggle__meta">${escapeHtml(countLabel)} ${state.pastOpen ? "▾" : "▸"}</span>
-        </button>
+      <section class="mcp-panel mcp-past g-panel">
+        <h3 class="mcp-panel__title g-kicker">Vergangene Checks</h3>
         ${
-          state.pastOpen
+          list.length
             ? `<div class="mcp-past__body">${list.map((e) => renderEventCard(e, { past: true })).join("")}</div>`
-            : ""
+            : `<p class="mcp-muted">Keine vergangenen Checks für diese Filter.</p>`
         }
       </section>`;
+  }
+
+  function renderKalenderView() {
+    return `
+      ${renderFilters()}
+      ${renderCalendar()}
+      ${renderDayDrawer()}`;
   }
 
   function render() {
@@ -499,36 +578,59 @@
     if (!root) return;
 
     if (state.loading && !state.data) {
+      window.Spielfeld?.unmount?.();
       root.innerHTML = `<div class="logbuch-loading">Lade Checks…</div>`;
       return;
     }
 
-    if (!state.data?.hasClass) {
-      root.innerHTML = `
-        <div class="mcp-app">
-          ${renderHero()}
-          <p class="mcp-muted">Dir ist noch keine Klasse zugeordnet.</p>
-        </div>`;
+    if (!state.data) {
+      window.Spielfeld?.unmount?.();
+      root.innerHTML = `<div class="logbuch-msg logbuch-msg-error">${escapeHtml(state.error || "Checks konnten nicht geladen werden.")}</div>`;
       return;
     }
 
+    if (!state.data?.hasClass) {
+      window.Spielfeld?.mount({
+        section: "checkpoint-plan",
+        views: [],
+        defaultView: "uebersicht"
+      });
+      root.innerHTML = `
+        <div class="mcp-app spielfeld-page">
+          ${renderSpielfeldHead()}
+          <p class="mcp-muted">Dir ist noch keine Klasse zugeordnet.</p>
+        </div>`;
+      window.Spielfeld?.afterRender();
+      return;
+    }
+
+    window.Spielfeld?.mount({
+      section: "checkpoint-plan",
+      views: CHECKS_VIEWS,
+      defaultView: "uebersicht"
+    });
+
     root.innerHTML = `
-      <div class="mcp-app">
-        ${renderHero()}
+      <div class="mcp-app spielfeld-page">
+        ${renderSpielfeldHead()}
         ${state.error ? `<div class="logbuch-msg logbuch-msg-error">${escapeHtml(state.error)}</div>` : ""}
-        ${renderFilters()}
-        <div class="mcp-dash">
-          ${renderCalendar()}
-          ${renderUpcoming()}
-        </div>
-        ${renderPast()}
-        ${renderDayDrawer()}
+        ${wrapView("uebersicht", renderChecksOverview())}
+        ${wrapView("kalender", renderKalenderView())}
+        ${wrapView("kommende-checks", renderUpcoming())}
+        ${wrapView("vergangene-checks", renderPast())}
       </div>`;
 
     bindHandlers(root);
+    window.Spielfeld?.afterRender();
   }
 
   function bindHandlers(root) {
+    root.querySelectorAll("[data-spielfeld-go]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        window.Spielfeld?.showView(btn.getAttribute("data-spielfeld-go"), { push: true });
+      });
+    });
+
     root.querySelectorAll("[data-mcp-subject]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.selectedSubject = btn.dataset.mcpSubject || "";
@@ -644,5 +746,5 @@
     return initPromise;
   }
 
-  window.LogbuchCheckpointPlan = { init };
+  window.LogbuchCheckpointPlan = { init, CHECKS_VIEWS };
 })();

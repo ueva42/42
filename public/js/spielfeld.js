@@ -5,12 +5,15 @@
  * Die Startseite (/student/hub) nutzt diese Datei nicht.
  *
  * ANSICHTEN EINER SEITE ändern:
- *   Die Liste steht in der jeweiligen Seite, z. B. LERNSTAND_VIEWS
- *   in public/js/logbuch-levelplan.js. Name, Hash (#route) und Inhalt dort.
+ *   Die Liste steht in der jeweiligen Seite:
+ *   LERNSTAND_VIEWS in public/js/logbuch-levelplan.js,
+ *   ZIELE_VIEWS in public/js/logbuch-zielsetzung.js,
+ *   CHECKS_VIEWS in public/js/logbuch-checkpoint-plan.js.
+ *   Name, Hash (#route, #zielprofil, #kalender) und Inhalt dort.
  *
  * ÜBERSICHTS-KACHELN ändern:
- *   Ebenfalls in der Seite, Funktion renderLernstandOverview()
- *   in public/js/logbuch-levelplan.js.
+ *   Ebenfalls in der Seite:
+ *   renderLernstandOverview(), renderZieleOverview(), renderChecksOverview().
  *
  * HAUPTMENÜ (7 Punkte) ändern:
  *   Die Reihenfolge steht unten in MENU_ORDER. Name und Symbol kommen
@@ -41,8 +44,17 @@
     pensum: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     mis: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     lc: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',
-    log: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>'
+    log: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>',
+    zielnote: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    zielprofil: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/><circle cx="12" cy="12" r="1.5"/>',
+    schritt: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+    lernziele: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    kalender: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    kommend: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    vergangen: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>'
   };
+
+  const SPIELFELD_SECTIONS = new Set(["levelplan", "zielsetzung", "checkpoint-plan"]);
 
   /** 7 Punkte im linken Rad. Titel hier, Ziele wie auf der Startseite. */
   const MENU_ORDER = [
@@ -405,13 +417,17 @@
   }
 
   function syncSection(section) {
-    if (section === "levelplan") return;
+    if (SPIELFELD_SECTIONS.has(section)) {
+      if (state.active && state.section && state.section !== section) unmount();
+      return;
+    }
     if (state.active) unmount();
   }
 
   window.Spielfeld = {
     MENU_ORDER,
     VIEW_ICONS,
+    SPIELFELD_SECTIONS,
     mount,
     unmount,
     afterRender,
