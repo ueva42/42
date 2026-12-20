@@ -1,0 +1,39 @@
+/* ---------- Kugel-Menü ---------- */
+.sol .orbit-wrap{display:flex;justify-content:center;min-width:0}
+.sol .orbit{--S:min(76vh,48vw,640px);--R:calc(var(--S)*.39);--b:calc(var(--S)*.152);position:relative;width:var(--S);height:var(--S);max-width:100%}
+.sol .orbit-ring{position:absolute;left:50%;top:50%;width:calc(var(--R)*2);height:calc(var(--R)*2);transform:translate(-50%,-50%) scale(.4);border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 0 0 1px rgba(0,0,0,.15),inset 0 0 60px rgba(255,255,255,.04);opacity:0;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.sol .orbit.is-open .orbit-ring{transform:translate(-50%,-50%) scale(1);opacity:1}
+.sol .bub{position:absolute;left:50%;top:50%;width:var(--b);height:var(--b);margin:calc(var(--b)/-2) 0 0 calc(var(--b)/-2);border-radius:50%;
+  display:grid;place-items:center;color:#fff;cursor:pointer;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.55) 0,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 46%),
+             radial-gradient(circle at 70% 85%,rgba(255,63,191,.22),transparent 55%),radial-gradient(circle at 20% 80%,rgba(25,214,226,.18),transparent 50%),rgba(26,30,50,.38);
+  border:1px solid rgba(255,255,255,.32);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -10px 22px rgba(0,0,0,.32),0 18px 40px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  transform:rotate(var(--a)) translateY(0) rotate(calc(-1*var(--a))) scale(.3);opacity:0;
+  transition:transform .55s cubic-bezier(.2,.9,.25,1.15) var(--d),opacity .35s ease var(--d),background .2s,color .2s,box-shadow .2s}
+.sol .orbit.is-open .bub{transform:rotate(var(--a)) translateY(calc(-1*var(--R))) rotate(calc(-1*var(--a))) scale(1);opacity:1}
+.sol .bub svg{width:40%;height:40%;transition:transform .2s}
+.sol .bub:hover,.sol .bub.is-sel{color:#11131c;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.75) 0,rgba(255,255,255,.2) 24%,rgba(255,255,255,0) 48%),var(--g-y);
+  border-color:#fff3b0;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -10px 22px rgba(120,80,0,.35),0 0 0 6px rgba(242,196,0,.18),0 20px 44px rgba(0,0,0,.5)}
+.sol .orbit.is-open .bub.is-sel{transform:rotate(var(--a)) translateY(calc(-1*var(--R))) rotate(calc(-1*var(--a))) scale(1.14);transition-delay:0s}
+.sol .bub-tip{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(-4px);white-space:nowrap;padding:5px 11px;border-radius:999px;
+  font:600 13px/1.2 var(--f-body);color:#fff;background:rgba(10,12,22,.72);border:1px solid var(--g-line);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sol .bub:hover .bub-tip,.sol .bub.is-sel .bub-tip,.sol .bub:focus-visible .bub-tip{opacity:1;transform:translateX(-50%)}
+.sol .orb{position:absolute;left:50%;top:50%;width:calc(var(--S)*.25);height:calc(var(--S)*.25);transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;color:#fff;padding:0;
+  background:radial-gradient(circle at 32% 22%,rgba(255,255,255,.35),rgba(255,255,255,.04) 40%,transparent 60%),linear-gradient(160deg,#2a2e44,#0c0e18);
+  border:1.5px solid rgba(255,255,255,.4);box-shadow:inset 0 2px 2px rgba(255,255,255,.35),inset 0 -14px 26px rgba(0,0,0,.5),0 0 0 8px rgba(255,255,255,.05),0 24px 50px rgba(0,0,0,.55);
+  display:grid;place-items:center;transition:transform .25s}
+.sol .orb:hover{transform:translate(-50%,-50%) scale(1.05)}
+.sol .orb-logo{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff}
+.sol .orb-logo .mark{width:34px;height:24px}
+.sol .orb-logo small{font:700 italic 19px/1 var(--f-shout);letter-spacing:.08em;text-transform:uppercase}
+.sol .orbit:not(.is-open) .orb{box-shadow:inset 0 2px 2px rgba(255,255,255,.35),inset 0 -14px 26px rgba(0,0,0,.5),0 0 0 8px rgba(242,196,0,.10),0 0 0 1px rgba(242,196,0,.55),0 24px 50px rgba(0,0,0,.55);animation:g-ready 2.2s ease-in-out infinite}
+@keyframes g-ready{50%{box-shadow:inset 0 2px 2px rgba(255,255,255,.35),inset 0 -14px 26px rgba(0,0,0,.5),0 0 0 14px rgba(242,196,0,.16),0 0 0 1px rgba(242,196,0,.8),0 0 40px rgba(242,196,0,.35),0 24px 50px rgba(0,0,0,.55)}}
+.sol .pv-hint-start{display:none}
+.sol .start:not(.started) .pv-hint-start{display:inline}
+.sol .start:not(.started) .pv-hint-mouse,.sol .start:not(.started) .pv-hint-touch{display:none!important}
+.sol .orb-x{display:none}

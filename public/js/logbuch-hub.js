@@ -1,5 +1,11 @@
 /**
- * Schüler-Hub – Kontrollzentrum (App-Hub Layout).
+ * Schüler-Hub – Startseite als Menürad.
+ *
+ * LISTE DER KUGELN (zum späteren Ergänzen):
+ *   Die Kugeln stehen weiter unten in diesem File in der Liste HUB_SPHERES.
+ *   Eine neue Kugel: dort einen Eintrag mit section, title, text und iconKey ergänzen.
+ *   section muss zu StudentRouter passen (z. B. "today", "week").
+ *   iconKey muss in LINE_ICONS stehen. Mehr als 12 Kugeln: lieber eine Kugel „Mehr“.
  */
 (function () {
   const UI = () => window.LogbuchUI;
@@ -8,21 +14,6 @@
   const HERO_V = { hausaufgaben: 5, ueben: 5, "logic-coach": 1 };
   const icon = (slug) => `/icons/student/png/${slug}.png${ICON_V[slug] ? `?v=${ICON_V[slug]}` : ""}`;
   const hero = (slug) => `/icons/student/hero/${slug}-hero.png?v=${HERO_V[slug] || 6}`;
-
-  /** Welche Foto-Kachel zu welchem Hub-Bereich gehört. Dateinamen stehen in glas-look.css. */
-  const TILE_KACHEL = {
-    today: "mein-tag",
-    ueben: "ueben-zu-hause",
-    levelplan: "lernstand",
-    zielsetzung: "zielsetzung",
-    hausaufgaben: "hausaufgaben",
-    "checkpoint-plan": "checks",
-    materialschrank: "materialschrank",
-    gruppenmodus: "gruppenarbeit",
-    week: "meine-woche",
-    "taktik-deck": "taktik-deck",
-    "logic-coach": "logic-coach"
-  };
 
   const LINE_ICONS = {
     "mein-tag": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -43,120 +34,80 @@
     return `<svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   }
 
-  const COACH_TILE = {
-    coach: true,
-    section: "logic-coach",
-    slug: "logic-coach",
-    title: "LOGIC COACH",
-    text: "Hängst du fest? Dein Coach hilft dir, selbst auf die Lösung zu kommen.",
-    cta: "Coach fragen",
-    accent: "magenta"
-  };
-
-  const DASHBOARD_HERO = {
-    hub: "/icons/student/hero/dein-hub-hero.png?v=6",
-    xp: "/icons/student/hero/xp-fortschritt-hero.png?v=6",
-    mission: "/icons/student/hero/tages-mission-hero.png?v=6",
-    focus: "/icons/student/hero/taeglicher-fokus-hero.png?v=6"
-  };
-
-  function featureVisual(src) {
-    return `
-      <div class="dashboard-feature-card__visual">
-        <img
-          src="${src}"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          onerror="this.closest('.dashboard-feature-card')?.classList.add('dashboard-feature-card--no-visual'); this.closest('.dashboard-feature-card__visual')?.remove();"
-        />
-      </div>`;
-  }
-
-  const MAIN_TILES = [
+  /**
+   * Kugeln im Menürad – gleiche Ziele wie die bisherigen Foto-Kacheln.
+   * Reihenfolge: Mein Tag oben, dann im Uhrzeigersinn.
+   */
+  const HUB_SPHERES = [
     {
       section: "today",
-      slug: "mein-tag",
       title: "Mein Tag",
       text: "Deine heutigen Aufgaben auf einen Blick.",
-      cta: "Los geht's",
-      accent: "orange"
+      iconKey: "mein-tag"
     },
     {
       section: "ueben",
-      slug: "ueben",
       title: "Üben zu Hause",
       text: "Fach selbst wählen – Übungsziel setzen und abschließen.",
-      cta: "Üben starten",
-      accent: "cyan"
+      iconKey: "ueben"
     },
     {
       section: "levelplan",
-      slug: "lernstand",
-      title: "Mein Lernstand",
+      title: "Lernstand",
       text: "Sieh deine Entwicklung und was du schon sicher kannst.",
-      cta: "Fortschritt ansehen",
-      accent: "green"
+      iconKey: "lernstand"
     },
     {
       section: "zielsetzung",
-      slug: "zielsetzung",
-      title: "Zielsetzung",
+      title: "Ziele",
       text: "Setze Ziele und verfolge deinen Fortschritt.",
-      cta: "Ziele ansehen",
-      accent: "cyan"
+      iconKey: "zielsetzung"
     },
     {
       section: "hausaufgaben",
-      slug: "hausaufgaben",
       title: "Hausaufgaben",
       text: "Was heute fällig ist – und was du für morgen mitnimmst.",
-      cta: "Öffnen",
-      accent: "gold"
+      iconKey: "hausaufgaben"
     },
     {
       section: "checkpoint-plan",
-      slug: "meine-checks",
       title: "Meine Checks",
       text: "Tests, Klassenarbeiten und wichtige Termine im Blick.",
-      cta: "Plan öffnen",
-      accent: "teal"
+      iconKey: "meine-checks"
     },
     {
       section: "materialschrank",
-      slug: "materialschrank",
       title: "Materialschrank",
       text: "Links zu Übungen, Tools und Arbeitsblättern.",
-      cta: "Öffnen",
-      accent: "cyan"
+      iconKey: "materialschrank"
     },
     {
       section: "gruppenmodus",
-      slug: "meine-checks",
       title: "Gruppenarbeit",
       text: "Laborarbeit mit eurer Gruppe an einem iPad.",
-      cta: "Gruppe starten",
-      accent: "green"
+      iconKey: "gruppenarbeit"
     },
     {
       section: "week",
-      slug: "meine-woche",
       title: "Meine Woche",
       text: "Dein Lernplan für diese Woche.",
-      cta: "Plan ansehen",
-      accent: "purple"
+      iconKey: "meine-woche"
     },
     {
       section: "taktik-deck",
-      slug: "taktik-deck",
       title: "Taktik-Deck",
       text: "Deine Strategien für jede Lernherausforderung.",
-      cta: "Deck öffnen",
-      accent: "pink",
-      featured: true
+      iconKey: "taktik-deck"
     }
   ];
+
+  const COACH_SPHERE = {
+    coach: true,
+    section: "logic-coach",
+    title: "Logic Coach",
+    text: "Hängst du fest? Dein Coach hilft dir, selbst auf die Lösung zu kommen.",
+    iconKey: "logic-coach"
+  };
 
   window.StudentAssets = { icon, hero };
 
@@ -173,13 +124,19 @@
 
   const state = {
     todayDate: null,
+    weekdayLabel: "",
+    dateLabel: "",
+    className: "",
     blocks: [],
+    homeworkOpen: 0,
     nextStep: null,
     feedback: [],
     feedbackLabels: {},
     coachEnabled: false,
     classGame: null,
-    crew: null
+    crew: null,
+    previewSection: "today",
+    orbitOpened: false
   };
 
   function todayIso() {
@@ -263,11 +220,21 @@
     };
   }
 
-  function streakDots(done) {
-    const lit = Math.min(7, Math.max(0, done));
-    return Array.from({ length: 7 }, (_, i) =>
-      `<span class="hub-streak-dot${i < lit ? " is-lit" : ""}" aria-hidden="true"></span>`
-    ).join("");
+  function remainingTodaySteps(blocks) {
+    let n = 0;
+    for (const block of visibleBlocks(blocks)) {
+      const entry = block.entry;
+      if (!entry) {
+        n += 1;
+        continue;
+      }
+      const needsMidCheck =
+        (typeof block.needsMidCheck === "boolean" ? block.needsMidCheck : null) ??
+        (typeof entry.needsMidCheck === "boolean" ? entry.needsMidCheck : false);
+      if (needsMidCheck && !entry.hasCheck) n += 1;
+      if (!entry.hasReflection) n += 1;
+    }
+    return n;
   }
 
   function firstNameFromProfile(p) {
@@ -282,32 +249,10 @@
     return { url, label };
   }
 
-  function shelfIcon() {
-    return `<span class="hub-hero-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h6v10H4V8zm8 0h8v3h-8V8zm0 5h8v3h-8v-3zm-8 7h16v2H4v-2z"/></svg></span>`;
-  }
-
   function renderRegelregalBtn(ui) {
     const link = regelregalFromProfile();
     if (!link) return "";
-    return `<a class="hub-hero-btn hub-hero-btn--shelf" id="hubRegelregalBtn" href="${ui.escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="Material und Regeln – öffnet in einem neuen Fenster">${shelfIcon()}${ui.escapeHtml(link.label)}</a>`;
-  }
-
-  function syncRegelregalBtn() {
-    const actions = document.querySelector(".hub-hero-actions");
-    if (!actions) return;
-    const ui = UI();
-    if (!ui?.escapeHtml) return;
-    const existing = document.getElementById("hubRegelregalBtn");
-    const html = renderRegelregalBtn(ui);
-    if (!html) {
-      existing?.remove();
-      return;
-    }
-    if (existing) {
-      existing.outerHTML = html;
-    } else {
-      actions.insertAdjacentHTML("beforeend", html);
-    }
+    return `<a class="hub-hero-btn hub-hero-btn--shelf hub-wheel-btn hub-wheel-btn--ghost" id="hubRegelregalBtn" href="${ui.escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="Material und Regeln – öffnet in einem neuen Fenster">${ui.escapeHtml(link.label)}</a>`;
   }
 
   function navigate(section, query) {
@@ -318,30 +263,87 @@
     }
   }
 
-  function renderTile(ui, tile, size) {
-    const large = size === "large";
-    const kachel = TILE_KACHEL[tile.section] || "mein-tag";
-    const iconKey = tile.section === "gruppenmodus" ? "gruppenarbeit" : tile.slug;
-    const action = tile.coach
-      ? `data-hub-coach="open"`
-      : `data-hub-section="${ui.escapeHtml(tile.section)}"`;
-    return `
-      <button type="button"
-        class="hub-tile dashboard-card app-card hub-accent-${tile.accent} ${large ? "hub-tile-lg" : "hub-tile-sm"} ${tile.featured ? "hub-tile-featured" : ""}"
-        data-kachel="${ui.escapeHtml(kachel)}"
-        ${action}>
-        <span class="hub-tile-photo" aria-hidden="true"></span>
-        <span class="hub-tile-shine" aria-hidden="true"></span>
-        <div class="hub-tile-content dashboard-card__content card-content">
-          ${tile.featured ? `<span class="hub-tile-badge">Empfohlen</span>` : ""}
-          <div class="student-section-icon hub-line-icon-wrap" aria-hidden="true">
-            ${lineIcon(iconKey)}
-          </div>
-          <span class="hub-tile-title">${ui.escapeHtml(tile.title)}</span>
-          <span class="hub-tile-text">${ui.escapeHtml(tile.text)}</span>
-          <span class="hub-tile-cta">${ui.escapeHtml(tile.cta)} <span class="hub-tile-arrow">→</span></span>
-        </div>
-      </button>`;
+  function visibleSpheres() {
+    const list = state.coachEnabled ? HUB_SPHERES.concat([COACH_SPHERE]) : HUB_SPHERES.slice();
+    return list.filter((t) => window.StudentFeatureModules?.isSectionEnabled?.(t.section) !== false);
+  }
+
+  function sphereBySection(section) {
+    return visibleSpheres().find((s) => s.section === section) || visibleSpheres()[0] || HUB_SPHERES[0];
+  }
+
+  function formatHeuteKicker() {
+    const iso = state.todayDate || todayIso();
+    const d = new Date(`${iso}T12:00:00`);
+    const weekday = d.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    return `Heute · ${weekday}, ${day}.${month}.`;
+  }
+
+  function nextStepSubject(step) {
+    const hint = String(step?.hint || "");
+    const cut = hint.split(" – ")[0];
+    if (cut && cut !== hint) return cut;
+    return "";
+  }
+
+  function nextStepTitle(step) {
+    const subject = nextStepSubject(step);
+    if (subject && step?.label) return `${subject}: ${step.label}`;
+    return step?.label || "Heute starten";
+  }
+
+  function nextStepProgress(stats, step) {
+    if (!step || step.label === "Mein Tag ansehen" || (stats.total > 0 && stats.done >= stats.total)) {
+      const total = Math.max(1, stats.total || 1);
+      return {
+        done: stats.total ? stats.done : 1,
+        total,
+        pct: 100,
+        meta: stats.total ? `${stats.done} von ${stats.total} Schritten erledigt` : "Alles erledigt für heute"
+      };
+    }
+    if (step.label === "Tagesziel setzen") {
+      const total = Math.max(1, stats.total || 1);
+      const done = stats.planned || 0;
+      return {
+        done,
+        total,
+        pct: Math.round((done / total) * 100),
+        meta: `${done} von ${total} Tagesziel${total === 1 ? "" : "e"} erledigt`
+      };
+    }
+    const total = Math.max(1, stats.total || 1);
+    const done = stats.done || 0;
+    return {
+      done,
+      total,
+      pct: Math.round((done / total) * 100),
+      meta: `${done} von ${total} Schritten erledigt`
+    };
+  }
+
+  function heuteLead(blocks) {
+    const remaining = remainingTodaySteps(blocks);
+    if (visibleBlocks(blocks).length === 0) return "Schau, was heute ansteht.";
+    if (remaining <= 0) return "Alles erledigt für heute.";
+    if (remaining === 1) return "Ein Schritt fehlt noch für heute.";
+    return `${remaining} Schritte fehlen noch für heute.`;
+  }
+
+  function classLineName() {
+    const crewName = String(state.crew?.name || "").trim();
+    if (crewName) return crewName;
+    const className = String(state.className || "").trim();
+    if (className) return className;
+    return "deine Klasse";
+  }
+
+  function classLineMission() {
+    const m = state.classGame?.mission;
+    if (m && m.total) return `Klassen-Mission ${m.done} von ${m.total}`;
+    return "Klassen-Infos";
   }
 
   function renderTeacherFeedback(ui) {
@@ -368,68 +370,6 @@
               </article>`;
             })
             .join("")}
-        </div>
-      </section>`;
-  }
-
-  function renderStatusPanel(ui, stats, step) {
-    const V = window.LogbuchVisuals;
-    const missionLabel = step.label === "Tagesziel setzen" ? "5-Minuten-Start" : step.label;
-    const missionDone = stats.planned;
-    const missionTotal = stats.total || 0;
-    const remaining = Math.max(0, stats.total - stats.done);
-    const focusLine =
-      remaining > 0
-        ? "Bleib fokussiert und schließe deine heutigen Schritte ab."
-        : "Stark! Deine heutigen Schritte sind erledigt.";
-
-    const missionCircle = V
-      ? V.circularProgress({
-          completed: missionDone,
-          total: missionTotal,
-          label: "Geplant",
-          sublabel: missionTotal ? `${missionDone}/${missionTotal}` : "–",
-          size: 72,
-          accent: "#f2c400"
-        })
-      : "";
-
-    const focusCircle = V
-      ? V.circularProgress({
-          completed: stats.done,
-          total: missionTotal,
-          label: "Fertig",
-          sublabel: remaining > 0 ? `${remaining} offen` : "fertig",
-          size: 72,
-          accent: stats.done >= missionTotal && missionTotal > 0 ? "#22c55e" : "#f97316"
-        })
-      : "";
-
-    return `
-      <section class="hub-day-panel" aria-label="Dein Tag">
-        <p class="hub-block-label">Dein Tag</p>
-        <div class="hub-day-panel__card">
-          <div class="hub-day-panel__row hub-day-panel__row--mission">
-            ${missionCircle}
-            <div class="hub-day-panel__copy">
-              <p class="hub-day-panel__kicker">Tages-Mission</p>
-              <p class="hub-status-card__title" id="hubMissionTitle">${ui.escapeHtml(missionLabel)}</p>
-              <p class="hub-status-card__meta" id="hubMissionMeta">${missionTotal ? `${missionDone} von ${missionTotal} geplant` : "Keine Stunden eingetragen"}</p>
-              <div class="hub-streak-dots" id="hubStreakFlames">${streakDots(stats.done)}</div>
-            </div>
-          </div>
-          <div class="hub-day-panel__divider" aria-hidden="true"></div>
-          <div class="hub-day-panel__row hub-day-panel__row--focus">
-            ${focusCircle}
-            <div class="hub-day-panel__copy">
-              <p class="hub-day-panel__kicker">Täglicher Fokus</p>
-              <p class="hub-status-card__title" id="hubFocusText">${focusLine}</p>
-              <p class="hub-status-card__meta" id="hubFocusMeta">${remaining > 0 ? `${remaining} Aufgabe${remaining === 1 ? "" : "n"} übrig` : "Alles geschafft"} · ${stats.done}/${missionTotal || 0} Reflexionen</p>
-            </div>
-          </div>
-          <div class="hub-day-panel__actions">
-            <button type="button" class="hub-btn-ghost hub-btn-compact" data-hub-section="today">Weiter machen →</button>
-          </div>
         </div>
       </section>`;
   }
@@ -596,29 +536,18 @@
       </article>`;
   }
 
-  /** Rechte Spalte: Crew + Klassen-Spiel als kompaktes Klassen-Dashboard. */
   function renderClassDashboard(ui) {
     const crewHtml = renderCrewPanel(ui);
     const gameEnabled = window.StudentFeatureModules?.isModuleEnabled?.("missionen") !== false;
     const gameHtml = gameEnabled ? renderClassGame(ui) : "";
-    if (!crewHtml && !gameHtml) return "";
+    if (!crewHtml && !gameHtml) {
+      return `<p class="hub-klasse-empty">Noch keine Klassen-Infos.</p>`;
+    }
     return `
-      <aside class="hub-class-dash" aria-label="Klassen-Dashboard">
-        <p class="hub-block-label">Klassen-Dashboard</p>
-        <div class="hub-class-dash__stack">
-          ${crewHtml}
-          ${gameHtml}
-        </div>
-      </aside>`;
-  }
-
-  function renderDayBoard(ui, stats, step) {
-    const dash = renderClassDashboard(ui);
-    return `
-      <section class="hub-day-board${dash ? " hub-day-board--with-dash" : ""}">
-        ${renderStatusPanel(ui, stats, step)}
-        ${dash}
-      </section>`;
+      <div class="hub-class-dash__stack">
+        ${crewHtml}
+        ${gameHtml}
+      </div>`;
   }
 
   function bindCrewPanel(root) {
@@ -682,19 +611,6 @@
     });
   }
 
-  function traitListFromProfile(p) {
-    return (Array.isArray(p?.traits) ? p.traits : []).map((t) => String(t || "").trim()).filter(Boolean);
-  }
-
-  function renderTraitChips(ui, traits) {
-    if (!traits.length) {
-      return `<p class="hub-identity-empty" id="hubIdentityTraits">Eigenschaften erscheinen, sobald dein Charakter steht.</p>`;
-    }
-    return `<ul class="hub-identity-traits" id="hubIdentityTraits">${traits
-      .map((t) => `<li>${ui.escapeHtml(t)}</li>`)
-      .join("")}</ul>`;
-  }
-
   /** Eigene Einstieg-XP + Klassenlevel (ohne Rangliste / ohne Namen anderer). */
   function renderEinstiegXp(ui, p) {
     const ich = p.einstiegIch;
@@ -729,44 +645,142 @@
       </section>`;
   }
 
-  function renderIdentityCard(ui, p) {
+  function renderSphere(ui, sphere, index, total) {
+    const angle = total ? (360 / total) * index : 0;
+    const delay = `${(index * 0.04).toFixed(2)}s`;
+    const badge =
+      sphere.section === "hausaufgaben" && state.homeworkOpen > 0
+        ? `<i class="hub-bub-dot">${state.homeworkOpen > 9 ? "9+" : state.homeworkOpen}</i>`
+        : "";
+    const action = sphere.coach
+      ? `data-hub-coach="open"`
+      : `data-hub-section="${ui.escapeHtml(sphere.section)}"`;
+    return `
+      <button type="button" class="hub-bub" style="--a:${angle}deg;--d:${delay}"
+        ${action}
+        data-hub-preview="${ui.escapeHtml(sphere.section)}"
+        aria-label="${ui.escapeHtml(sphere.title)}">
+        ${lineIcon(sphere.iconKey)}
+        <span>${ui.escapeHtml(sphere.title)}</span>
+        ${badge}
+      </button>`;
+  }
+
+  function renderCenterOrb(ui, p) {
+    if (window.StudentFeatureModules?.isSectionEnabled?.("charakter") === false) return "";
     const xpPct = Math.max(0, Math.min(100, Number(p.xpPct) || 0));
     const levelName = p.freedomRankLabel || p.levelName || "Starter";
     const charName = p.characterName || "Dein Charakter";
-    const hasCharacter = !!p.characterImage || !!p.characterName;
-    const traits = traitListFromProfile(p);
     const initial = (charName || p.name || "?").charAt(0).toUpperCase();
     const portrait = p.characterImage
       ? `<img src="${ui.escapeHtml(p.characterImage)}" alt="" id="hubIdentityImg">`
-      : `<span class="hub-identity-initial" id="hubIdentityInitial">${ui.escapeHtml(initial)}</span>`;
-    const rankIcon = p.freedomRankIcon
-      ? `<img class="hub-identity-rank" src="${ui.escapeHtml(p.freedomRankIcon)}" alt="" width="18" height="18">`
-      : "";
-
+      : `<span class="hub-orb-initial" id="hubIdentityInitial">${ui.escapeHtml(initial)}</span>`;
     return `
-      <button type="button" class="hub-identity-card" id="hubIdentityCard" data-hub-identity="charakter">
-        <p class="hub-identity-kicker">Dein Charakter</p>
-        <div class="hub-identity-head">
-          <div class="hub-identity-portrait" aria-hidden="true">${portrait}</div>
-          <div class="hub-identity-copy">
-            <h3 class="hub-identity-name" id="hubIdentityName">${ui.escapeHtml(charName)}</h3>
-            <p class="hub-identity-level" id="hubXpLevel">${rankIcon}<span>Level ${ui.escapeHtml(levelName)}</span></p>
-          </div>
-        </div>
-        <p class="hub-identity-label">Eigenschaften</p>
-        ${renderTraitChips(ui, traits)}
-        <div class="hub-identity-xp">
-          <div class="hub-identity-xp__row">
-            <span id="hubXpMeta">${ui.escapeHtml(p.xpProgressLabel || "–")}</span>
-            <span id="hubIdentityXpPct">${xpPct}%</span>
-          </div>
-          <div class="hub-progress-track hub-progress-track-lg hub-xp-track" aria-hidden="true">
-            <div class="hub-progress-fill hub-progress-fill-xp" id="hubXpFill" style="width:${xpPct}%"></div>
-          </div>
-          <p class="hub-xp-next" id="hubHeroNext">${ui.escapeHtml(p.nextLevelLabel || "–")}</p>
-        </div>
-        <span class="hub-identity-cta">${hasCharacter ? "Charakter ansehen" : "Charakter wählen"} <span aria-hidden="true">→</span></span>
+      <button type="button" class="hub-orb" id="hubIdentityCard" data-hub-identity="charakter"
+        style="--xp:${xpPct}%" aria-label="Charakter ansehen">
+        <span class="hub-orb-in">
+          <span class="hub-orb-ava" aria-hidden="true">${portrait}</span>
+          <b id="hubIdentityName">${ui.escapeHtml(charName)}</b>
+          <small id="hubOrbXp">${ui.escapeHtml(String(p.xp ?? "–"))} XP · ${ui.escapeHtml(levelName)}</small>
+        </span>
       </button>`;
+  }
+
+  function renderPreview(ui, sphere) {
+    const s = sphere || sphereBySection(state.previewSection);
+    return `
+      <div class="hub-wheel-panel hub-wheel-preview" id="hubPreviewCard">
+        <span class="hub-wheel-kicker">Vorschau</span>
+        <h2 id="hubPreviewTitle">${ui.escapeHtml(s.title)}</h2>
+        <p id="hubPreviewText">${ui.escapeHtml(s.text)}</p>
+        <button type="button" class="hub-wheel-btn hub-wheel-btn--ghost" id="hubPreviewOpen"
+          ${s.coach ? `data-hub-coach="open"` : `data-hub-section="${ui.escapeHtml(s.section)}"`}>Öffnen →</button>
+      </div>`;
+  }
+
+  function setPreview(section) {
+    const sphere = sphereBySection(section);
+    if (!sphere) return;
+    state.previewSection = sphere.section;
+    const title = document.getElementById("hubPreviewTitle");
+    const text = document.getElementById("hubPreviewText");
+    const openBtn = document.getElementById("hubPreviewOpen");
+    if (title) title.textContent = sphere.title;
+    if (text) text.textContent = sphere.text;
+    if (openBtn) {
+      if (sphere.coach) {
+        openBtn.setAttribute("data-hub-coach", "open");
+        openBtn.removeAttribute("data-hub-section");
+      } else {
+        openBtn.setAttribute("data-hub-section", sphere.section);
+        openBtn.removeAttribute("data-hub-coach");
+      }
+    }
+    document.querySelectorAll(".hub-bub").forEach((el) => {
+      const on = el.matches(":hover") || el === document.activeElement;
+      el.classList.toggle("is-sel", on && el.getAttribute("data-hub-preview") === sphere.section);
+    });
+  }
+
+  function openSphere(btn) {
+    if (!btn) return;
+    if (btn.dataset.hubCoach) {
+      window.LogbuchCoach?.open({ source: "hub" });
+      return;
+    }
+    const section = btn.dataset.hubSection;
+    if (section) navigate(section);
+  }
+
+  function bindOrbitKeys(root) {
+    const orbit = root.querySelector(".hub-orbit");
+    if (!orbit) return;
+    orbit.addEventListener("keydown", (ev) => {
+      const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
+      if (!keys.includes(ev.key) && ev.key !== "Enter") return;
+      const bubs = Array.from(orbit.querySelectorAll(".hub-bub"));
+      if (!bubs.length) return;
+      const current = document.activeElement?.closest?.(".hub-bub");
+      let idx = bubs.indexOf(current);
+      if (ev.key === "Enter") {
+        if (current) {
+          ev.preventDefault();
+          openSphere(current);
+        }
+        return;
+      }
+      ev.preventDefault();
+      if (idx < 0) idx = 0;
+      else if (ev.key === "ArrowRight" || ev.key === "ArrowDown") idx = (idx + 1) % bubs.length;
+      else idx = (idx - 1 + bubs.length) % bubs.length;
+      bubs[idx].focus();
+      setPreview(bubs[idx].getAttribute("data-hub-preview"));
+    });
+  }
+
+  function openClassDrawer() {
+    const drawer = document.getElementById("hubKlasseDrawer");
+    if (!drawer) return;
+    drawer.hidden = false;
+    document.body.classList.add("hub-klasse-open");
+    drawer.querySelector(".hub-klasse-drawer__close")?.focus();
+  }
+
+  function closeClassDrawer() {
+    const drawer = document.getElementById("hubKlasseDrawer");
+    if (!drawer) return;
+    drawer.hidden = true;
+    document.body.classList.remove("hub-klasse-open");
+  }
+
+  function openCharacter() {
+    if (window.StudentFeatureModules?.isSectionEnabled?.("charakter") === false) return;
+    const p = window.__studentProfile || {};
+    if (!p.characterImage && !p.characterName && typeof window.openCharacterOverlay === "function") {
+      window.openCharacterOverlay();
+      return;
+    }
+    navigate("charakter");
   }
 
   function render() {
@@ -776,66 +790,72 @@
     const p = window.__studentProfile || {};
     const stats = todayStats(state.blocks);
     const step = state.nextStep || computeNextStep(state.blocks, state.todayDate);
-
+    const progress = nextStepProgress(stats, step);
     const firstName = firstNameFromProfile(p);
+    const spheres = visibleSpheres();
+    const preview = sphereBySection(state.previewSection);
+    const btnLabel =
+      step.label === "Heute starten" || step.label === "Mein Tag ansehen" ? step.label : step.label;
 
     root.innerHTML = `
-      <div class="hub-page">
-        <section class="hub-hero-grid">
-          <div class="dashboard-feature-card dashboard-feature-card--hub hub-accent-orange">
-            <div class="dashboard-feature-card__content hub-hero-card-inner">
-              <div class="student-section-icon hub-hero-card__icon hub-line-icon-wrap" aria-hidden="true">
-                ${lineIcon("mein-tag")}
+      <div class="hub-page hub-wheel-page">
+        <div class="hub-wheel-layout">
+          <section class="hub-wheel-left">
+            <div class="hub-wheel-panel hub-wheel-heute">
+              <span class="hub-wheel-kicker" id="hubHeuteKicker">${ui.escapeHtml(formatHeuteKicker())}</span>
+              <h1 class="hub-wheel-hello" id="hubGreetingTitle">Hey ${ui.escapeHtml(firstName)}!</h1>
+              <p class="hub-wheel-lead" id="hubHeuteLead">${ui.escapeHtml(heuteLead(state.blocks))}</p>
+              <div class="hub-wheel-next">
+                <small>Dein nächster Schritt</small>
+                <b id="hubNextTitle">${ui.escapeHtml(nextStepTitle(step))}</b>
+                <div class="hub-wheel-bar" aria-hidden="true"><i id="hubNextBar" style="width:${progress.pct}%"></i></div>
+                <small id="hubNextMeta">${ui.escapeHtml(progress.meta)}</small>
               </div>
-              <p class="page-eyebrow">Dein Hub</p>
-              <h2 class="page-hero__title hub-hero-greeting-title" id="hubGreetingTitle">Hey ${ui.escapeHtml(firstName)}!</h2>
-              <p class="page-hero__sub hub-hero-sub">
-                Bereit, heute etwas zu lernen und XP zu sammeln?
-              </p>
-              <div class="hub-hero-actions">
-                <button type="button" class="hub-hero-btn hub-hero-btn--primary" id="hubNextBtn" data-hub-action="next">
-                  ${ui.escapeHtml(step.label === "Heute starten" || step.label === "Mein Tag ansehen" ? "Heute starten" : step.label)} <span aria-hidden="true">→</span>
+              <div class="hub-wheel-btns">
+                <button type="button" class="hub-hero-btn hub-hero-btn--primary hub-wheel-btn hub-wheel-btn--go" id="hubNextBtn" data-hub-action="next">
+                  ${ui.escapeHtml(btnLabel)} →
                 </button>
-                <button type="button" class="hub-hero-btn hub-hero-btn--secondary" id="hubBriefingBtn">
-                  Start-Briefing ansehen
+                <button type="button" class="hub-hero-btn hub-hero-btn--secondary hub-wheel-btn hub-wheel-btn--ghost" id="hubBriefingBtn">
+                  Start-Briefing
                 </button>
                 ${renderRegelregalBtn(ui)}
               </div>
-              <p class="hub-hero-hint" id="hubNextHint">${ui.escapeHtml(step.hint)}</p>
+            </div>
+
+            <button type="button" class="hub-wheel-panel hub-wheel-klasse" id="hubKlasseBtn">
+              <span>Klasse <b id="hubKlasseName">${ui.escapeHtml(classLineName())}</b> · <span id="hubKlasseMission">${ui.escapeHtml(classLineMission())}</span></span>
+              <span class="hub-wheel-klasse__go">Klasse</span>
+            </button>
+
+            ${renderPreview(ui, preview)}
+          </section>
+
+          <div class="hub-orbit-wrap">
+            <div class="hub-orbit${state.orbitOpened ? " is-open" : ""}" id="hubOrbit">
+              <div class="hub-orbit-ring" aria-hidden="true"></div>
+              ${spheres.map((s, i) => renderSphere(ui, s, i, spheres.length)).join("")}
+              ${renderCenterOrb(ui, p)}
             </div>
           </div>
+        </div>
 
-          ${
-            window.StudentFeatureModules?.isSectionEnabled?.("charakter") === false
-              ? ""
-              : renderIdentityCard(ui, p)
-          }
-        </section>
-
-        ${renderDayBoard(ui, stats, step)}
         ${renderTeacherFeedback(ui)}
         ${renderEinstiegXp(ui, p)}
 
-        <section class="hub-block">
-          <h2 class="hub-block-label">Dein Kontrollzentrum</h2>
-          <div class="hub-grid-main">
-            ${(state.coachEnabled ? MAIN_TILES.concat([COACH_TILE]) : MAIN_TILES)
-              .filter((t) => window.StudentFeatureModules?.isSectionEnabled?.(t.section) !== false)
-              .map((t) => renderTile(ui, t, "large"))
-              .join("")}
+        <div class="hub-klasse-drawer" id="hubKlasseDrawer" hidden>
+          <button type="button" class="hub-klasse-drawer__backdrop" id="hubKlasseBackdrop" aria-label="Klassen-Infos schließen"></button>
+          <div class="hub-klasse-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="hubKlasseDrawerTitle">
+            <div class="hub-klasse-drawer__head">
+              <h2 id="hubKlasseDrawerTitle">Klasse</h2>
+              <button type="button" class="hub-klasse-drawer__close" id="hubKlasseClose" aria-label="Schließen">✕</button>
+            </div>
+            ${renderClassDashboard(ui)}
           </div>
-        </section>
-
-        <footer class="hub-quote">
-          „Logik bringt dich von Punkt A zu Punkt B. Strategie entscheidet, welchen Weg du nimmst.“
-        </footer>
+        </div>
       </div>`;
 
     root.querySelectorAll("[data-hub-section]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const section = btn.dataset.hubSection;
-        navigate(section);
-      });
+      btn.addEventListener("click", () => openSphere(btn));
     });
 
     root.querySelectorAll("[data-hub-coach]").forEach((btn) => {
@@ -844,15 +864,16 @@
       });
     });
 
-    root.querySelector("[data-hub-identity]")?.addEventListener("click", () => {
-      if (window.StudentFeatureModules?.isSectionEnabled?.("charakter") === false) return;
-      const p = window.__studentProfile || {};
-      if (!p.characterImage && !p.characterName && typeof window.openCharacterOverlay === "function") {
-        window.openCharacterOverlay();
-        return;
-      }
-      navigate("charakter");
+    root.querySelectorAll(".hub-bub").forEach((btn) => {
+      btn.addEventListener("mouseenter", () => setPreview(btn.getAttribute("data-hub-preview")));
+      btn.addEventListener("focus", () => setPreview(btn.getAttribute("data-hub-preview")));
+      btn.addEventListener("mouseleave", () => {
+        if (btn !== document.activeElement) btn.classList.remove("is-sel");
+      });
+      btn.addEventListener("blur", () => btn.classList.remove("is-sel"));
     });
+
+    root.querySelector("[data-hub-identity]")?.addEventListener("click", openCharacter);
 
     root.querySelector("#hubBriefingBtn")?.addEventListener("click", () => {
       window.LogbuchStartBriefing?.openReview();
@@ -867,7 +888,29 @@
       navigate(target.section, target.query);
     });
 
+    root.querySelector("#hubKlasseBtn")?.addEventListener("click", openClassDrawer);
+    root.querySelector("#hubKlasseClose")?.addEventListener("click", closeClassDrawer);
+    root.querySelector("#hubKlasseBackdrop")?.addEventListener("click", closeClassDrawer);
+
     bindCrewPanel(root);
+    bindOrbitKeys(root);
+    setPreview(preview.section);
+
+    const orbit = root.querySelector("#hubOrbit");
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (orbit) {
+      if (reduceMotion || state.orbitOpened) {
+        orbit.classList.add("is-open");
+        state.orbitOpened = true;
+      } else {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            orbit.classList.add("is-open");
+            state.orbitOpened = true;
+          });
+        });
+      }
+    }
   }
 
   async function loadTodayData() {
@@ -876,7 +919,12 @@
       if (!res.ok) return;
       const data = await res.json();
       state.todayDate = data.date || todayIso();
+      state.weekdayLabel = data.weekdayLabel || "";
+      state.dateLabel = data.dateLabel || "";
+      state.className = data.className || "";
       state.blocks = data.blocks || [];
+      const hwItems = data.homework?.items || [];
+      state.homeworkOpen = hwItems.filter((h) => !h.done).length;
       state.nextStep = computeNextStep(state.blocks, state.todayDate);
     } catch (err) {
       console.error(err);
@@ -914,25 +962,19 @@
         : "";
       topLevel.innerHTML = `${icon}Level: ${p.freedomRankLabel || p.levelName || "–"}`;
     }
-    set("hubHeroNext", p.nextLevelLabel || "–");
-    set("hubXpMeta", p.xpProgressLabel || "–");
-    const xpPct = Math.max(0, Math.min(100, Number(p.xpPct) || 0));
-    const xpPctEl = document.getElementById("hubIdentityXpPct");
-    if (xpPctEl) xpPctEl.textContent = `${xpPct}%`;
-    const xpFill = document.getElementById("hubXpFill");
-    if (xpFill) {
-      xpFill.style.width = `${xpPct}%`;
-    }
-    const levelEl = document.getElementById("hubXpLevel");
-    if (levelEl) {
-      const icon = p.freedomRankIcon
-        ? `<img class="hub-identity-rank" src="${p.freedomRankIcon}" alt="" width="18" height="18">`
-        : "";
-      levelEl.innerHTML = `${icon}<span>Level ${p.freedomRankLabel || p.levelName || "–"}</span>`;
-    }
+
     const identityName = document.getElementById("hubIdentityName");
     if (identityName) identityName.textContent = p.characterName || "Dein Charakter";
-    const portrait = document.querySelector(".hub-identity-portrait");
+    const orbXp = document.getElementById("hubOrbXp");
+    if (orbXp) {
+      orbXp.textContent = `${p.xp ?? "–"} XP · ${p.freedomRankLabel || p.levelName || "Starter"}`;
+    }
+    const orb = document.getElementById("hubIdentityCard");
+    if (orb) {
+      const xpPct = Math.max(0, Math.min(100, Number(p.xpPct) || 0));
+      orb.style.setProperty("--xp", `${xpPct}%`);
+    }
+    const portrait = document.querySelector(".hub-orb-ava");
     if (portrait) {
       const ui = UI();
       if (p.characterImage) {
@@ -945,52 +987,28 @@
         }
       } else {
         const initial = (p.characterName || p.name || "?").charAt(0).toUpperCase();
-        portrait.innerHTML = `<span class="hub-identity-initial" id="hubIdentityInitial">${ui.escapeHtml(initial)}</span>`;
+        portrait.innerHTML = `<span class="hub-orb-initial" id="hubIdentityInitial">${ui.escapeHtml(initial)}</span>`;
       }
-    }
-    const traitsEl = document.getElementById("hubIdentityTraits");
-    if (traitsEl) {
-      const ui = UI();
-      const wrap = document.createElement("div");
-      wrap.innerHTML = renderTraitChips(ui, traitListFromProfile(p));
-      const next = wrap.firstElementChild;
-      if (next) traitsEl.replaceWith(next);
     }
 
     const stats = todayStats(state.blocks);
-    const remaining = Math.max(0, stats.total - stats.done);
-    set("hubFocusMeta", `${remaining > 0 ? `${remaining} Aufgabe${remaining === 1 ? "" : "n"} übrig` : "Alles geschafft"} · ${stats.done}/${stats.total || 0} Reflexionen`);
-
-    const focusText = document.getElementById("hubFocusText");
-    if (focusText) {
-      focusText.textContent = remaining > 0
-        ? "Bleib fokussiert und schließe deine heutigen Schritte ab."
-        : "Stark! Deine heutigen Schritte sind erledigt.";
-    }
-
-    const streakEl = document.getElementById("hubStreakFlames");
-    if (streakEl) streakEl.innerHTML = streakDots(stats.done);
-
     const step = state.nextStep;
     if (step) {
-      set("hubNextHint", step.hint);
+      set("hubNextTitle", nextStepTitle(step));
+      const progress = nextStepProgress(stats, step);
+      set("hubNextMeta", progress.meta);
+      const bar = document.getElementById("hubNextBar");
+      if (bar) bar.style.width = `${progress.pct}%`;
       const btn = document.getElementById("hubNextBtn");
-      if (btn) {
-        const label = step.label === "Heute starten" || step.label === "Mein Tag ansehen"
-          ? "Heute starten"
-          : step.label;
-        btn.textContent = `${label} →`;
-      }
-      set("hubMissionTitle", step.label === "Tagesziel setzen" ? "5-Minuten-Start" : step.label);
+      if (btn) btn.textContent = `${step.label} →`;
     }
-
-    const missionDone = stats.planned;
-    set("hubMissionMeta", stats.total ? `${missionDone} von ${stats.total} geplant` : "Keine Stunden eingetragen");
+    set("hubHeuteLead", heuteLead(state.blocks));
+    set("hubHeuteKicker", formatHeuteKicker());
+    set("hubKlasseName", classLineName());
+    set("hubKlasseMission", classLineMission());
 
     const nameEl = document.getElementById("topbarName");
     if (nameEl) nameEl.textContent = (p.name || "").split(/\s+/)[0] || "";
-
-    syncRegelregalBtn();
   }
 
   async function loadCoachFlag() {
@@ -1051,8 +1069,13 @@
     init,
     refresh,
     refreshStats,
+    HUB_SPHERES,
     scrollToSecondary: () => {
-      document.querySelector(".hub-identity-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.querySelector(".hub-orb")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closeClassDrawer();
+  });
 })();

@@ -52,41 +52,41 @@ Vorbild ist das Glas-Kugel-Menü der neuen Homepage. Ein klickbarer Entwurf lieg
 
 ### Aufbau (iPad quer und Desktop): zwei Spalten
 **Links (max. 440 px breit):**
-- [ ] **Eine** Karte „Heute“ mit Warnstreifen oben:
+- [x] **Eine** Karte „Heute“ mit Warnstreifen oben:
   - Kicker `HEUTE · <Wochentag>, <Datum>`
   - Titel `Hey <Name>!` (Display-Schrift, kursiv, groß)
   - ein kurzer Satz (z. B. „Ein Schritt fehlt noch für heute.“ bzw. „Alles erledigt für heute.“), aus den vorhandenen Daten
   - ein Kasten „Dein nächster Schritt“ mit **einer** Aufgabe (z. B. „Mathe: Tagesziel setzen“), dünner gelber Balken und „0 von 1 Tagesziel erledigt“
   - gelber Knopf für genau diesen Schritt (z. B. „TAGESZIEL SETZEN →“), daneben „Start-Briefing“ als Glas-Nebenknopf
-- [ ] Darunter **eine schmale Glas-Zeile** für die Klasse: „Klasse **Wurzelwerk** · Klassen-Mission 3 von 29“ und rechts „Klasse →“. Ein Tipp öffnet die bisherigen Klassen-Infos (Crew, Klassenziel, Klassen-Mission, Glücks-Ziehung) in einer Glas-Schublade bzw. einem Dialog. Inhalt und Komponenten bleiben dieselben.
-- [ ] Darunter eine **Vorschau-Karte**: Wenn man mit der Maus über eine Kugel fährt, steht hier Kicker „VORSCHAU“, Titel und Beschreibung des Bereichs (die Texte der bisherigen Kacheln) und „Öffnen →“. Nur auf Geräten mit Maus (`@media (hover:hover) and (pointer:fine)`); auf iPad und Handy ausblenden.
+- [x] Darunter **eine schmale Glas-Zeile** für die Klasse: „Klasse **Wurzelwerk** · Klassen-Mission 3 von 29“ und rechts „Klasse →“. Ein Tipp öffnet die bisherigen Klassen-Infos (Crew, Klassenziel, Klassen-Mission, Glücks-Ziehung) in einer Glas-Schublade bzw. einem Dialog. Inhalt und Komponenten bleiben dieselben.
+- [x] Darunter eine **Vorschau-Karte**: Wenn man mit der Maus über eine Kugel fährt, steht hier Kicker „VORSCHAU“, Titel und Beschreibung des Bereichs (die Texte der bisherigen Kacheln) und „Öffnen →“. Nur auf Geräten mit Maus (`@media (hover:hover) and (pointer:fine)`); auf iPad und Handy ausblenden.
 
 **Rechts: das Menürad**
-- [ ] In der Mitte eine große Kugel mit dem **Avatar** des Charakters, darunter Name (z. B. „VEGA“) und „67 XP · Starter“. Um die Kugel ein gelber Ring als XP-Fortschritt (z. B. `conic-gradient`). Tipp darauf öffnet „Charakter ansehen“.
-- [ ] Ringsherum die Bereiche als **Glas-Kugeln** auf einem dünnen Kreis (`1px solid rgba(255,255,255,.16)`), gleichmäßig verteilt, Mein Tag oben:
+- [x] In der Mitte eine große Kugel mit dem **Avatar** des Charakters, darunter Name (z. B. „VEGA“) und „67 XP · Starter“. Um die Kugel ein gelber Ring als XP-Fortschritt (z. B. `conic-gradient`). Tipp darauf öffnet „Charakter ansehen“.
+- [x] Ringsherum die Bereiche als **Glas-Kugeln** auf einem dünnen Kreis (`1px solid rgba(255,255,255,.16)`), gleichmäßig verteilt, Mein Tag oben:
   Mein Tag · Üben zu Hause · Lernstand · Ziele · Hausaufgaben · Meine Checks · Materialschrank · Gruppenarbeit · Meine Woche · Taktik-Deck.
   Falls es weitere Kacheln gibt (z. B. „Empfohlen“, Logic Coach), lege sie in diese Liste. Mehr als 12 Kugeln nicht; dann lieber eine Kugel „Mehr“.
-- [ ] Jede Kugel: weißes Liniensymbol (lucide), **Name immer sichtbar** darunter in einem kleinen dunklen Glas-Etikett (13 px, 600). Kein Foto in den Kugeln.
-- [ ] Hover, Fokus und aktive Kugel: gelb mit dunklem Symbol, leicht vergrößert (`scale(1.12)`), gelber Schein-Ring `0 0 0 6px rgba(242,196,0,.18)`.
-- [ ] Rote Zahl-Plakette oben rechts an der Kugel, wenn etwas offen ist (z. B. Hausaufgaben), nur wenn die Daten das schon hergeben.
-- [ ] **Tippen öffnet direkt** den Bereich (keine Doppel-Tipp-Vorschau wie auf der Homepage, das ist für Schüler zu umständlich).
-- [ ] Tastatur: Pfeiltasten springen von Kugel zu Kugel, Enter öffnet.
-- [ ] Größe: `--S: min(74vh, 52vw, 660px)`, Radius `--R: calc(var(--S)*.38)`, Kugel `--b: calc(var(--S)*.15)`.
-- [ ] Beim ersten Laden fliegen die Kugeln kurz aus der Mitte heraus (0,5 s, nacheinander versetzt). Bei `prefers-reduced-motion` ohne Animation.
+- [x] Jede Kugel: weißes Liniensymbol (lucide), **Name immer sichtbar** darunter in einem kleinen dunklen Glas-Etikett (13 px, 600). Kein Foto in den Kugeln.
+- [x] Hover, Fokus und aktive Kugel: gelb mit dunklem Symbol, leicht vergrößert (`scale(1.12)`), gelber Schein-Ring `0 0 0 6px rgba(242,196,0,.18)`.
+- [x] Rote Zahl-Plakette oben rechts an der Kugel, wenn etwas offen ist (z. B. Hausaufgaben), nur wenn die Daten das schon hergeben.
+- [x] **Tippen öffnet direkt** den Bereich (keine Doppel-Tipp-Vorschau wie auf der Homepage, das ist für Schüler zu umständlich).
+- [x] Tastatur: Pfeiltasten springen von Kugel zu Kugel, Enter öffnet.
+- [x] Größe: `--S: min(74vh, 52vw, 660px)`, Radius `--R: calc(var(--S)*.38)`, Kugel `--b: calc(var(--S)*.15)`.
+- [x] Beim ersten Laden fliegen die Kugeln kurz aus der Mitte heraus (0,5 s, nacheinander versetzt). Bei `prefers-reduced-motion` ohne Animation.
 
 ### iPad hoch (≤ 900 px)
-- [ ] Eine Spalte: Heute-Karte, Klassen-Zeile, darunter das Rad mit `--S: min(92vw, 560px)`. Vorschau-Karte ausgeblendet.
+- [x] Eine Spalte: Heute-Karte, Klassen-Zeile, darunter das Rad mit `--S: min(92vw, 560px)`. Vorschau-Karte ausgeblendet.
 
 ### Handy (≤ 520 px)
-- [ ] **Kein Rad**, sondern die Kugeln als Raster mit 3 Spalten (64 px Kugeln, Name darunter, mittig). Reihenfolge: Heute-Karte, Kugel-Raster, Klassen-Zeile. Avatar-Kugel ausblenden (XP steht schon in der Kopfleiste).
+- [x] **Kein Rad**, sondern die Kugeln als Raster mit 3 Spalten (64 px Kugeln, Name darunter, mittig). Reihenfolge: Heute-Karte, Kugel-Raster, Klassen-Zeile. Avatar-Kugel ausblenden (XP steht schon in der Kopfleiste).
 
 ### Was wegfällt
-- [ ] Die zehn Foto-Kacheln „DEIN KONTROLLZENTRUM“ (Bilder aus dem Kachel-Nachtrag werden auf der Startseite nicht mehr gebraucht; die Banner der Unterseiten behalten ihre Fotos).
-- [ ] Die Karte „DEIN TAG“ mit den beiden Prozent-Kreisen (Tages-Mission, Täglicher Fokus). Ihre Information steckt jetzt im Kasten „Dein nächster Schritt“.
-- [ ] Die große Karte „DEIN CHARAKTER“ (steckt jetzt in der Mittel-Kugel).
-- [ ] Das Klassen-Dashboard als Spalte (steckt jetzt hinter der Klassen-Zeile).
-- [ ] Das Hintergrundfoto der Startseite bleibt (Straße bei Nacht).
-- [ ] In der Kopfleiste einen Punkt „Start“ ergänzen, der zum Hub führt (aktiv = weiße Schrift mit gelbem Strich).
+- [x] Die zehn Foto-Kacheln „DEIN KONTROLLZENTRUM“ (Bilder aus dem Kachel-Nachtrag werden auf der Startseite nicht mehr gebraucht; die Banner der Unterseiten behalten ihre Fotos).
+- [x] Die Karte „DEIN TAG“ mit den beiden Prozent-Kreisen (Tages-Mission, Täglicher Fokus). Ihre Information steckt jetzt im Kasten „Dein nächster Schritt“.
+- [x] Die große Karte „DEIN CHARAKTER“ (steckt jetzt in der Mittel-Kugel).
+- [x] Das Klassen-Dashboard als Spalte (steckt jetzt hinter der Klassen-Zeile).
+- [x] Das Hintergrundfoto der Startseite bleibt (Straße bei Nacht).
+- [x] In der Kopfleiste einen Punkt „Start“ ergänzen, der zum Hub führt (aktiv = weiße Schrift mit gelbem Strich).
 
 ---
 
