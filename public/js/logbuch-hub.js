@@ -10,11 +10,6 @@
 (function () {
   const UI = () => window.LogbuchUI;
 
-  const ICON_V = { hausaufgaben: 4, ueben: 4, "logic-coach": 1 };
-  const HERO_V = { hausaufgaben: 5, ueben: 5, "logic-coach": 1 };
-  const icon = (slug) => `/icons/student/png/${slug}.png${ICON_V[slug] ? `?v=${ICON_V[slug]}` : ""}`;
-  const hero = (slug) => `/icons/student/hero/${slug}-hero.png?v=${HERO_V[slug] || 6}`;
-
   const LINE_ICONS = {
     "mein-tag": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     ueben: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -108,8 +103,6 @@
     text: "Hängst du fest? Dein Coach hilft dir, selbst auf die Lösung zu kommen.",
     iconKey: "logic-coach"
   };
-
-  window.StudentAssets = { icon, hero };
 
   /** Preset-Farben für Crew-Naming (gleich wie Cockpit-Fallback). */
   const CREW_COLOR_SWATCHES = [

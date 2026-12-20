@@ -1820,7 +1820,7 @@
         visuals?.emptyState({
           title: "Dir ist noch keine Klasse zugeordnet.",
           text: "Bitte wende dich an deine Lehrkraft.",
-          heroSrc: "/icons/student/hero/lernstand-hero.png?v=6"
+          heroSrc: ""
         }) || ""
       );
     }

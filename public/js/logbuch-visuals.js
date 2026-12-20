@@ -39,9 +39,7 @@ window.LogbuchVisuals = {
   },
 
   subjectIconSrc(name) {
-    const file = this.subjectIconFile(name);
-    if (!file) return "";
-    return `/icons/student/subjects/${file}-hero.png?v=${this.SUBJECT_ICON_V}`;
+    return "";
   },
 
   inferSubjectIconFile(text) {
@@ -64,9 +62,7 @@ window.LogbuchVisuals = {
   },
 
   subjectIconSrcFromText(text) {
-    const file = this.inferSubjectIconFile(text);
-    if (!file) return "";
-    return `/icons/student/subjects/${file}-hero.png?v=${this.SUBJECT_ICON_V}`;
+    return "";
   },
 
   clamp(n, min, max) {
@@ -454,7 +450,7 @@ window.LogbuchVisuals = {
         this.emptyState({
           title: "Keine Missionen verfügbar.",
           text: "Deine Lehrkraft kann Missionen im Admin-Bereich anlegen.",
-          heroSrc: "/icons/student/hero/missionen-hero.png?v=6"
+          heroSrc: ""
         })
       );
       return;
@@ -530,7 +526,7 @@ window.LogbuchVisuals = {
         this.emptyState({
           title: "Keine Belohnungen verfügbar.",
           text: "Belohnungen werden von deiner Lehrkraft freigeschaltet.",
-          heroSrc: "/icons/student/hero/belohnungen-hero.png?v=6"
+          heroSrc: ""
         })
       );
       return;

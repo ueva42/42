@@ -3092,7 +3092,6 @@ const STATIC_FILES = new Set([
   "/offline.html",
   "/pwa-init.js",
   "/favicon.ico",
-  "/library-fantasy-bg.jpg",
   "/impressum.html",
   "/datenschutz.html"
 ]);
