@@ -188,15 +188,15 @@
         .tam-muted{color:#94a3b8}
         .tam-err{margin:0;color:#fca5a5}
         .tam-ok{margin:0;color:#6ee7b7}
-        .tam-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:14px;border-radius:16px;border:1px solid rgba(34,211,238,.28);background:rgba(8,15,32,.72)}
+        .tam-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:14px;border-radius:16px;border:1px solid rgba(242, 196, 0,.28);background:rgba(8,15,32,.72)}
         .tam-class{display:grid;gap:6px;min-width:160px}
-        .tam-class span{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#67e8f9}
+        .tam-class span{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ffffff}
         .tam-class select{min-height:44px;border-radius:12px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.9);color:#f8fafc;padding:0 12px;font:inherit}
         .tam-bar__meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#94a3b8;font-size:.9rem;flex:1}
-        .tam-link{border:0;background:transparent;color:#67e8f9;font:inherit;font-weight:700;cursor:pointer;padding:0}
-        .tam-link:hover{color:#a5f3fc}
+        .tam-link{border:0;background:transparent;color:#ffffff;font:inherit;font-weight:700;cursor:pointer;padding:0}
+        .tam-link:hover{color:#ffffff}
         .tam-link:disabled{opacity:.45;cursor:default}
-        .tam-save{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(103,232,249,.45);background:linear-gradient(90deg,#22d3ee,#8b5cf6);color:#041018;font:inherit;font-weight:800;cursor:pointer}
+        .tam-save{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(242, 196, 0,.45);background:linear-gradient(90deg,#f2c400,#f2c400);color:#041018;font:inherit;font-weight:800;cursor:pointer}
         .tam-save:disabled{opacity:.55;cursor:default}
         .tam-core{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:1px dashed rgba(148,163,184,.35);background:rgba(15,23,42,.35);color:#cbd5e1}
         .tam-core__badge{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
@@ -204,16 +204,16 @@
         .tam-group__head{display:flex;justify-content:space-between;align-items:end;gap:12px}
         .tam-group__head h3{margin:0;font-size:1rem;color:#f8fafc}
         .tam-group__head p{margin:2px 0 0;color:#64748b;font-size:.85rem}
-        .tam-group__count{color:#67e8f9;font-size:.8rem;font-weight:700}
+        .tam-group__count{color:#ffffff;font-size:.8rem;font-weight:700}
         .tam-list{display:grid;gap:8px}
         .tam-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.55);cursor:pointer;transition:border-color .12s ease,background .12s ease}
-        .tam-row.is-on{border-color:rgba(34,211,238,.45);background:rgba(8,47,73,.38)}
+        .tam-row.is-on{border-color:rgba(242, 196, 0,.45);background:rgba(8,10,18,.38)}
         .tam-row__label{color:#f1f5f9;font-weight:700;font-size:.98rem}
         .tam-switch{position:relative;display:inline-flex;width:48px;height:28px;flex:0 0 auto}
         .tam-switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
         .tam-switch__ui{pointer-events:none;position:absolute;inset:0;border-radius:999px;background:rgba(71,85,105,.9);transition:background .15s ease}
         .tam-switch__ui::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#f8fafc;transition:transform .15s ease}
-        .tam-switch input:checked + .tam-switch__ui{background:linear-gradient(90deg,#22d3ee,#8b5cf6)}
+        .tam-switch input:checked + .tam-switch__ui{background:linear-gradient(90deg,#f2c400,#f2c400)}
         .tam-switch input:checked + .tam-switch__ui::after{transform:translateX(20px)}
         @media (max-width:640px){
           .tam-bar{align-items:stretch}

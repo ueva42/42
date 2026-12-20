@@ -9,11 +9,11 @@
     { key: "street_legend", start: 102, end: 202 }
   ];
   const DEFAULT_RINGS = {
-    rookie: "#ffc300",
-    operator: "#f97316",
-    streetLegend: "#ff2ea6"
+    rookie: "#4fd8ec",
+    operator: "#a77bff",
+    streetLegend: "#f06bbd"
   };
-  const UPCOMING = "#7cc4ef";
+  const UPCOMING = "#f2c400";
   const MARKER_R = 15;
   const RING_R = 21;
 
@@ -258,7 +258,7 @@
         const badge =
           here > 0
             ? `<g class="ck-city-here">
-                <circle cx="${(cx + 14).toFixed(1)}" cy="${(cy - 14).toFixed(1)}" r="11" fill="#22d3ee" stroke="#ecfeff" stroke-width="1.5"/>
+                <circle cx="${(cx + 14).toFixed(1)}" cy="${(cy - 14).toFixed(1)}" r="11" fill="#f2c400" stroke="#ecfeff" stroke-width="1.5"/>
                 <text x="${(cx + 14).toFixed(1)}" y="${(cy - 10).toFixed(1)}" text-anchor="middle" fill="#041018" font-size="11" font-weight="800" font-family="Orbitron, system-ui">${esc(here)}</text>
               </g>`
             : "";
@@ -281,7 +281,7 @@
       <span><i style="background:${esc(c.operator || DEFAULT_RINGS.operator)}"></i>Operator</span>
       <span><i style="background:${esc(c.streetLegend || DEFAULT_RINGS.streetLegend)}"></i>Street Legend</span>
       <span class="ck-city-legend__note">Ring dick = im Levelcheck bestätigt, blass = nur gemeldet</span>
-      <span><i style="background:#22d3ee;border-radius:50%"></i>Zahl = gerade an dieser Mission</span>
+      <span><i style="background:#f2c400;border-radius:50%"></i>Zahl = gerade an dieser Mission</span>
       <span><i style="background:${UPCOMING};border-radius:2px"></i>Route offen</span>
       <span><i style="background:#f97316;border-radius:2px"></i>Klasse unterwegs</span>
     </div>`;

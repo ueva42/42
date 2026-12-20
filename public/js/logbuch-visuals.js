@@ -190,7 +190,7 @@ window.LogbuchVisuals = {
     }
 
     const sizeStyle = size ? `--cp-size:${size}px;` : "";
-    const accentColor = accent || "var(--accent, #22d3ee)";
+    const accentColor = accent || "#f2c400";
 
     return `
       <div class="circular-progress-wrap">
@@ -242,7 +242,7 @@ window.LogbuchVisuals = {
         ${cards
           .map(
             (c) => `
-          <div class="stat-card ${c.accent ? "stat-card--accent" : ""}">
+          <div class="stat-card g-tile ${c.accent ? "stat-card--accent" : ""} ${c.ok ? "stat-card--ok" : ""}">
             <span class="stat-card__value">${this.escape(c.value)}</span>
             <span class="stat-card__label">${this.escape(c.label)}</span>
           </div>`
@@ -265,8 +265,8 @@ window.LogbuchVisuals = {
         const bh = Math.max(4, ((h - pad * 2 - 14) * v) / max);
         const x = pad + i * (barW + 6);
         const y = h - pad - 14 - bh;
-        const color = items[i]?.color || "var(--accent, #a855f7)";
-        return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${color}" opacity="0.85"/>`;
+        const color = v <= 0 ? "rgba(255,255,255,0.15)" : items[i]?.color || "#f2c400";
+        return `<rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="4" fill="${color}" opacity="0.95"/>`;
       })
       .join("");
 
@@ -317,7 +317,7 @@ window.LogbuchVisuals = {
 
   progressPanel({ radial, stats, chart, chartTitle }) {
     return `
-      <div class="progress-panel student-card">
+      <div class="progress-panel student-card g-panel">
         <div class="card-content progress-panel__grid">
           ${radial ? `<div class="progress-panel__radial">${radial}</div>` : ""}
           <div class="progress-panel__main">
@@ -411,7 +411,7 @@ window.LogbuchVisuals = {
         value: profile?.xpPct ?? 0,
         label: "XP-Fortschritt",
         sublabel: profile?.xpProgressLabel || "",
-        accent: "var(--accent, #a855f7)"
+        accent: "var(--accent, #f2c400)"
       }),
       stats: V.statCards([
         { value: total.toLocaleString("de-DE"), label: "XP gesamt", accent: true },
@@ -486,7 +486,7 @@ window.LogbuchVisuals = {
                   total: goal,
                   label: "Mission",
                   size: 64,
-                  accent: doneMission ? "#22c55e" : "var(--accent, #a855f7)"
+                  accent: doneMission ? "#22c55e" : "var(--accent, #f2c400)"
                 })}
               </div>
               <div class="goal-card__meta">
@@ -609,7 +609,7 @@ window.LogbuchVisuals = {
           value: profile?.xpPct ?? 0,
           label: "XP-Fortschritt",
           sublabel: profile?.xpProgressLabel || "",
-          accent: "var(--accent, #3b82f6)"
+          accent: "var(--accent, #f2c400)"
         }
       )}
       <div class="character-app-grid">
@@ -714,7 +714,7 @@ window.LogbuchVisuals = {
             type="button"
             class="strategy-category-tab ${tab.id === activeId ? "is-active" : ""}"
             ${attrName}="${this.escape(tab.id)}"
-            style="--tab-accent:${tab.accent || "#8b5cf6"}"
+            style="--tab-accent:${tab.accent || "#f2c400"}"
             role="tab"
             aria-selected="${tab.id === activeId ? "true" : "false"}"
           >${this.escape(tab.label)}</button>`
@@ -742,7 +742,7 @@ window.LogbuchVisuals = {
             type="button"
             class="strategy-tile ${isActive ? "is-active" : ""}"
             ${attrName}="${this.escape(tile.value)}"
-            style="--tile-accent:${tile.accent || "#8b5cf6"}"
+            style="--tile-accent:${tile.accent || "#f2c400"}"
             aria-pressed="${isActive ? "true" : "false"}"
             ${tile.disabled || full ? "disabled" : ""}
           >
@@ -770,7 +770,7 @@ window.LogbuchVisuals = {
             type="button"
             class="confidence-card ${String(activeValue) === String(option.value) ? "is-active" : ""}"
             data-confidence="${option.value}"
-            style="--conf-accent:${option.accent || "#a855f7"}"
+            style="--conf-accent:${option.accent || "#f2c400"}"
           >
             <span class="confidence-card__icon" aria-hidden="true">${option.icon || "◉"}</span>
             <span class="confidence-card__label">${this.escape(option.label)}</span>
@@ -791,7 +791,7 @@ window.LogbuchVisuals = {
     totalTasks,
     openTasks,
     selected = false,
-    accent = "#22d3ee",
+    accent = "#f2c400",
     unavailable = false
   } = {}) {
     const pct = unavailable || percentage == null ? 0 : this.clamp(percentage, 0, 100);

@@ -6,12 +6,12 @@
   const UPCOMING_LIMIT = 5;
 
   const TYPE_COLORS = {
-    test: "#22d3ee",
-    klassenarbeit: "#3b82f6",
-    projektabgabe: "#f59e0b",
-    levelcheck: "#a855f7",
-    praesentation: "#ec4899",
-    custom: "#22c55e"
+    test: "#ffffff",
+    klassenarbeit: "#f2c400",
+    projektabgabe: "#ffffff",
+    levelcheck: "#ffffff",
+    praesentation: "#ffffff",
+    custom: "#3ddc84"
   };
 
   const state = {
@@ -238,25 +238,25 @@
     return `
       <section class="mcp-filters" aria-label="Filter">
         <div>
-          <p class="mcp-filter-label">Fach</p>
+          <p class="mcp-filter-label g-kicker">Fach</p>
           <div class="mcp-filter-row">
-            <button type="button" class="mcp-chip ${!state.selectedSubject ? "is-on" : ""}" data-mcp-subject="">Alle</button>
+            <button type="button" class="mcp-chip g-chip ${!state.selectedSubject ? "is-on is-active" : ""}" data-mcp-subject="">Alle</button>
             ${subjects
               .map(
                 (s) =>
-                  `<button type="button" class="mcp-chip ${state.selectedSubject === s ? "is-on" : ""}" data-mcp-subject="${escapeHtml(s)}">${escapeHtml(s)}</button>`
+                  `<button type="button" class="mcp-chip g-chip ${state.selectedSubject === s ? "is-on is-active" : ""}" data-mcp-subject="${escapeHtml(s)}">${escapeHtml(s)}</button>`
               )
               .join("")}
           </div>
         </div>
         <div>
-          <p class="mcp-filter-label">Art</p>
+          <p class="mcp-filter-label g-kicker">Art</p>
           <div class="mcp-filter-row">
-            <button type="button" class="mcp-chip ${state.selectedType === "all" ? "is-on" : ""}" data-mcp-type="all">Alle Arten</button>
+            <button type="button" class="mcp-chip g-chip ${state.selectedType === "all" ? "is-on is-active" : ""}" data-mcp-type="all">Alle Arten</button>
             ${types
               .map(
                 (t) =>
-                  `<button type="button" class="mcp-chip ${state.selectedType === t.value ? "is-on" : ""}" data-mcp-type="${escapeHtml(t.value)}">${escapeHtml(t.label)}</button>`
+                  `<button type="button" class="mcp-chip g-chip ${state.selectedType === t.value ? "is-on is-active" : ""}" data-mcp-type="${escapeHtml(t.value)}">${escapeHtml(t.label)}</button>`
               )
               .join("")}
           </div>
@@ -314,7 +314,7 @@
     const cells = buildMonthGrid(month);
 
     return `
-      <section class="mcp-panel mcp-cal" aria-label="Monatskalender">
+      <section class="mcp-panel mcp-cal g-panel" aria-label="Monatskalender">
         <div class="mcp-cal__head">
           <button type="button" class="mcp-nav" id="mcpPrev" aria-label="Vorheriger Monat">←</button>
           <div class="mcp-cal__center">
@@ -376,7 +376,7 @@
     const extra = renderEventExtra(event, opts);
     const main = `
         <div class="mcp-card__main">
-          <p class="mcp-card__subject">${escapeHtml(event.subject)}</p>
+          <p class="mcp-card__subject g-kicker">${escapeHtml(event.subject)}</p>
           <h4 class="mcp-card__title">${escapeHtml(event.title)}</h4>
           <p class="mcp-card__date">
             <span class="mcp-pill" style="--mcp-c:${color}">${escapeHtml(event.typeLabel || event.type)}</span>
@@ -401,7 +401,7 @@
     return `
       <article class="${classes.join(" ")}" style="--mcp-c:${color}">
         <div class="mcp-card__top">
-          <span class="mcp-card__subject">${escapeHtml(event.subject)}</span>
+          <span class="mcp-card__subject g-kicker">${escapeHtml(event.subject)}</span>
           ${
             opts.past
               ? `<span class="mcp-pill" style="--mcp-c:${color}">${escapeHtml(event.typeLabel || event.type)}</span>`
@@ -423,8 +423,8 @@
     const hasMore = list.length > UPCOMING_LIMIT;
 
     return `
-      <section class="mcp-panel mcp-upcoming" aria-label="Kommende Checks">
-        <h3 class="mcp-panel__title">Kommende Checks</h3>
+      <section class="mcp-panel mcp-upcoming g-panel" aria-label="Kommende Checks">
+        <h3 class="mcp-panel__title g-kicker">Kommende Checks</h3>
         ${
           visible.length
             ? visible.map((e, i) => renderEventCard(e, { isNext: i === 0 })).join("")
@@ -483,7 +483,7 @@
     return `
       <section class="mcp-past">
         <button type="button" class="mcp-past-toggle" id="mcpPastToggle" aria-expanded="${state.pastOpen ? "true" : "false"}">
-          <span class="mcp-past-toggle__label">Vergangene Checks</span>
+          <span class="mcp-past-toggle__label g-kicker">Vergangene Checks</span>
           <span class="mcp-past-toggle__meta">${escapeHtml(countLabel)} ${state.pastOpen ? "▾" : "▸"}</span>
         </button>
         ${

@@ -20,7 +20,7 @@
       title: "Etwas ändern",
       desc: "Teilweise, ich muss etwas ändern.",
       icon: "↻",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Noch nicht, ich hänge fest.",
@@ -34,7 +34,7 @@
       title: "Ziel geändert",
       desc: "Ich habe mein Ziel geändert.",
       icon: "✎",
-      accent: "#a855f7"
+      accent: "#f2c400"
     }
   ];
 
@@ -51,7 +51,7 @@
       title: "Teilweise",
       desc: "Noch etwas Hilfe nötig.",
       icon: "◑",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Nein, ich weiß nicht, was ich tun soll.",
@@ -75,7 +75,7 @@
       title: "Langsam",
       desc: "Es geht eher langsam voran.",
       icon: "…",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     {
       value: "Nein, ich hänge fest.",
@@ -99,35 +99,35 @@
       title: "Plan B nutzen",
       desc: "Ich nutze meinen Plan B.",
       icon: "B",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     {
       value: "Ich wähle eine andere Strategie.",
       title: "Andere Strategie",
       desc: "Ich wähle eine andere Strategie.",
       icon: "↺",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Ich frage gezielt nach Hilfe.",
       title: "Hilfe fragen",
       desc: "Ich frage gezielt nach Hilfe.",
       icon: "?",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Ich passe mein Ziel an.",
       title: "Ziel anpassen",
       desc: "Ich passe mein Ziel an.",
       icon: "✎",
-      accent: "#d946ef"
+      accent: "#f2c400"
     },
     {
       value: "Ich starte mit einer leichteren Aufgabe.",
       title: "Leichter starten",
       desc: "Ich starte mit einer leichteren Aufgabe.",
       icon: "1",
-      accent: "#67e8f9"
+      accent: "#ffffff"
     }
   ];
 

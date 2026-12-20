@@ -204,7 +204,7 @@
       .td-einstieg-g{padding:12px 14px;border-radius:14px;border:1px solid #e2e8f0;background:#fff}
       .td-einstieg-g b{display:block;font-size:1.8rem;line-height:1.1}
       .td-einstieg-g.ok{border-color:#86efac}.td-einstieg-g.ok b{color:#15803d}
-      .td-einstieg-g.mid{border-color:#7dd3fc}.td-einstieg-g.mid b{color:#0369a1}
+      .td-einstieg-g.mid{border-color:#f2c400}.td-einstieg-g.mid b{color:#f2c400}
       .td-einstieg-g.bad{border-color:#f9a8d4}.td-einstieg-g.bad b{color:#9d174d}
       .td-einstieg-names{margin-top:6px;font-size:13px;color:#64748b}
       .td-einstieg-w{font-family:Cambria,'Times New Roman',serif;font-size:1.15rem;white-space:nowrap}

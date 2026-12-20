@@ -12,7 +12,7 @@
     street_legend: "Street Legend"
   };
   const ZIELPFAD_PRIMARY_GRADES = C.ZIELPFAD_PRIMARY_GRADES || ["3", "2", "1"];
-  const GRADE_ACCENTS = { 3: "#22d3ee", 2: "#a855f7", 1: "#f472b6" };
+  const GRADE_ACCENTS = { 3: "#4fd8ec", 2: "#a77bff", 1: "#f06bbd" };
   const PASS_PERCENT_DEFAULT = 70;
 
   /** Fallback-Matrix – gleiche Werte wie server.js, falls Constants nicht geladen sind */
@@ -583,7 +583,7 @@
     const pct =
       topic.levelcheckPercent != null ? Number(topic.levelcheckPercent) : Number(opts.draft ?? 0);
     const passed = pct >= threshold;
-    const accent = passed ? "#22c55e" : "#22d3ee";
+    const accent = passed ? "#22c55e" : "#f2c400";
     const editable = opts.editable !== false;
 
     return `
@@ -729,14 +729,14 @@
           fieldKey: "grow",
           title: "GROW",
           question: "Woran kannst du noch wachsen?",
-          accent: "#a855f7",
+          accent: "#f2c400",
           options: growOptions
         })}
         ${renderChoiceCard({
           fieldKey: "nextGoal",
           title: "NEXT",
           question: "Was machst du bei der nächsten Arbeit besser oder anders?",
-          accent: "#a855f7",
+          accent: "#f2c400",
           options: nextOptions
         })}
       </div>`;
@@ -818,7 +818,7 @@
     if (!topic.targetGrade) {
       return `
         <section class="zielpfad-block">
-          <h3 class="zielpfad-block__title">Dein Zielprofil</h3>
+          <h3 class="zielpfad-block__title g-kicker">Dein Zielprofil</h3>
           <p class="zielpfad-block__sub">Lege zuerst oben eine Zielnote fest – dann siehst du hier die Kreise für Rookie, Operator und Street Legend.</p>
         </section>`;
     }
@@ -826,12 +826,12 @@
     if (!profile) {
       return `
         <section class="zielpfad-block">
-          <h3 class="zielpfad-block__title">Dein Zielprofil</h3>
+          <h3 class="zielpfad-block__title g-kicker">Dein Zielprofil</h3>
           <p class="zielpfad-block__sub">Für die Zielnote ${escapeHtml(formatGradeLabel(topic.targetGrade))} sind noch keine Anforderungen hinterlegt.</p>
         </section>`;
     }
 
-    const tierAccents = { rookie: "#22d3ee", operator: "#a855f7", street_legend: "#f472b6" };
+    const tierAccents = { rookie: "#4fd8ec", operator: "#a77bff", street_legend: "#f06bbd" };
     let anyBeyond = false;
     const cards = LEVEL_CHECK_TIER_ORDER.map((tier) => {
       const p = levelProgressForTarget(topic, tier);
@@ -860,7 +860,7 @@
 
     return `
       <section class="zielpfad-block">
-        <h3 class="zielpfad-block__title">Dein Zielprofil</h3>
+        <h3 class="zielpfad-block__title g-kicker">Dein Zielprofil</h3>
         <p class="zielpfad-block__sub">Die Kreise zeigen die Vorgabe für Zielnote ${escapeHtml(formatGradeLabel(topic.targetGrade))}.</p>
         ${anyBeyond ? `<p class="zielpfad-beyond-hint">Stark – du gehst schon über dein Ziel hinaus!</p>` : ""}
         <div class="zielpfad-ring-grid">${cards}</div>
@@ -1094,7 +1094,7 @@
     const status = item.status || "offen";
     const tierLabel = item.tierLabel || LEVEL_CHECK_TIER_LABELS[item.tier] || item.tier || "Level";
     const accent =
-      item.tier === "rookie" ? "#22d3ee" : item.tier === "operator" ? "#a855f7" : "#f472b6";
+      item.tier === "rookie" ? "#4fd8ec" : item.tier === "operator" ? "#a77bff" : "#f06bbd";
     return `
       <button
         type="button"
@@ -1179,7 +1179,7 @@
     if (!allItems.length) {
       return `
         <section class="zielpfad-block">
-          <h3 class="zielpfad-block__title">Lernziele</h3>
+          <h3 class="zielpfad-block__title g-kicker">Lernziele</h3>
           <article class="zielpfad-task-empty">
             <p>Für dieses Thema sind noch keine Lernziele hinterlegt.</p>
           </article>
@@ -1195,7 +1195,7 @@
     return `
       <section class="zielpfad-block">
         ${renderGoalReachedBanner(topic)}
-        <h3 class="zielpfad-block__title">Lernziele</h3>
+        <h3 class="zielpfad-block__title g-kicker">Lernziele</h3>
         <p class="zielpfad-block__sub">
           Pro Lernziel siehst du die Level in der Reihenfolge Rookie → Operator → Street Legend.
           Fortschritt eintragen und üben machst du im <b>Lernstand</b> – hier nur der Überblick für deine Zielnote.
@@ -1286,12 +1286,12 @@
           <p class="zielpfad-eval-card__question">Was hat schon gut funktioniert?</p>
           <div class="zielpfad-eval-card__value">${glow ? escapeHtml(glow) : "—"}</div>
         </article>
-        <article class="zielpfad-eval-card zielpfad-eval-card--grow" style="--eval-accent:#a855f7">
+        <article class="zielpfad-eval-card zielpfad-eval-card--grow" style="--eval-accent:#f2c400">
           <h4 class="zielpfad-eval-card__title">GROW</h4>
           <p class="zielpfad-eval-card__question">Woran kannst du noch wachsen?</p>
           <div class="zielpfad-eval-card__value">${grow ? escapeHtml(grow) : "—"}</div>
         </article>
-        <article class="zielpfad-eval-card zielpfad-eval-card--next" style="--eval-accent:#a855f7">
+        <article class="zielpfad-eval-card zielpfad-eval-card--next" style="--eval-accent:#f2c400">
           <h4 class="zielpfad-eval-card__title">NEXT</h4>
           <p class="zielpfad-eval-card__question">Was machst du bei der nächsten Arbeit anders?</p>
           <div class="zielpfad-eval-card__value">${nextGoal ? escapeHtml(nextGoal) : "—"}</div>
@@ -1341,7 +1341,7 @@
                   total: prog.total,
                   label: "Fortschritt",
                   size: 88,
-                  accent: topic.onTrack ? "#22c55e" : "#a855f7"
+                  accent: topic.onTrack ? "#22c55e" : "#f2c400"
                 })
               : ""
           }
@@ -1733,7 +1733,7 @@
     const threshold = Number(dial.dataset.threshold) || passPercent();
     const passed = pct >= threshold;
     dial.style.setProperty("--pct", String(pct));
-    dial.style.setProperty("--accent", passed ? "#22c55e" : "#22d3ee");
+    dial.style.setProperty("--accent", passed ? "#22c55e" : "#f2c400");
     dial.classList.toggle("is-pass", passed);
     dial.setAttribute("aria-valuenow", String(pct));
     const valueEl = dial.querySelector("[data-lc-dial-value]");

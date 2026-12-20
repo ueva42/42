@@ -2,8 +2,8 @@
 :root {
   --navy: #05091a;
   --panel: #08122a;
-  --cyan: #22d3ee;
-  --purple: #a855f7;
+  --cyan: #f2c400;
+  --purple: #f2c400;
   --text: #f8fafc;
   --muted: #aebbd4;
 }
@@ -20,8 +20,8 @@ body {
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   color: var(--text);
   background:
-    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(168, 85, 247, 0.12), transparent 55%),
-    radial-gradient(ellipse 70% 45% at 90% 10%, rgba(34, 211, 238, 0.1), transparent 50%),
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(242, 196, 0, 0.12), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 90% 10%, rgba(242, 196, 0, 0.1), transparent 50%),
     var(--navy);
 }
 
@@ -58,7 +58,7 @@ body {
 }
 
 .legal-nav a {
-  color: #93c5fd;
+  color: #f2c400;
   text-decoration: none;
 }
 
@@ -94,7 +94,7 @@ body {
 }
 
 .legal-card a {
-  color: #93c5fd;
+  color: #f2c400;
   text-decoration: none;
 }
 

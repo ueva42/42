@@ -113,37 +113,37 @@
       title: "Konzentriert arbeiten",
       desc: "Ich arbeite fokussiert an meiner Aufgabe.",
       icon: "◎",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Kein Handy": {
       title: "Kein Handy",
       desc: "Ich lege mein Handy weg.",
       icon: "▣",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Tablet nur für Aufgaben": {
       title: "Tablet nur für Aufgaben",
       desc: "Ich nutze das Tablet nur fürs Lernen.",
       icon: "▤",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Nicht ablenken lassen": {
       title: "Nicht ablenken lassen",
       desc: "Ich lasse mich nicht stören.",
       icon: "◌",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ruhig arbeiten": {
       title: "Ruhig arbeiten",
       desc: "Ich arbeite ruhig und sauber.",
       icon: "◍",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Hilfe holen wenn nötig": {
       title: "Hilfe gezielt nutzen",
       desc: "Ich nutze Hilfestellung bewusst.",
       icon: "?",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Bei Unsicherheit nachfragen": {
       title: "Bei Unsicherheit nachfragen",
@@ -159,35 +159,35 @@
       title: "Rechenweg prüfen",
       desc: "Ich prüfe meinen Rechenweg.",
       icon: "≡",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Mit Partner vergleichen",
       title: "Mit Musterlösung vergleichen",
       desc: "Ich vergleiche mit der Musterlösung.",
       icon: "⇄",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Gegenprobe machen",
       title: "Rückwärts kontrollieren",
       desc: "Ich kontrolliere mein Ergebnis rückwärts.",
       icon: "↩",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Lösungsweg erklären",
       title: "Lösung erklären",
       desc: "Ich erkläre meine Lösung am Ende.",
       icon: "💬",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     {
       value: "Aufgaben Schritt für Schritt",
       title: "Fehler suchen",
       desc: "Ich suche gezielt Fehler in meinem Weg.",
       icon: "⌕",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     }
   ];
 
@@ -199,42 +199,42 @@
         title: "Vermutung prüfen",
         desc: "Passt das Ergebnis zu meiner Hypothese?",
         icon: "◎",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       },
       {
         value: "Versuchsplan checken",
         title: "Versuchsplan checken",
         desc: "Ist Aufbau und Ablauf klar?",
         icon: "▦",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       },
       {
         value: "Beobachtung vs. Vermutung",
         title: "Beobachtung vergleichen",
         desc: "Beobachtungen mit der Vermutung abgleichen.",
         icon: "⇄",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       },
       {
         value: "Ergebnis erklären",
         title: "Ergebnis erklären",
         desc: "Kann ich das Ergebnis verständlich sagen?",
         icon: "💬",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       },
       {
         value: "Sicherheit und Aufbau prüfen",
         title: "Sicherheit & Aufbau",
         desc: "Ist der Versuch sicher und korrekt aufgebaut?",
         icon: "⚠",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       },
       {
         value: "Recherche oder KI kritisch prüfen",
         title: "Recherche/KI prüfen",
         desc: "Quellen oder KI-Ergebnis kritisch prüfen.",
         icon: "⌕",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       }
     ]
   };
@@ -270,77 +270,77 @@
       title: "Beispiel anschauen",
       desc: "Schau zuerst eine Beispielaufgabe an.",
       icon: "◎",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich starte mit Rookie-Aufgaben.": {
       cat: "starten",
       title: "Rookie starten",
       desc: "Beginne mit einfachen Aufgaben.",
       icon: "1",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich löse erst mit Hilfe und danach alleine.": {
       cat: "starten",
       title: "Mit Hilfe starten",
       desc: "Löse erst mit Hilfe, dann alleine.",
       icon: "⇄",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich schaue ein Lernvideo und notiere drei wichtige Punkte.": {
       cat: "starten",
       title: "Lernvideo nutzen",
       desc: "Video schauen und 3 Punkte notieren.",
       icon: "▶",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich wiederhole ein unsicheres Ziel.": {
       cat: "starten",
       title: "Ziel wiederholen",
       desc: "Wiederhole etwas, das noch unsicher ist.",
       icon: "↺",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich bearbeite Operator-Aufgaben.": {
       cat: "bearbeiten",
       title: "Operator-Aufgaben",
       desc: "Arbeite auf Operator-Level weiter.",
       icon: "2",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich versuche eine Street-Legend-Aufgabe.": {
       cat: "bearbeiten",
       title: "Legend versuchen",
       desc: "Probiere eine schwere Aufgabe.",
       icon: "3",
-      accent: "#d946ef"
+      accent: "#f2c400"
     },
     "Ich schreibe meinen Lösungsweg sauber auf.": {
       cat: "bearbeiten",
       title: "Weg aufschreiben",
       desc: "Halte deinen Rechenweg sauber fest.",
       icon: "✎",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich erkläre am Ende eine Aufgabe jemandem.": {
       cat: "bearbeiten",
       title: "Aufgabe erklären",
       desc: "Erkläre am Ende jemandem deine Lösung.",
       icon: "💬",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich vergleiche meinen Lösungsweg mit der Musterlösung.": {
       cat: "kontrollieren",
       title: "Rechenweg prüfen",
       desc: "Vergleiche mit der Musterlösung.",
       icon: "≡",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich suche gezielt meine Fehler.": {
       cat: "kontrollieren",
       title: "Fehler suchen",
       desc: "Finde und verbessere Fehler.",
       icon: "⌕",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     }
   };
 
@@ -350,112 +350,112 @@
       title: "Beispiel ansehen",
       desc: "Hol dir Orientierung am Beispiel.",
       icon: "◎",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich markiere gegeben und gesucht.": {
       cat: "starten",
       title: "Gegeben & gesucht",
       desc: "Markiere, was gegeben und gesucht ist.",
       icon: "◫",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich nutze eine Hilfestellung.": {
       cat: "starten",
       title: "Hilfe nutzen",
       desc: "Nutze eine Hilfestellung bewusst.",
       icon: "?",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich starte mit einer einfachen Rookie-Aufgabe.": {
       cat: "starten",
       title: "Rookie-Start",
       desc: "Starte klein und einfach.",
       icon: "1",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich arbeite 5 Minuten konzentriert an einer kleinen Aufgabe.": {
       cat: "starten",
       title: "5-Minuten-Start",
       desc: "Kurz fokussiert anfangen.",
       icon: "⏱",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich teile die Aufgabe in kleine Schritte.": {
       cat: "bearbeiten",
       title: "Schritte teilen",
       desc: "Zerlege die Aufgabe in Teile.",
       icon: "▦",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich frage eine Partnerin oder einen Partner.": {
       cat: "bearbeiten",
       title: "Partner fragen",
       desc: "Hol dir gezielt Unterstützung.",
       icon: "👥",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich mache eine Probe oder kontrolliere rückwärts.": {
       cat: "kontrollieren",
       title: "Probe machen",
       desc: "Prüfe dein Ergebnis rückwärts.",
       icon: "↩",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich nutze Hilfekarte Stufe 1 (Denkanstoß).": {
       cat: "starten",
       title: "Hilfekarte Stufe 1",
       desc: "Denkanstoß – ohne Lösung.",
       icon: "1",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich nutze Hilfekarte Stufe 2 (Hinweis zum Versuch).": {
       cat: "starten",
       title: "Hilfekarte Stufe 2",
       desc: "Hinweis in Richtung Versuch.",
       icon: "2",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich nutze Hilfekarte Stufe 3 (konkreter Versuch).": {
       cat: "starten",
       title: "Hilfekarte Stufe 3",
       desc: "Konkreter Versuch vorgegeben.",
       icon: "3",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich formuliere meine Vermutung neu.": {
       cat: "bearbeiten",
       title: "Vermutung neu",
       desc: "Hypothese überdenken und neu fassen.",
       icon: "↺",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich vereinfache den Versuch.": {
       cat: "bearbeiten",
       title: "Versuch vereinfachen",
       desc: "Weniger Variablen, klarer Aufbau.",
       icon: "▦",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich recherchiere oder nutze KI.": {
       cat: "kontrollieren",
       title: "Recherchieren / KI",
       desc: "Gezielt nachschlagen oder KI nutzen.",
       icon: "⌕",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich prüfe nochmal die Problemstellung.": {
       cat: "starten",
       title: "Problemstellung checken",
       desc: "Aufgabe und Frage nochmal lesen.",
       icon: "◫",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     }
   };
 
   const LEVEL_TILE_META = {
-    rookie: { title: "Rookie", desc: "Einstieg und Sicherheit.", icon: "1", accent: "#22d3ee" },
-    operator: { title: "Operator", desc: "Sicher anwenden.", icon: "2", accent: "#a855f7" },
-    street_legend: { title: "Street Legend", desc: "Meistern und erklären.", icon: "3", accent: "#d946ef" }
+    rookie: { title: "Rookie", desc: "Einstieg und Sicherheit.", icon: "1", accent: "#4fd8ec" },
+    operator: { title: "Operator", desc: "Sicher anwenden.", icon: "2", accent: "#a77bff" },
+    street_legend: { title: "Street Legend", desc: "Meistern und erklären.", icon: "3", accent: "#f06bbd" }
   };
 
   function iconForGoalText(text) {
@@ -498,7 +498,7 @@
       title: text,
       desc: "",
       icon: iconForGoalText(text),
-      accent: "#22d3ee"
+      accent: "#f2c400"
     };
   }
 
@@ -511,7 +511,7 @@
       title: text,
       desc: "",
       icon: iconForGoalText(text),
-      accent: "#22d3ee"
+      accent: "#f2c400"
     };
   }
 
@@ -556,7 +556,7 @@
       title: meta?.title || goal,
       desc: meta?.desc || "Arbeitsfokus wählen",
       icon: meta?.icon || "◈",
-      accent: meta?.accent || "#a855f7"
+      accent: meta?.accent || "#f2c400"
     };
   }
 
@@ -748,20 +748,20 @@
     const map = {
       mathe: "#f97316",
       mathematik: "#f97316",
-      deutsch: "#22d3ee",
-      englisch: "#3b82f6",
-      physik: "#a78bfa",
-      chemie: "#e879f9",
+      deutsch: "#f2c400",
+      englisch: "#f2c400",
+      physik: "#f2c400",
+      chemie: "#f2c400",
       biologie: "#34d399",
       geschichte: "#fbbf24",
-      geo: "#2dd4bf",
-      geographie: "#2dd4bf",
-      musik: "#a78bfa",
+      geo: "#f2c400",
+      geographie: "#f2c400",
+      musik: "#f2c400",
       bk: "#f472b6",
       sport: "#34d399",
-      gk: "#a855f7"
+      gk: "#f2c400"
     };
-    return map[key] || "#22d3ee";
+    return map[key] || "#f2c400";
   }
 
   async function applyPracticeSubject(subject) {
@@ -1632,11 +1632,11 @@
         <p class="plan-handoff-strip__hint">Andere Person tippen = Tablet weitergeben · Fehlt = ohne Ziel weiter</p>
       </div>
       <style>
-        .plan-handoff-strip{margin:0 0 14px;padding:12px;border-radius:14px;border:1px solid rgba(34,211,238,.45);background:rgba(8,47,73,.55)}
-        .plan-handoff-strip__label{margin:0 0 8px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#67e8f9}
+        .plan-handoff-strip{margin:0 0 14px;padding:12px;border-radius:14px;border:1px solid rgba(242, 196, 0,.45);background:rgba(8,10,18,.55)}
+        .plan-handoff-strip__label{margin:0 0 8px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffffff}
         .plan-handoff-strip__row{display:flex;flex-wrap:wrap;gap:8px}
         .plan-handoff-strip__btn{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid rgba(148,163,184,.4);background:rgba(15,23,42,.45);color:#cbd5e1;font-weight:800;font-size:.95rem;cursor:pointer}
-        .plan-handoff-strip__btn.is-active{border-color:#22d3ee;background:linear-gradient(145deg,rgba(14,116,144,.95),rgba(8,47,73,.98));color:#fff;box-shadow:0 0 0 2px rgba(34,211,238,.3)}
+        .plan-handoff-strip__btn.is-active{border-color:#f2c400;background:linear-gradient(145deg,rgba(14,116,144,.95),rgba(8,10,18,.98));color:#fff;box-shadow:0 0 0 2px rgba(242, 196, 0,.3)}
         .plan-handoff-strip__btn.is-done:not(.is-active){border-color:rgba(52,211,153,.55);color:#a7f3d0}
         .plan-handoff-strip__btn.is-absent:not(.is-active){border-color:rgba(251,191,36,.55);color:#fde68a}
         .plan-handoff-strip__absent{display:block;width:100%;margin:10px 0 0;min-height:44px;padding:8px 14px;border-radius:12px;border:2px dashed rgba(251,191,36,.65);background:rgba(69,26,3,.35);color:#fde68a;font-weight:800;font-size:.92rem;cursor:pointer}
@@ -1693,7 +1693,7 @@
         title: o.label,
         desc: "Level wählen",
         icon: "◆",
-        accent: "#a855f7"
+        accent: "#f2c400"
       })
     }));
     return ui.fieldWrap(
@@ -1714,9 +1714,9 @@
       V.confidenceSelector(
         [
           { value: 1, label: "Unsicher", icon: "◎", accent: "#f472b6" },
-          { value: 2, label: "Eher unsicher", icon: "◔", accent: "#22d3ee" },
-          { value: 3, label: "Mittel", icon: "◑", accent: "#a855f7" },
-          { value: 4, label: "Sicher", icon: "◕", accent: "#22d3ee" },
+          { value: 2, label: "Eher unsicher", icon: "◔", accent: "#f2c400" },
+          { value: 3, label: "Mittel", icon: "◑", accent: "#f2c400" },
+          { value: 4, label: "Sicher", icon: "◕", accent: "#f2c400" },
           { value: 5, label: "Sehr sicher", icon: "●", accent: "#22c55e" }
         ],
         state.confidenceBefore
@@ -1732,7 +1732,7 @@
       title: opt.label.replace(" (Operator/Street Legend)", ""),
       desc: opt.disabled ? "Noch gesperrt" : "Sozialform wählen",
       icon: "◉",
-      accent: "#a855f7",
+      accent: "#f2c400",
       disabled: opt.disabled
     }));
     return ui.fieldWrap(
@@ -1757,7 +1757,7 @@
     const text = String(value || "").trim();
     if (!hasChips && !text) return "";
     return `
-      <article class="plan-overview-tile${wide ? " plan-overview-tile--wide" : ""}" style="--accent:${accent || "#22d3ee"}">
+      <article class="plan-overview-tile${wide ? " plan-overview-tile--wide" : ""}" style="--accent:${accent || "#f2c400"}">
         <p class="plan-overview-tile__label">${ui.escapeHtml(label)}</p>
         ${
           hasChips
@@ -1808,14 +1808,14 @@
     const mission = e.level_goal_text || "";
 
     const factTiles = [
-      overviewTileHtml(ui, { label: "Fach", value: e.subject, accent: "#22d3ee" }),
-      overviewTileHtml(ui, { label: "Unterthema", value: e.what_goal_text, accent: "#38bdf8" }),
+      overviewTileHtml(ui, { label: "Fach", value: e.subject, accent: "#f2c400" }),
+      overviewTileHtml(ui, { label: "Unterthema", value: e.what_goal_text, accent: "#f2c400" }),
       ...(e.role_goal_text
         ? [
             overviewTileHtml(ui, {
               label: e.role_goal_role_name ? `Was-Ziel (${e.role_goal_role_name})` : "Was-Ziel zur Rolle",
               value: e.role_goal_text,
-              accent: "#a78bfa"
+              accent: "#f2c400"
             })
           ]
         : mission
@@ -1823,7 +1823,7 @@
               overviewTileHtml(ui, {
                 label: "Was-Ziel",
                 value: mission,
-                accent: "#a78bfa"
+                accent: "#f2c400"
               })
             ]
           : []),
@@ -1837,13 +1837,13 @@
       .join("");
 
     const pathTiles = [
-      overviewTileHtml(ui, { label: "Arbeit", chips: workTitles, accent: "#a855f7" }),
-      overviewTileHtml(ui, { label: "Kontrolle", chips: controlTitles, accent: "#38bdf8" }),
+      overviewTileHtml(ui, { label: "Arbeit", chips: workTitles, accent: "#f2c400" }),
+      overviewTileHtml(ui, { label: "Kontrolle", chips: controlTitles, accent: "#f2c400" }),
       overviewTileHtml(ui, { label: "Plan B", chips: planBTitles, accent: "#f59e0b" }),
       overviewTileHtml(ui, {
         label: "Sozialform",
         value: e.social_form ? labelForSocialForm(e.social_form) : "",
-        accent: "#c084fc"
+        accent: "#f2c400"
       }),
       overviewTileHtml(ui, {
         label: "Sicherheit vorher",
@@ -2138,12 +2138,12 @@
     return `
       <style>
         .plan-group-roles{display:flex;flex-direction:column;gap:16px;margin:0 0 18px}
-        .plan-group-nowbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 2px;padding:10px 12px;border-radius:12px;border:2px solid rgba(34,211,238,.75);background:rgba(8,47,73,.96);box-shadow:0 8px 20px rgba(0,0,0,.35)}
-        .plan-group-nowbar__label{margin:0;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9}
+        .plan-group-nowbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 2px;padding:10px 12px;border-radius:12px;border:2px solid rgba(242, 196, 0,.75);background:rgba(8,10,18,.96);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+        .plan-group-nowbar__label{margin:0;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffffff}
         .plan-group-nowbar__name{margin:2px 0 0;font-size:16px;font-weight:700;color:#f8fafc;line-height:1.25}
         .plan-group-nowbar__meta{margin:0;font-size:12px;color:#94a3b8;white-space:nowrap}
         .plan-group-section{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.55)}
-        .plan-group-section--roles{border-color:rgba(56,189,248,.4);background:linear-gradient(160deg,rgba(8,47,73,.55),rgba(15,23,42,.5))}
+        .plan-group-section--roles{border-color:rgba(242, 196, 0,.4);background:linear-gradient(160deg,rgba(8,10,18,.55),rgba(15,23,42,.5))}
         .plan-group-section__title{margin:0;font-size:15px;font-weight:700;line-height:1.45;color:#e2e8f0}
         .plan-group-section__hint{margin:0;font-size:13px;line-height:1.45;color:#94a3b8}
         .plan-group-member-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
@@ -2152,10 +2152,10 @@
         .plan-group-member-card__role{font-size:.75rem;color:#64748b;line-height:1.25}
         .plan-group-member-card__badge{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:999px;display:grid;place-items:center;font-size:.75rem;font-weight:800;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.35);color:#94a3b8}
         .plan-group-member-card:not(.is-active){opacity:.72}
-        .plan-group-member-card.is-active{opacity:1;border-color:#22d3ee;background:linear-gradient(145deg,rgba(14,116,144,.95),rgba(8,47,73,.98));color:#ecfeff;box-shadow:0 0 0 2px rgba(34,211,238,.35),0 10px 24px rgba(0,0,0,.35);transform:scale(1.02)}
+        .plan-group-member-card.is-active{opacity:1;border-color:#f2c400;background:linear-gradient(145deg,rgba(14,116,144,.95),rgba(8,10,18,.98));color:#ecfeff;box-shadow:0 0 0 2px rgba(242, 196, 0,.35),0 10px 24px rgba(0,0,0,.35);transform:scale(1.02)}
         .plan-group-member-card.is-active .plan-group-member-card__name{color:#fff;font-size:14px}
-        .plan-group-member-card.is-active .plan-group-member-card__role{color:#a5f3fc}
-        .plan-group-member-card.is-active .plan-group-member-card__badge{background:#22d3ee;border-color:#67e8f9;color:#082f49}
+        .plan-group-member-card.is-active .plan-group-member-card__role{color:#ffffff}
+        .plan-group-member-card.is-active .plan-group-member-card__badge{background:#f2c400;border-color:#ffffff;color:#082f49}
         .plan-group-member-card.is-done:not(.is-active){border-color:rgba(52,211,153,.55);background:rgba(6,78,59,.28)}
         .plan-group-member-card.is-done:not(.is-active) .plan-group-member-card__name{color:#a7f3d0}
         .plan-group-member-card.is-done:not(.is-active) .plan-group-member-card__badge{border-color:rgba(52,211,153,.55);color:#6ee7b7}
@@ -2163,10 +2163,10 @@
         .plan-group-member-card.is-absent:not(.is-active) .plan-group-member-card__name{color:#fde68a}
         .plan-group-member-card.is-absent:not(.is-active) .plan-group-member-card__badge{border-color:rgba(251,191,36,.55);color:#fbbf24}
         .plan-group-role-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-top:2px}
-        .plan-group-role-tile{display:grid;gap:4px;text-align:left;padding:12px;border-radius:12px;border:2px solid rgba(56,189,248,.35);background:rgba(8,47,73,.45);color:inherit;cursor:pointer}
+        .plan-group-role-tile{display:grid;gap:4px;text-align:left;padding:12px;border-radius:12px;border:2px solid rgba(242, 196, 0,.35);background:rgba(8,10,18,.45);color:inherit;cursor:pointer}
         .plan-group-role-tile strong{font-size:14px;line-height:1.3}
         .plan-group-role-tile span,.plan-group-role-tile em{font-size:.8rem;color:#94a3b8;font-style:normal}
-        .plan-group-role-tile.is-active{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.35);background:rgba(8,47,73,.85);color:#ecfeff}
+        .plan-group-role-tile.is-active{border-color:#f2c400;box-shadow:0 0 0 2px rgba(242, 196, 0,.35);background:rgba(8,10,18,.85);color:#ecfeff}
         .plan-group-role-tile:disabled{opacity:.6;cursor:wait}
         .plan-group-topic-section{margin-top:4px;padding-top:14px;border-top:1px solid rgba(148,163,184,.22)}
       </style>
@@ -2270,7 +2270,7 @@
       title: o.label,
       desc: "Unterthema wählen",
       icon: "◆",
-      accent: ["#38bdf8", "#22d3ee", "#a855f7", "#34d399"][i % 4]
+      accent: ["#f2c400", "#f2c400", "#f2c400", "#34d399"][i % 4]
     }));
     if (V?.strategyTileGrid) {
       return `
@@ -2295,7 +2295,7 @@
       title: o.label,
       desc: "Was-Ziel zur Rolle",
       icon: "◈",
-      accent: ["#a855f7", "#38bdf8", "#f472b6", "#22d3ee"][i % 4]
+      accent: ["#f2c400", "#f2c400", "#f472b6", "#f2c400"][i % 4]
     }));
     if (V?.strategyTileGrid) {
       return `
@@ -2697,31 +2697,31 @@
   function quickStyles() {
     return `<style>
       .pq{display:flex;flex-direction:column;gap:12px;margin-top:6px}
-      .pq-label{margin:0 0 5px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9}
+      .pq-label{margin:0 0 5px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ffffff}
       .pq-row{display:flex;flex-wrap:wrap;gap:8px}
       .pq-list{display:grid;gap:6px}
       .pq-person,.pq-chip{min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid rgba(148,163,184,.4);background:rgba(15,23,42,.45);color:#cbd5e1;font-weight:800;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
       .pq-person.is-done:not(.is-active){border-color:rgba(52,211,153,.55);color:#a7f3d0;background:rgba(6,78,59,.28)}
       .pq-person.is-absent:not(.is-active){border-color:rgba(251,191,36,.55);color:#fde68a;background:rgba(69,26,3,.28)}
-      .pq-person.is-active,.pq-chip.is-active{border-color:#22d3ee;background:linear-gradient(145deg,rgba(14,116,144,.95),rgba(8,47,73,.98));color:#fff;box-shadow:0 0 0 2px rgba(34,211,238,.3)}
+      .pq-person.is-active,.pq-chip.is-active{border-color:#f2c400;background:linear-gradient(145deg,rgba(14,116,144,.95),rgba(8,10,18,.98));color:#fff;box-shadow:0 0 0 2px rgba(242, 196, 0,.3)}
       .pq-absent{width:100%;margin-top:8px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px dashed rgba(251,191,36,.65);background:rgba(69,26,3,.35);color:#fde68a;font-weight:800;font-size:.92rem;cursor:pointer}
       .pq-absent:disabled{opacity:.55;cursor:wait}
       .pq-chip:disabled{opacity:.45;cursor:default}
-      .pq-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:9px 12px;border-radius:12px;border:2px solid rgba(56,189,248,.28);background:rgba(8,47,73,.4);color:#e2e8f0;text-align:left;font-size:.92rem;font-weight:600;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+      .pq-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:9px 12px;border-radius:12px;border:2px solid rgba(242, 196, 0,.28);background:rgba(8,10,18,.4);color:#e2e8f0;text-align:left;font-size:.92rem;font-weight:600;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}
       .pq-opt__mark{flex:0 0 22px;height:22px;border-radius:999px;border:2px solid rgba(148,163,184,.5);display:grid;place-items:center;font-size:.72rem;font-weight:800;color:transparent}
-      .pq-opt.is-active{border-color:#22d3ee;background:rgba(14,116,144,.55);color:#fff}
-      .pq-opt.is-active .pq-opt__mark{background:#22d3ee;border-color:#67e8f9;color:#082f49}
+      .pq-opt.is-active{border-color:#f2c400;background:rgba(14,116,144,.55);color:#fff}
+      .pq-opt.is-active .pq-opt__mark{background:#f2c400;border-color:#ffffff;color:#082f49}
       .pq-muted{margin:0;font-size:.78rem;color:#94a3b8}
       .pq-foot{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:12px 16px 16px;background:linear-gradient(180deg,rgba(8,14,35,0),rgba(8,14,35,.97) 28%);display:flex;flex-direction:column;gap:6px}
       .pq-foot .today-app-btn{width:100%;min-height:50px;font-size:14px}
       .pq-next{margin:0;text-align:center;font-size:.8rem;color:#94a3b8}
       .pq-handoff{text-align:center}
-      .pq-handoff__name{margin:6px 0 14px;font-family:Orbitron,system-ui,sans-serif;font-size:clamp(22px,4vw,30px);font-weight:700;line-height:1.15;letter-spacing:.04em;color:#22d3ee}
+      .pq-handoff__name{margin:6px 0 14px;font-family:Orbitron,system-ui,sans-serif;font-size:clamp(22px,4vw,30px);font-weight:700;line-height:1.15;letter-spacing:.04em;color:#f2c400}
       .pq-handoff .today-app-btn{width:100%;min-height:58px;font-size:14px}
       .pq-dots{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
       .pq-dots span{width:10px;height:10px;border-radius:50%;background:rgba(148,163,184,.4)}
       .pq-dots span.is-done{background:#4ade80}
-      .pq-dots span.is-next{background:#22d3ee;box-shadow:0 0 10px rgba(34,211,238,.6)}
+      .pq-dots span.is-next{background:#f2c400;box-shadow:0 0 10px rgba(242, 196, 0,.6)}
     </style>`;
   }
 
@@ -3060,7 +3060,7 @@
         title: o.label,
         desc: "",
         icon: "◆",
-        accent: "#38bdf8"
+        accent: "#f2c400"
       }));
       return `<div class="goal-step-card__stack">
         <p class="way-to-goal__intro">Wähle dein Was-Ziel für heute.</p>

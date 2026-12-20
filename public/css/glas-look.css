@@ -107,6 +107,101 @@
   --tier-rookie: #4fd8ec;
   --tier-operator: #a77bff;
   --tier-legend: #f06bbd;
+  --g-sel-bg: rgba(242, 196, 0, 0.14);
+  --g-sel-line: rgba(242, 196, 0, 0.75);
+  --g-focus: 0 0 0 3px rgba(242, 196, 0, 0.35);
+}
+
+/* ---------- Zentrale Bausteine (Feinschliff) ---------- */
+.g-panel {
+  background: var(--g-glass);
+  backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur);
+  border: 1px solid var(--g-line);
+  border-radius: var(--g-r);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 54px rgba(0, 0, 0, 0.38);
+  position: relative;
+}
+.g-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--g-shine);
+  pointer-events: none;
+}
+.g-panel > * {
+  position: relative;
+  z-index: 1;
+}
+.g-tile {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--g-line);
+  border-radius: 12px;
+}
+.g-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--g-line2);
+  color: var(--g-ink);
+  border-radius: 999px;
+}
+.g-chip[aria-pressed="true"],
+.g-chip.is-active {
+  background: var(--g-sel-bg);
+  border-color: var(--g-sel-line);
+  color: #fff;
+}
+.g-btn-primary {
+  background: var(--g-y);
+  color: #11131c;
+  font: 700 italic 20px var(--f-display);
+  text-transform: uppercase;
+  border-radius: 10px;
+}
+.g-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--g-line2);
+  color: #fff;
+  border-radius: 10px;
+}
+.g-kicker {
+  display: inline-block;
+  background: var(--g-y);
+  color: #11131c;
+  font: 700 12px var(--f-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  padding: 3px 8px;
+}
+.g-h2 {
+  font: 700 italic 26px var(--f-display);
+  color: #fff;
+  text-transform: uppercase;
+}
+.g-link {
+  color: #fff;
+  text-decoration: none;
+}
+.g-link::after {
+  content: " →";
+  color: var(--g-y);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+select,
+textarea {
+  background: rgba(8, 10, 18, 0.55);
+  border: 1px solid var(--g-line2);
+  color: #fff;
+  border-radius: 10px;
+}
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--g-focus);
+  border-color: var(--g-y);
 }
 
 html {
@@ -455,7 +550,6 @@ body.admin-app {
 button.action,
 .admin-app button.action,
 .hub-tile-cta,
-.lp-now__safe,
 .td-btn-primary,
 .gm-primary,
 button[class*="primary"],
@@ -516,7 +610,11 @@ button.action:hover {
 .admin-addaccount-btn,
 .teacher-logout-btn,
 .notif-close,
-.td-setup-dot {
+.td-setup-dot,
+.lp-now__safe,
+.lp-mission__train,
+.mcp-today,
+.zielpfad-next-card--challenge .zielpfad-btn {
   background: rgba(255, 255, 255, 0.08) !important;
   background-image: none !important;
   border: 1px solid var(--g-line2) !important;
@@ -805,6 +903,10 @@ img, svg, video, canvas, table, .student-shell, .td-main, .login-shell, .login-p
 }
 
 @media (max-width: 900px) {
+  .page-hero h1.page-hero__title,
+  .page-hero .page-hero__title {
+    display: block !important;
+  }
   .login-shell {
     padding: 20px 14px !important;
   }
@@ -1185,4 +1287,646 @@ body.admin-app .td-retry-btn {
 .logic-coach-head .hub-line-icon-wrap {
   width: 44px;
   height: 44px;
+}
+
+/* ============================================================
+   Feinschliff: Lila, Cyan und Navy raus. Stufenfarben bleiben.
+   Zentrale Klassen: .g-panel .g-tile .g-chip .g-btn-primary
+   .g-btn-secondary .g-kicker .g-h2 .g-link  (diese Datei)
+   ============================================================ */
+
+.student-screen--cyan,
+.student-screen--purple,
+.student-screen--violet,
+.student-screen--teal,
+.student-screen--blue {
+  --accent: var(--g-y) !important;
+  --accent-soft: var(--g-sel-bg) !important;
+  --accent-glow: transparent !important;
+}
+body.student-app {
+  --sol-hero-cyan: var(--g-y);
+  --sol-hero-purple: #ffffff;
+  --glow-cyan: var(--g-y);
+  --glow-violet: #ffffff;
+}
+
+#checkpoint-plan-screen-root {
+  --mcp-panel: var(--g-glass) !important;
+  --mcp-panel-light: rgba(255, 255, 255, 0.05) !important;
+  --mcp-cyan: var(--g-y) !important;
+  --mcp-blue: var(--g-y) !important;
+  --mcp-purple: #fff !important;
+  --mcp-green: var(--g-ok) !important;
+}
+
+
+/* Kopfleiste: aktiver Punkt = weiße Schrift + gelber Strich */
+.student-topnav-item,
+.student-topnav-mehr,
+.td-tabs a {
+  color: var(--g-muted) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.student-topnav-item:hover,
+.student-topnav-mehr:hover,
+.td-tabs a:hover {
+  color: #fff !important;
+  background: transparent !important;
+}
+.student-topnav-item.active,
+.student-topnav-mehr.active,
+.td-tabs a[aria-current="page"] {
+  color: #fff !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.student-topnav-item.active::after,
+.student-topnav-mehr.active::after,
+.td-tabs a[aria-current="page"]::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: 4px !important;
+  height: 2px !important;
+  border-radius: 999px !important;
+  background: var(--g-y) !important;
+  box-shadow: none !important;
+}
+
+/* Banner: gleicher Kicker und Titel → Kicker aus */
+#today-section > .page-hero .page-eyebrow,
+#hausaufgaben-section > .page-hero .page-eyebrow,
+#week-section > .page-hero .page-eyebrow,
+#zielsetzung-section > .page-hero .page-eyebrow,
+#levelplan-section > .page-hero .page-eyebrow,
+#taktik-deck-section > .page-hero .page-eyebrow,
+#checkpoint-plan-section > .page-hero .page-eyebrow,
+#materialschrank-section > .page-hero .page-eyebrow,
+#charakter-section > .page-hero .page-eyebrow,
+#missionen-section > .page-hero .page-eyebrow,
+#belohnungen-section > .page-hero .page-eyebrow {
+  display: none !important;
+}
+
+/* Kicker als gelbes Etikett, 8 px Abstand */
+.zielpfad-block__title,
+.section-block__title,
+.mcp-filter-label,
+.mcp-panel__title,
+.mcp-past-toggle__label,
+.lp-kicker,
+.lp-route__kicker,
+.progress-panel__chart-title,
+.zielpfad-next-card__eyebrow,
+.goal-card__subject,
+.mcp-card__subject,
+.mcp-next__subject,
+.plan-next-modal__kicker,
+.plan-next-modal__material-label {
+  display: inline-block !important;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 8px !important;
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  font: 700 12px var(--f-body) !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  border-radius: 3px !important;
+  padding: 3px 8px !important;
+  text-shadow: none !important;
+}
+
+/* Dialoge, Toasts, Dropdowns */
+.plan-next-modal-backdrop,
+.zielpfad-modal-backdrop,
+.mcp-drawer-backdrop,
+.student-more-backdrop {
+  background: rgba(4, 5, 10, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+.plan-next-modal,
+.zielpfad-modal,
+.mcp-drawer,
+.student-more-panel,
+.lp-sheet,
+.reminder-toast,
+.td-toast,
+.hq-toast,
+.notif-panel {
+  background: var(--g-glass2) !important;
+  background-image: none !important;
+  backdrop-filter: var(--g-blur) !important;
+  -webkit-backdrop-filter: var(--g-blur) !important;
+  border: 1px solid var(--g-line) !important;
+  box-shadow: var(--g-shadow) !important;
+  color: var(--g-ink) !important;
+}
+.plan-ask__dot {
+  background: rgba(255, 255, 255, 0.25) !important;
+  box-shadow: none !important;
+}
+.plan-ask__dot.is-done {
+  background: #fff !important;
+}
+.plan-ask__dot.is-current {
+  background: var(--g-y) !important;
+  box-shadow: none !important;
+}
+.plan-ask__body .strategy-tile,
+.strategy-tile {
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.plan-ask__body .strategy-tile:hover,
+.strategy-tile:hover {
+  border-color: var(--g-line2) !important;
+  transform: translateY(-2px);
+}
+.plan-ask__body .strategy-tile.is-selected,
+.strategy-tile.is-selected,
+.strategy-tile[aria-pressed="true"] {
+  background: var(--g-sel-bg) !important;
+  border-color: var(--g-sel-line) !important;
+}
+.strategy-tile__icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+}
+.strategy-tile__check {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  box-shadow: none !important;
+}
+.plan-next-modal__actions {
+  flex-direction: row !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+}
+.plan-next-modal__actions .logbuch-btn-ghost,
+.plan-next-modal__actions .today-app-btn--ghost,
+#planBackBtn,
+#planAskBack {
+  width: auto !important;
+  min-width: 0;
+}
+.plan-next-modal input,
+.plan-next-modal select,
+.plan-next-modal textarea,
+.logbuch-select,
+.logbuch-input,
+.app-input {
+  background: rgba(8, 10, 18, 0.55) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+.plan-next-modal input:focus,
+.plan-next-modal select:focus,
+.logbuch-select:focus,
+.logbuch-input:focus,
+.app-input:focus {
+  border-color: var(--g-y) !important;
+  box-shadow: var(--g-focus) !important;
+}
+
+/* Karten überall Glas statt Navy/Lila */
+.student-card,
+.app-card,
+.zielpfad-next-card,
+.zielpfad-missing-card,
+.zielpfad-result-card,
+.zielpfad-task-empty,
+.zielpfad-ring-card,
+.zs-lernziel-row,
+.goal-card,
+.lp-card,
+.lp-dash__featured,
+.lp-missions,
+.lp-log,
+.lp-pensum,
+.mcp-panel,
+.mcp-card,
+.mcp-next,
+.mcp-past,
+.today-status-panel {
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  backdrop-filter: var(--g-blur) !important;
+  -webkit-backdrop-filter: var(--g-blur) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+
+/* Hauptknöpfe: normale Breite, Handy volle Breite */
+.btn-primary,
+.hub-btn-primary,
+.logbuch-submit,
+.zielpfad-btn:not(.zielpfad-btn--ghost),
+.lp-now__go,
+.lp-next__go,
+.lp-train__go {
+  width: auto !important;
+  max-width: 100%;
+}
+.logbuch-submit-full {
+  width: auto !important;
+  margin-left: auto !important;
+  display: flex !important;
+}
+.zielpfad-btn {
+  width: auto !important;
+}
+.zielpfad-next-card:not(.zielpfad-next-card--challenge) .zielpfad-btn:not(.zielpfad-btn--ghost) {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  border: 0 !important;
+  font: 700 italic 20px var(--f-display) !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+}
+.zielpfad-next-card--challenge .zielpfad-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  font: 700 14px var(--f-body) !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
+.zielpfad-btn--ghost {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 639px) {
+  .btn-primary,
+  .hub-btn-primary,
+  .logbuch-submit,
+  .logbuch-submit-full,
+  .zielpfad-btn,
+  .lp-now__go,
+  .login-submit {
+    width: 100% !important;
+  }
+  .logbuch-submit-full {
+    margin-left: 0 !important;
+  }
+}
+
+/* ---------- Lernstand ---------- */
+#levelplan-section .lp-top {
+  background: transparent !important;
+}
+#levelplan-section .lp-seg,
+#levelplan-section .lp-thema select,
+#levelplan-section .lp-chip,
+#levelplan-section .lp-help,
+#levelplan-section .lp-route__chip {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: var(--g-ink) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+#levelplan-section .lp-seg button.is-active,
+#levelplan-section .lp-filters button.is-active {
+  background: var(--g-sel-bg) !important;
+  border-color: var(--g-sel-line) !important;
+  color: #fff !important;
+}
+#levelplan-section .lp-chip--map {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: var(--g-line2) !important;
+  color: #fff !important;
+}
+#levelplan-section .lp-route {
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: var(--g-shadow) !important;
+  color: var(--g-ink) !important;
+}
+#levelplan-section .lp-route__chip strong {
+  color: #fff !important;
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+}
+#levelplan-section .lp-route__chip--pace.is-behind strong {
+  color: var(--g-bad) !important;
+}
+#levelplan-section .lp-route__now {
+  background: var(--g-glass2) !important;
+  border: 1px solid var(--g-sel-line) !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+#levelplan-section .lp-route__now-kicker {
+  color: var(--g-muted) !important;
+}
+#levelplan-section .lp-route__now-num {
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+  color: #fff !important;
+}
+#levelplan-section .lp-route__road {
+  background-image:
+    linear-gradient(rgba(6, 7, 13, 0.70), rgba(6, 7, 13, 0.70)),
+    url("/assets/glas-look/nordbogen.webp");
+  background-size: cover;
+  background-position: center;
+}
+#levelplan-section .lp-route__hint {
+  color: #fff !important;
+}
+#levelplan-section .lp-route__foot {
+  background: transparent !important;
+  border-top: 1px solid var(--g-line) !important;
+}
+#levelplan-section .lp-now {
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+#levelplan-section .lp-now__safe,
+#levelplan-section .lp-mission__train {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+}
+#levelplan-section .lp-mission__train::after {
+  content: none;
+}
+#levelplan-section .lp-pensum__change,
+#levelplan-section .lp-now__back,
+#levelplan-section .lp-dash__link {
+  color: #fff !important;
+  text-decoration: none !important;
+}
+#levelplan-section .lp-pensum__change::after,
+#levelplan-section .lp-now__back::after {
+  content: " →";
+  color: var(--g-y);
+}
+#levelplan-section .lp-pensum__track {
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+#levelplan-section .lp-mission.is-now,
+#levelplan-section .lp-mission.is-selected,
+#levelplan-section .lp-log__row.is-now,
+#levelplan-section .lp-log__row.is-selected {
+  background: var(--g-sel-bg) !important;
+  border-color: var(--g-sel-line) !important;
+  box-shadow: none !important;
+}
+#levelplan-section .lp-mission__n,
+#levelplan-section .lp-log__n {
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+#levelplan-section .lp-mission.is-now .lp-mission__n,
+#levelplan-section .lp-mission.is-selected .lp-mission__n,
+#levelplan-section .lp-log__n.is-now,
+#levelplan-section .lp-log__row.is-selected .lp-log__n {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  border-color: var(--g-y) !important;
+  box-shadow: none !important;
+}
+#levelplan-section .lp-mission__tag--now,
+#levelplan-section .lp-mission__tag--plan,
+#levelplan-section .lp-mission__tag--lc,
+#levelplan-section .lp-mission__tag--done {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+}
+#levelplan-section .lp-mission__tag--now {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  border-color: var(--g-y) !important;
+}
+#levelplan-section .lp-log__row {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: 12px !important;
+}
+#levelplan-section .lp-mdot--rookie { --lp-c: var(--tier-rookie); }
+#levelplan-section .lp-mdot--operator { --lp-c: var(--tier-operator); }
+#levelplan-section .lp-mdot--street_legend { --lp-c: var(--tier-legend); }
+#levelplan-section .lp-ring {
+  color: var(--lp-tier, #fff);
+}
+#levelplan-section .lp-table-hint,
+#levelplan-section .lp-table-wrap {
+  background: var(--g-glass) !important;
+  border-color: var(--g-line) !important;
+}
+
+/* ---------- Ziele ---------- */
+#zielsetzung-section .grade-goal-ring,
+#zielsetzung-section .circular-progress {
+  box-shadow: none !important;
+  background: conic-gradient(
+    var(--accent, var(--g-y)) calc(var(--progress, 0) * 1%),
+    rgba(255, 255, 255, 0.10) 0
+  ) !important;
+}
+#zielsetzung-section .grade-goal-ring__inside strong,
+#zielsetzung-section .circular-progress__inner strong {
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+  color: #fff !important;
+}
+#zielsetzung-section .zielpfad-next-card {
+  border-color: var(--g-line) !important;
+}
+#zielsetzung-section .zs-goal-tile--level {
+  background: rgba(255, 255, 255, 0.05) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  border-left: 4px solid var(--grade-accent, var(--g-line2)) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+#zielsetzung-section .zs-goal-tile__level {
+  color: var(--grade-accent, #fff) !important;
+}
+#zielsetzung-section .zs-goal-tile__status,
+#zielsetzung-section .zs-goal-tile__path {
+  color: var(--g-muted) !important;
+}
+
+/* ---------- Meine Woche ---------- */
+#week-section .stat-card {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+#week-section .stat-card__value {
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+  color: #fff !important;
+}
+#week-section .stat-card--ok .stat-card__value {
+  color: var(--g-ok) !important;
+}
+#week-section .circular-progress {
+  box-shadow: none !important;
+  background: conic-gradient(
+    var(--g-y) calc(var(--progress, 0) * 1%),
+    rgba(255, 255, 255, 0.10) 0
+  ) !important;
+}
+#week-section .day-chip,
+.day-chip {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: var(--g-ink) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+#week-section .day-chip.is-active,
+.day-chip.is-active {
+  background: var(--g-sel-bg) !important;
+  border-color: var(--g-sel-line) !important;
+  color: #fff !important;
+}
+#week-section .day-chip__dot {
+  background: var(--g-y) !important;
+}
+
+/* ---------- Meine Checks ---------- */
+#checkpoint-plan-screen-root .mcp-chip {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: var(--g-ink) !important;
+  box-shadow: none !important;
+}
+#checkpoint-plan-screen-root .mcp-chip.is-on {
+  background: var(--g-sel-bg) !important;
+  border-color: var(--g-sel-line) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+#checkpoint-plan-screen-root .mcp-day {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+#checkpoint-plan-screen-root .mcp-day.is-out {
+  opacity: 0.4 !important;
+}
+#checkpoint-plan-screen-root .mcp-day.is-today {
+  border-color: var(--g-sel-line) !important;
+  box-shadow: none !important;
+}
+#checkpoint-plan-screen-root .mcp-day.is-selected,
+#checkpoint-plan-screen-root .mcp-day.has-events {
+  background: var(--g-sel-bg) !important;
+  border-color: var(--g-sel-line) !important;
+  background-image: none !important;
+}
+#checkpoint-plan-screen-root .mcp-day__today {
+  color: var(--g-y) !important;
+}
+#checkpoint-plan-screen-root .mcp-day__meta {
+  color: #fff !important;
+}
+#checkpoint-plan-screen-root .mcp-today {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+}
+#checkpoint-plan-screen-root .mcp-next__countdown {
+  background: var(--g-glass2) !important;
+  border: 1px solid var(--g-sel-line) !important;
+  box-shadow: none !important;
+}
+#checkpoint-plan-screen-root .mcp-next__countdown-value {
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+  color: var(--g-y) !important;
+}
+#checkpoint-plan-screen-root .mcp-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+}
+#checkpoint-plan-screen-root .mcp-past-toggle__meta,
+#checkpoint-plan-screen-root .mcp-more {
+  color: #fff !important;
+  text-decoration: none !important;
+}
+#checkpoint-plan-screen-root .mcp-past-toggle__meta::after {
+  content: " →";
+  color: var(--g-y);
+}
+
+/* Login */
+.login-input:focus {
+  border-color: var(--g-y) !important;
+  box-shadow: var(--g-focus) !important;
+}
+.login-toggle-pw:hover,
+.login-toggle-pw:focus-visible {
+  color: #fff !important;
+}
+.login-submit {
+  background: var(--g-y) !important;
+  background-image: none !important;
+  color: #11131c !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Lehrer / Cockpit Reste */
+.ck-btn-go,
+.ck-link,
+.ck-mnum,
+.ck-moment__sub {
+  color: inherit;
+}
+.ck-btn-go {
+  background: var(--g-y) !important;
+  background-image: none !important;
+  color: #11131c !important;
+}
+.ck-chip:hover,
+.ck-nav:hover,
+.ck-drawer-x:hover {
+  border-color: var(--g-line2) !important;
+  color: #fff !important;
+}
+
+a.g-link,
+.hub-identity-cta {
+  color: #fff !important;
+  text-decoration: none !important;
 }

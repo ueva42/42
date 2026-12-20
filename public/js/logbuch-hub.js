@@ -162,13 +162,13 @@
 
   /** Preset-Farben für Crew-Naming (gleich wie Cockpit-Fallback). */
   const CREW_COLOR_SWATCHES = [
-    "#22d3ee",
+    "#f2c400",
     "#f472b6",
-    "#a78bfa",
+    "#f2c400",
     "#fbbf24",
     "#34d399",
     "#fb923c",
-    "#67e8f9"
+    "#ffffff"
   ];
 
   const state = {
@@ -390,7 +390,7 @@
           label: "Geplant",
           sublabel: missionTotal ? `${missionDone}/${missionTotal}` : "–",
           size: 72,
-          accent: "#a855f7"
+          accent: "#f2c400"
         })
       : "";
 

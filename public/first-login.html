@@ -12,13 +12,13 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <script src="/pwa-init.js" defer></script>
   <title>Streets of Logic – Erst-Login</title>
-  <link rel="stylesheet" href="/css/glas-look.css?v=3">
+  <link rel="stylesheet" href="/css/glas-look.css?v=5">
   <style>
     :root {
       --navy: #05091a;
       --panel: #08122a;
-      --cyan: #22d3ee;
-      --purple: #a855f7;
+      --cyan: #f2c400;
+      --purple: #f2c400;
       --orange: #f97316;
       --text: #f8fafc;
       --muted: #aebbd4;
@@ -87,8 +87,8 @@
       border: 1px solid rgba(86, 147, 255, 0.42);
       box-shadow:
         0 30px 90px rgba(0, 0, 0, 0.58),
-        -10px 0 35px rgba(34, 211, 238, 0.16),
-        10px 0 35px rgba(168, 85, 247, 0.16);
+        -10px 0 35px rgba(242, 196, 0, 0.16),
+        10px 0 35px rgba(242, 196, 0, 0.16);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
@@ -101,10 +101,10 @@
       padding: 1px;
       background: linear-gradient(
         135deg,
-        rgba(34, 211, 238, 0.85) 0%,
-        rgba(34, 211, 238, 0.15) 28%,
-        rgba(168, 85, 247, 0.15) 62%,
-        rgba(168, 85, 247, 0.85) 100%
+        rgba(242, 196, 0, 0.85) 0%,
+        rgba(242, 196, 0, 0.15) 28%,
+        rgba(242, 196, 0, 0.15) 62%,
+        rgba(242, 196, 0, 0.85) 100%
       );
       -webkit-mask:
         linear-gradient(#000 0 0) content-box,
@@ -159,7 +159,7 @@
       font-weight: 700;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: #e879f9;
+      color: #f2c400;
     }
 
     .login-status__edition::before,
@@ -167,7 +167,7 @@
       content: "";
       width: 28px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, #e879f9, transparent);
+      background: linear-gradient(90deg, transparent, #f2c400, transparent);
     }
 
     .login-status__tagline {
@@ -236,8 +236,8 @@
     .login-input:focus {
       border-color: var(--cyan);
       box-shadow:
-        0 0 0 3px rgba(34, 211, 238, 0.12),
-        0 0 22px rgba(34, 211, 238, 0.12);
+        0 0 0 3px rgba(242, 196, 0, 0.12),
+        0 0 22px rgba(242, 196, 0, 0.12);
     }
 
     .login-submit {
@@ -255,9 +255,9 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: linear-gradient(90deg, #2563eb 0%, #a855f7 48%, #ec4899 100%);
-      border: 1px solid rgba(196, 181, 253, 0.85);
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.45);
+      background: #f2c400;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 24px rgba(242, 196, 0, 0.45);
       transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -278,7 +278,7 @@
     }
 
     .login-submit:focus-visible {
-      outline: 2px solid #c4b5fd;
+      outline: 2px solid #b9c1d3;
       outline-offset: 3px;
     }
 
@@ -326,7 +326,7 @@
       justify-content: center;
       gap: 8px;
       font-size: 12px;
-      color: #67e8f9;
+      color: #f2c400;
       opacity: 0.9;
       text-align: center;
     }
@@ -378,7 +378,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="/css/glas-look.css?v=3">
+  <link rel="stylesheet" href="/css/glas-look.css?v=5">
 </head>
 <body>
   <div class="login-page">

@@ -825,24 +825,24 @@ Ergebnis;Erklärt Zusammenhänge;WIE;Ich nutze Fachbegriffe richtig.;1;ja`;
         .gm-head__filters label{display:flex;flex-direction:column;gap:4px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
         .gm-head__filters select{min-width:140px;margin:0}
         .gm-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(148,163,184,.35);color:#cbd5e1}
-        .gm-chip.is-on{border-color:rgba(34,211,238,.55);color:#67e8f9;background:rgba(34,211,238,.12)}
+        .gm-chip.is-on{border-color:rgba(242, 196, 0,.55);color:#ffffff;background:rgba(242, 196, 0,.12)}
         .gm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
         .gm-tab{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(8,24,48,.55);color:#e2e8f0;cursor:pointer;font-weight:700;letter-spacing:.04em}
-        .gm-tab.is-on{border-color:rgba(34,211,238,.75);background:rgba(34,211,238,.16);color:#ecfeff;box-shadow:0 0 16px rgba(34,211,238,.18)}
+        .gm-tab.is-on{border-color:rgba(242, 196, 0,.75);background:rgba(242, 196, 0,.16);color:#ecfeff;box-shadow:0 0 16px rgba(242, 196, 0,.18)}
         .gm-panel{color:#e5e7eb}
         .gm-panel h3{margin:0 0 4px}
         .gm-sec{margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid rgba(148,163,184,.16)}
         .gm-sec:last-of-type{border-bottom:0;margin-bottom:8px}
         .gm-sec__head{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
         .gm-sec__head p{margin:0;color:#94a3b8;font-size:.9rem}
-        .gm-step{flex:0 0 28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;background:rgba(34,211,238,.16);color:#67e8f9;border:1px solid rgba(34,211,238,.4)}
+        .gm-step{flex:0 0 28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;background:rgba(242, 196, 0,.16);color:#ffffff;border:1px solid rgba(242, 196, 0,.4)}
         .gm-switch-row,.gm-flow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:rgba(8,24,48,.45);margin:0 0 8px;cursor:pointer}
-        .gm-switch-row input,.gm-flow input[type="checkbox"],.gm-choice input{min-width:0;width:18px;height:18px;margin:0;accent-color:#22d3ee}
+        .gm-switch-row input,.gm-flow input[type="checkbox"],.gm-choice input{min-width:0;width:18px;height:18px;margin:0;accent-color:#f2c400}
         .gm-switch-row span,.gm-flow__text{display:grid;gap:2px}
         .gm-switch-row em,.gm-flow__text em,.gm-choice span{font-style:normal;color:#94a3b8;font-size:.85rem;font-weight:400}
         .gm-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
         .gm-choice{display:grid;gap:6px;padding:14px 16px;border-radius:16px;border:1px solid rgba(148,163,184,.28);background:rgba(8,24,48,.45);cursor:pointer}
-        .gm-choice.is-on{border-color:rgba(34,211,238,.8);box-shadow:0 0 0 1px rgba(34,211,238,.35),0 0 18px rgba(34,211,238,.16);background:rgba(8,47,73,.5)}
+        .gm-choice.is-on{border-color:rgba(242, 196, 0,.8);box-shadow:0 0 0 1px rgba(242, 196, 0,.35),0 0 18px rgba(242, 196, 0,.16);background:rgba(8,10,18,.5)}
         .gm-size{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 10px}
         .gm-size__sep{color:#94a3b8;padding-bottom:10px}
         .gm-num{display:flex;flex-direction:column;gap:4px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
@@ -850,9 +850,9 @@ Ergebnis;Erklärt Zusammenhänge;WIE;Ich nutze Fachbegriffe richtig.;1;ja`;
         .gm-num--inline{flex-direction:row;align-items:center;gap:6px}
         .gm-flow-list{display:grid;gap:8px}
         .gm-more{margin-top:10px;color:#cbd5e1}
-        .gm-more summary{cursor:pointer;color:#67e8f9;margin-bottom:10px}
+        .gm-more summary{cursor:pointer;color:#ffffff;margin-bottom:10px}
         .gm-fallback{display:grid;gap:6px;margin-top:8px;color:#94a3b8;font-size:.85rem}
-        .gm-textarea{width:100%;max-width:none;min-height:120px;border-radius:14px;border:1px solid rgba(34,211,238,.28);background:rgba(2,6,23,.9);color:#f8fafc;padding:10px 12px}
+        .gm-textarea{width:100%;max-width:none;min-height:120px;border-radius:14px;border:1px solid rgba(242, 196, 0,.28);background:rgba(2,6,23,.9);color:#f8fafc;padding:10px 12px}
         .gm-save-row,.gm-footer-row,.gm-role-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
         .gm-ok{color:#4ade80}
         .gm-err{color:#fca5a5}
@@ -860,14 +860,14 @@ Ergebnis;Erklärt Zusammenhänge;WIE;Ich nutze Fachbegriffe richtig.;1;ja`;
         .gm-banner p{margin:4px 0 0;color:#cbd5e1}
         .gm-empty-line{color:#94a3b8;margin:0 0 10px}
         .gm-role-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-        .gm-session-card,.gm-role-card{border:1px solid rgba(34,211,238,.2);border-radius:14px;margin-bottom:12px;overflow:hidden;background:rgba(8,24,48,.4)}
+        .gm-session-card,.gm-role-card{border:1px solid rgba(242, 196, 0,.2);border-radius:14px;margin-bottom:12px;overflow:hidden;background:rgba(8,24,48,.4)}
         .gm-session-head,.gm-role-card-head{display:block;width:100%;text-align:left;padding:14px 16px;background:transparent;border:0;cursor:pointer;color:inherit}
         .gm-session-head__row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
         .gm-session-head p,.gm-role-card-head p{margin:4px 0 0;color:#94a3b8}
-        .gm-status,.gm-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;background:rgba(34,211,238,.14);color:#a5f3fc;border:1px solid rgba(34,211,238,.28)}
+        .gm-status,.gm-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;background:rgba(242, 196, 0,.14);color:#ffffff;border:1px solid rgba(242, 196, 0,.28)}
         .gm-pill--warn,.gm-status--warn{background:rgba(250,204,21,.16);color:#fde68a;border-color:rgba(250,204,21,.35)}
         .gm-status--ok{background:rgba(74,222,128,.16);color:#86efac;border-color:rgba(74,222,128,.35)}
-        .gm-status--run{background:rgba(56,189,248,.16);color:#7dd3fc;border-color:rgba(56,189,248,.35)}
+        .gm-status--run{background:rgba(242, 196, 0,.16);color:#f2c400;border-color:rgba(242, 196, 0,.35)}
         .gm-session-body,.gm-role-card-body{padding:0 16px 14px;border-top:1px solid rgba(148,163,184,.12)}
         .gm-member-line{display:grid;grid-template-columns:1.2fr 1.5fr 24px 24px 24px;gap:8px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.1)}
         .gm-member-detail{font-size:.9rem;color:#cbd5e1;padding:0 0 8px}

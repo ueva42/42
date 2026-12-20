@@ -109,11 +109,11 @@
         display: flex;
         flex-direction: column;
         background:
-          radial-gradient(circle at 90% 0%, rgba(217, 70, 239, 0.22), transparent 36%),
+          radial-gradient(circle at 90% 0%, rgba(242, 196, 0, 0.22), transparent 36%),
           linear-gradient(180deg, #1a0f2e 0%, #071126 52%, #05091a 100%);
         color: #eef4ff;
         border: 1px solid rgba(240, 171, 252, 0.38);
-        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 32px rgba(217, 70, 239, 0.18);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 32px rgba(242, 196, 0, 0.18);
         font-family: system-ui, Arial, sans-serif;
       }
       @media (max-width: 1080px) {
@@ -209,7 +209,7 @@
       }
       .logic-coach-level.is-on,
       .logic-coach-choice.is-on {
-        background: rgba(217, 70, 239, 0.28);
+        background: rgba(242, 196, 0, 0.28);
       }
       .logic-coach-msg {
         margin: 0;
@@ -227,7 +227,7 @@
       .logic-coach-msg--wait {
         align-self: flex-start;
         max-width: 96%;
-        background: rgba(217, 70, 239, 0.16);
+        background: rgba(242, 196, 0, 0.16);
         border: 1px solid rgba(240, 171, 252, 0.28);
       }
       .logic-coach-debug {
@@ -258,7 +258,7 @@
         font-size: 16px;
         padding: 12px;
       }
-      .logic-coach-send { padding: 0 16px; background: rgba(217, 70, 239, 0.85); }
+      .logic-coach-send { padding: 0 16px; background: rgba(242, 196, 0, 0.85); }
       .logic-coach-select, .lp-coach-btn, .coach-ask-btn {
         width: 100%;
         margin-top: 8px;

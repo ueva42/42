@@ -15,7 +15,7 @@
       id: "street_scout",
       sortOrder: 2,
       label: "Street Scout",
-      color: "#22d3ee",
+      color: "#f2c400",
       icon: "/icons/freedom-ranks/rank-2-street-scout.png",
       symbol: "②"
     },
@@ -23,7 +23,7 @@
       id: "navigator",
       sortOrder: 3,
       label: "Navigator",
-      color: "#a855f7",
+      color: "#f2c400",
       icon: "/icons/freedom-ranks/rank-3-navigator.png",
       symbol: "③"
     },

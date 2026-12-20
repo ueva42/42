@@ -106,9 +106,9 @@ window.SolHelpAttribution = (function () {
   const TIER_SHORT = { unterthema: "U", rookie: "R", operator: "O", street_legend: "SL" };
   const TIER_COLOR = {
     unterthema: "#34d399",
-    rookie: "#22d3ee",
-    operator: "#8b5cf6",
-    street_legend: "#f472b6"
+    rookie: "#4fd8ec",
+    operator: "#a77bff",
+    street_legend: "#f06bbd"
   };
   const TIER_CSS = { unterthema: "u", rookie: "r", operator: "o", street_legend: "l" };
   const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -798,7 +798,7 @@ window.SolHelpAttribution = (function () {
     const layer = document.createElement("div");
     layer.className = "ck-confetti";
     layer.setAttribute("aria-hidden", "true");
-    const colors = ["#22d3ee", "#8b5cf6", "#f472b6", "#fbbf24", "#34d399"];
+    const colors = ["#f2c400", "#f2c400", "#f472b6", "#fbbf24", "#34d399"];
     for (let i = 0; i < 48; i += 1) {
       const p = document.createElement("i");
       p.style.left = `${Math.random() * 100}%`;
@@ -1355,9 +1355,9 @@ window.SolHelpAttribution = (function () {
     }
     const self = training.self || {};
     const parts = [
-      ["passt", "#22d3ee"],
+      ["passt", "#f2c400"],
       ["überschätzt", "#fbbf24"],
-      ["unterschätzt", "#8b5cf6"]
+      ["unterschätzt", "#f2c400"]
     ];
     const tot = parts.reduce((sum, [k]) => sum + (Number(self[k]) || 0), 0);
     let off = 0;
@@ -1391,9 +1391,9 @@ window.SolHelpAttribution = (function () {
                 <text x="55" y="53" text-anchor="middle" fill="#f8fafc" font-family="Orbitron, system-ui" font-size="17" font-weight="700">${Math.round(((Number(self.passt) || 0) / tot) * 100)} %</text>
                 <text x="55" y="69" text-anchor="middle" fill="#94a3b8" font-size="10">passt</text></svg>
               <div class="ck-donut-legend">
-                <div><b style="color:#22d3ee">${num(self.passt)}</b>passt</div>
+                <div><b style="color:#f2c400">${num(self.passt)}</b>passt</div>
                 <div><b style="color:#fbbf24">${num(self["überschätzt"])}</b>überschätzt</div>
-                <div><b style="color:#8b5cf6">${num(self["unterschätzt"])}</b>unterschätzt</div>
+                <div><b style="color:#f2c400">${num(self["unterschätzt"])}</b>unterschätzt</div>
                 ${overNames.length ? `<div class="ck-muted ck-private ck-tiny">überschätzt: ${overNames.slice(0, 8).map(esc).join(", ")}${overNames.length > 8 ? " …" : ""}</div>` : ""}
               </div>
             </div>`
@@ -1517,8 +1517,8 @@ window.SolHelpAttribution = (function () {
     const nowM = nowDate.getHours() * 60 + nowDate.getMinutes();
     const max = Math.max(4, ...counts.map((c) => c.ziel + c.training + c.sicher + c.hilfe));
     const colors = [
-      ["ziel", "#22d3ee"],
-      ["training", "#8b5cf6"],
+      ["ziel", "#f2c400"],
+      ["training", "#f2c400"],
       ["sicher", "#f472b6"],
       ["hilfe", "#f97316"]
     ];
@@ -1536,8 +1536,8 @@ window.SolHelpAttribution = (function () {
         <div class="ck-bars">${bars}</div>
         <div class="ck-axis">${ticks.map((t) => `<span>${t}</span>`).join("")}</div>
         <div class="ck-legend">
-          <span><i class="ck-lg" style="background:#22d3ee"></i>Tagesziel</span>
-          <span><i class="ck-lg" style="background:#8b5cf6"></i>Training</span>
+          <span><i class="ck-lg" style="background:#f2c400"></i>Tagesziel</span>
+          <span><i class="ck-lg" style="background:#f2c400"></i>Training</span>
           <span><i class="ck-lg" style="background:#f472b6"></i>Stufe sicher</span>
           <span class="ck-private"><i class="ck-lg" style="background:#f97316"></i>Hilfe</span>
         </div>
@@ -1557,7 +1557,7 @@ window.SolHelpAttribution = (function () {
           .map((day) => {
             const isToday = day.date === d.date;
             return `<div class="ck-wk-d ${isToday ? "ck-wk-d--today" : ""}">
-              <div class="ck-wk-pair"><i style="height:${((day.planned / N) * 100).toFixed(1)}%;background:#22d3ee"></i><i style="height:${Math.max((day.reflected / N) * 100, 2).toFixed(1)}%;background:${isToday ? "rgba(139,92,246,.35)" : "#8b5cf6"}"></i></div>
+              <div class="ck-wk-pair"><i style="height:${((day.planned / N) * 100).toFixed(1)}%;background:#f2c400"></i><i style="height:${Math.max((day.reflected / N) * 100, 2).toFixed(1)}%;background:${isToday ? "rgba(242, 196, 0,.35)" : "#f2c400"}"></i></div>
               ${isToday ? "heute" : esc(fmtDay(day.date))}<br><span class="ck-muted">${day.planned}/${isToday ? "läuft" : day.reflected}</span></div>`;
           })
           .join("")
@@ -1567,8 +1567,8 @@ window.SolHelpAttribution = (function () {
         <h2><span>Die letzten ${esc(d.levelCheck?.subject || "")}-Stunden</span></h2>
         <div class="ck-wk">${body}</div>
         <div class="ck-legend">
-          <span><i class="ck-lg" style="background:#22d3ee;border-radius:3px"></i>Tagesziel gesetzt</span>
-          <span><i class="ck-lg" style="background:#8b5cf6;border-radius:3px"></i>Tag abgeschlossen</span>
+          <span><i class="ck-lg" style="background:#f2c400;border-radius:3px"></i>Tagesziel gesetzt</span>
+          <span><i class="ck-lg" style="background:#f2c400;border-radius:3px"></i>Tag abgeschlossen</span>
         </div>
       </div>`;
   }
@@ -1581,7 +1581,7 @@ window.SolHelpAttribution = (function () {
     const last = events.reduce((m, e) => (e.date > m ? e.date : m), d.date);
     const span = Math.max(1, daysBetween(start, last));
     const pos = (iso) => 3 + (Math.max(0, Math.min(span, daysBetween(start, iso))) / span) * 92;
-    const color = (e) => (e.type === "levelcheck" ? "#fbbf24" : e.type === "klassenarbeit" ? "#f472b6" : "#a78bfa");
+    const color = (e) => (e.type === "levelcheck" ? "#fbbf24" : e.type === "klassenarbeit" ? "#f472b6" : "#f2c400");
     const items = [{ x: pos(start), c: "#94a3b8", t: "Start", sub: fmtShort(start) }]
       .concat(
         events
@@ -1593,7 +1593,7 @@ window.SolHelpAttribution = (function () {
             sub: `${fmtShort(e.date)}${e.lastMission >= 0 ? ` · M1–${e.lastMission + 1}` : ""}`
           }))
       )
-      .concat([{ x: pos(d.date), c: "#22d3ee", t: "heute", sub: fmtShort(d.date), today: true }]);
+      .concat([{ x: pos(d.date), c: "#f2c400", t: "heute", sub: fmtShort(d.date), today: true }]);
     const target = unit.target;
     const lessonDays = (unit.lessonDays || []).map((iso) => WEEKDAYS[isoParts(iso).date.getDay()]);
     const dayList = lessonDays.length ? ` (${lessonDays.slice(0, 6).join(", ")}${lessonDays.length > 6 ? " …" : ""})` : "";
@@ -1632,7 +1632,7 @@ window.SolHelpAttribution = (function () {
     const k = ck.data.game?.klassenziel || {};
     if (!k.target) return "";
     const pct = Math.min(100, Math.round((k.total / k.target) * 100));
-    const defs = `<defs><linearGradient id="ckGoalG"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>`;
+    const defs = `<defs><linearGradient id="ckGoalG"><stop offset="0" stop-color="#f2c400"/><stop offset=".5" stop-color="#f2c400"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>`;
     return `
       <div class="ck-panel ck-game-card">
         <h2><span>Klassenziel</span><span class="td-kicker">gemeinsame XP</span></h2>
@@ -1972,10 +1972,10 @@ window.SolHelpAttribution = (function () {
       const rows = list.length
         ? list
             .map((c) => {
-              return `<div class="ck-crew-row" style="border-color:${esc(c.color || "#22d3ee")}">
+              return `<div class="ck-crew-row" style="border-color:${esc(c.color || "#f2c400")}">
                 <div class="ck-crew-row__head">
                   <input class="ck-input" data-ck-crew-name="${esc(c.id)}" value="${esc(c.name || "")}" maxlength="40" ${c.released ? "disabled" : ""}>
-                  <input class="ck-input ck-input--color" type="color" data-ck-crew-color="${esc(c.id)}" value="${esc((c.color || "#22d3ee").slice(0, 7))}" ${c.released ? "disabled" : ""}>
+                  <input class="ck-input ck-input--color" type="color" data-ck-crew-color="${esc(c.id)}" value="${esc((c.color || "#f2c400").slice(0, 7))}" ${c.released ? "disabled" : ""}>
                   <input class="ck-input" data-ck-crew-tag="${esc(c.id)}" value="${esc(c.tagText || "")}" maxlength="40" placeholder="Tag" ${c.released ? "disabled" : ""}>
                   <button type="button" class="ck-btn ck-btn-sm" data-ck-crew-save="${esc(c.id)}" ${c.released || ck.crewsBusy ? "disabled" : ""}>OK</button>
                 </div>
@@ -2524,7 +2524,7 @@ window.SolHelpAttribution = (function () {
         ${crews
           .map(
             (c) =>
-              `<span class="ck-crew-chip" style="--ck-crew:${esc(c.color || "#22d3ee")}"><strong>${esc(c.name || "Crew")}</strong> ${esc(c.label || "0/0")}</span>`
+              `<span class="ck-crew-chip" style="--ck-crew:${esc(c.color || "#f2c400")}"><strong>${esc(c.name || "Crew")}</strong> ${esc(c.label || "0/0")}</span>`
           )
           .join("")}
       </div>`;
@@ -2544,7 +2544,7 @@ window.SolHelpAttribution = (function () {
             return `<span class="ck-draw-chip" style="animation-delay:${d.toFixed(2)}s">${esc(n)}</span>`;
           })
           .join("");
-        return `<div class="ck-draw-bucket" style="--ck-crew:${esc(c.color || "#22d3ee")}">
+        return `<div class="ck-draw-bucket" style="--ck-crew:${esc(c.color || "#f2c400")}">
           <strong>${esc(c.name || "Crew")}</strong>
           <div class="ck-draw-bucket__slots">${chips}</div>
         </div>`;
@@ -2627,9 +2627,9 @@ window.SolHelpAttribution = (function () {
     const st = (v) => (v === "sicher" ? "✔" : v === "in_arbeit" ? "…" : "·");
     const tierColors = {
       unterthema: "#6ee7b7",
-      rookie: "#67e8f9",
-      operator: "#c4b5fd",
-      street_legend: "#f9a8d4"
+      rookie: "#4fd8ec",
+      operator: "#a77bff",
+      street_legend: "#f06bbd"
     };
     const rows = goals()
       .map((g, i) => {

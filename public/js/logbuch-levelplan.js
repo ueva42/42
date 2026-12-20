@@ -432,7 +432,7 @@
   }
 
   const HINT_KEY = "sol-levelplan-hint";
-  const TIER_ACCENT = { rookie: "#22d3ee", operator: "#a855f7", street_legend: "#f472b6" };
+  const TIER_ACCENT = { rookie: "#4fd8ec", operator: "#a77bff", street_legend: "#f06bbd" };
   const lcResultSaveTimers = {};
   let sheetKeyHandler = null;
   let ignorePercentBlur = false;
@@ -543,7 +543,7 @@
 
   function renderTierRow(thema, tier, progress, activeTierId) {
     const stand = tierStand(thema, tier.id, progress);
-    const accent = TIER_ACCENT[tier.id] || "#22d3ee";
+    const accent = TIER_ACCENT[tier.id] || "#4fd8ec";
     const active = !stand.free && tier.id === activeTierId;
     const center = stand.free || stand.needed <= 0 ? "–" : `${stand.current}/${stand.needed}`;
     const goal = goalForTier(thema, tier.id);
@@ -621,7 +621,7 @@
     const count = Math.max(0, Math.round(Number(solved) || 0));
     const ratio = Math.min(1, count / 6);
     const off = (RING_C * (1 - ratio)).toFixed(2);
-    const accent = TIER_ACCENT[tier.accent] || "#22d3ee";
+    const accent = TIER_ACCENT[tier.accent] || "#4fd8ec";
     const full = ratio >= 1 ? " is-full" : "";
     return `<span class="lp-ring${full}" style="--lp-tier:${accent};--lp-c:${RING_C};--lp-off:${off}" role="img" aria-label="${escapeHtml(tier.label)} ${count} von 6"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="lp-ring__track" cx="18" cy="18" r="14"></circle><circle class="lp-ring__arc" cx="18" cy="18" r="14"></circle></svg><span class="lp-ring__mid"><span class="lp-ring__n">${count}</span><span class="lp-ring__k">${escapeHtml(tier.short)}</span></span></span>`;
   }
@@ -667,7 +667,7 @@
 
   function renderThemaControl(themen) {
     if (themen.length <= 1) {
-      return `<span class="lp-chip lp-thema-chip">${escapeHtml(themen[0]?.name || "Thema")}</span>`;
+      return `<span class="lp-chip lp-thema-chip g-chip">${escapeHtml(themen[0]?.name || "Thema")}</span>`;
     }
     const options = themen
       .map((thema) => {
@@ -688,9 +688,9 @@
     if (!topic?.showStadtkarte) return "";
     const label = escapeHtml(cityMapButtonText(topic));
     if (topic.stadtkarte) {
-      return `<a class="lp-chip lp-chip--map" href="${escapeHtml(topic.stadtkarte)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      return `<a class="lp-chip lp-chip--map g-chip" href="${escapeHtml(topic.stadtkarte)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     }
-    return `<button type="button" class="lp-chip lp-chip--map" disabled>${label}</button><span class="lp-map-hint">Zielnote setzen</span>`;
+    return `<button type="button" class="lp-chip lp-chip--map g-chip" disabled>${label}</button><span class="lp-map-hint">Zielnote setzen</span>`;
   }
 
   function renderBar(thema, progress, options) {
@@ -707,13 +707,13 @@
     const map = renderCityMap(thema);
     return `
       <div class="lp-bar">
-        <div class="lp-seg" role="tablist" aria-label="Fach">${subjectButtons}</div>
+        <div class="lp-seg g-chip" role="tablist" aria-label="Fach">${subjectButtons}</div>
         ${renderThemaControl(themen)}
-        ${ka ? `<span class="lp-chip lp-chip--ka" title="${escapeHtml(ka)}">${escapeHtml(ka)}</span>` : ""}
+        ${ka ? `<span class="lp-chip lp-chip--ka g-chip" title="${escapeHtml(ka)}">${escapeHtml(ka)}</span>` : ""}
         <div class="lp-bar__ziel">
           ${map}
-          <button type="button" class="lp-chip lp-chip--ziel" data-lp-ziel>${escapeHtml(ziel)}</button>
-          <button type="button" class="lp-help" data-lp-help aria-expanded="${state.helpOpen ? "true" : "false"}" aria-label="Hinweis zum Lernstand">?</button>
+          <button type="button" class="lp-chip lp-chip--ziel g-chip" data-lp-ziel>${escapeHtml(ziel)}</button>
+          <button type="button" class="lp-help g-chip" data-lp-help aria-expanded="${state.helpOpen ? "true" : "false"}" aria-label="Hinweis zum Lernstand">?</button>
         </div>
       </div>`;
   }
@@ -737,7 +737,7 @@
     const pensumLine = trainingPensumLine(trainingForThema(thema)?.pensum);
     return `
       <section class="lp-block" aria-labelledby="lp-progress-title">
-        <h2 id="lp-progress-title" class="lp-kicker">${escapeHtml(title)}</h2>
+        <h2 id="lp-progress-title" class="lp-kicker g-kicker">${escapeHtml(title)}</h2>
         <div class="lp-card lp-path">
           ${pensumLine ? `<p class="lp-train-pensum">${escapeHtml(pensumLine)}</p>` : ""}
           ${lead}
@@ -794,7 +794,7 @@
       : `<p class="lp-next__miss">Für diesen Schritt ist noch kein Material hinterlegt.</p>`;
     return `
       <section class="lp-next" aria-labelledby="lp-next-title">
-        <h2 id="lp-next-title" class="lp-kicker">Nächste Mission</h2>
+        <h2 id="lp-next-title" class="lp-kicker g-kicker">Nächste Mission</h2>
         ${step.tierLabel ? `<p class="lp-next__tier">${escapeHtml(step.tierLabel)}</p>` : ""}
         <p class="lp-next__title">${escapeHtml(step.title)}</p>
         ${detail ? `<p class="lp-next__detail">${escapeHtml(detail)}</p>` : ""}
@@ -884,7 +884,7 @@
       : `<p class="lp-empty">${allGoals.length ? "Für diesen Status gibt es hier keine Unterthemen." : "Für dieses Thema gibt es noch keine Unterthemen."}</p>`;
     return `
       <section class="lp-block" aria-labelledby="lp-goals-title">
-        <h2 id="lp-goals-title" class="lp-kicker">Unterthemen</h2>
+        <h2 id="lp-goals-title" class="lp-kicker g-kicker">Unterthemen</h2>
         ${note}
         ${rows}
       </section>`;
@@ -1076,7 +1076,7 @@
       .join("");
     return `
       <section class="lp-block lp-block--lc" aria-labelledby="lp-lc-title">
-        <h2 id="lp-lc-title" class="lp-kicker">Levelchecks · ${checks.length}</h2>
+        <h2 id="lp-lc-title" class="lp-kicker g-kicker">Levelchecks · ${checks.length}</h2>
         <div class="lp-lc-list">${cards}</div>
       </section>`;
   }
@@ -1392,7 +1392,7 @@
     }
     if (plan.showPace) {
       chips.push(
-        `<span class="lp-route__chip lp-route__chip--pace"><span>Pace</span><strong>${escapeHtml(plan.paceLabel)}</strong></span>`
+        `<span class="lp-route__chip lp-route__chip--pace${String(plan.paceLabel || "").startsWith("−") ? " is-behind" : ""}"><span>Pace</span><strong>${escapeHtml(plan.paceLabel)}</strong></span>`
       );
     }
     const kaChip = kaDaysChip(thema);
@@ -1426,7 +1426,7 @@
             if (need.has(tier.id)) {
               return `<path d="${d}" stroke="${tier.color}" stroke-width="3" stroke-dasharray="3.5 3"></path>`;
             }
-            return `<path d="${d}" stroke="#64748b" stroke-width="2" stroke-opacity="0.8" stroke-dasharray="1 4"></path>`;
+            return `<path d="${d}" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-opacity="0.8" stroke-dasharray="1 4"></path>`;
           })
           .join("");
         const name = String(goal.text || "").trim() || "Mission";
@@ -1441,7 +1441,7 @@
         const isSel = i === sel;
         const nameAttrs = up ? `x="32" y="5" text-anchor="start"` : `y="48" text-anchor="middle"`;
         const where = i === cur ? " Du bist hier." : "";
-        return `<g class="lp-node${isSel ? " is-selected" : ""}${i === cur ? " is-now" : ""}${done ? " is-done" : ""}" transform="translate(${point.x} ${point.y})" role="button" tabindex="0" data-lp-select="${escapeHtml(goal.id)}" data-lp-src="route" aria-pressed="${isSel ? "true" : "false"}" aria-label="Mission ${i + 1}: ${escapeHtml(name)}. ${escapeHtml(detail)}.${where} Antippen zum Üben."><title>Mission ${i + 1} ${escapeHtml(name)}</title><circle class="lp-node__hit" r="34" fill="transparent"></circle>${i === cur ? `<circle class="lp-here" r="30" fill="none" stroke="#22d3ee" stroke-width="3"></circle>` : ""}${isSel ? `<circle class="lp-node__sel" r="30" fill="none" stroke="#f5a547" stroke-width="3"></circle>` : ""}<g fill="none" stroke-linecap="round">${rings}</g><circle r="15" fill="${done ? "#5ee38a" : "#0b1330"}" stroke="${done ? "#000000" : "#ffffff"}" stroke-width="2.5"></circle><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="${done ? "#05091a" : "#ffffff"}">${i + 1}</text>${hasTraining && !done ? `<circle cx="12" cy="-12" r="5" fill="#f472b6" stroke="#000000" stroke-width="1.4"></circle>` : ""}<text class="lp-node__name" ${nameAttrs} font-size="12.5" font-weight="600" stroke="#061430" stroke-width="4" paint-order="stroke">${escapeHtml(missionShortLabel(name, goals.length))}</text></g>`;
+        return `<g class="lp-node${isSel ? " is-selected" : ""}${i === cur ? " is-now" : ""}${done ? " is-done" : ""}" transform="translate(${point.x} ${point.y})" role="button" tabindex="0" data-lp-select="${escapeHtml(goal.id)}" data-lp-src="route" aria-pressed="${isSel ? "true" : "false"}" aria-label="Mission ${i + 1}: ${escapeHtml(name)}. ${escapeHtml(detail)}.${where} Antippen zum Üben."><title>Mission ${i + 1} ${escapeHtml(name)}</title><circle class="lp-node__hit" r="34" fill="transparent"></circle>${i === cur ? `<circle class="lp-here" r="30" fill="none" stroke="#f2c400" stroke-width="3"></circle>` : ""}${isSel && i !== cur ? `<circle class="lp-node__sel" r="30" fill="none" stroke="#f2c400" stroke-width="3"></circle>` : ""}<g fill="none" stroke-linecap="round">${rings}</g><circle r="15" fill="${done ? "#3ddc84" : "rgba(8,10,18,0.82)"}" stroke="${done ? "#3ddc84" : "#ffffff"}" stroke-width="2.5"></circle><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="${done ? "#05091a" : "#ffffff"}">${i + 1}</text>${hasTraining && !done ? `<circle cx="12" cy="-12" r="5" fill="#ffffff" stroke="#11131c" stroke-width="1.4"></circle>` : ""}<text class="lp-node__name" ${nameAttrs} font-size="12.5" font-weight="600" stroke="#061018" stroke-width="4" paint-order="stroke">${escapeHtml(missionShortLabel(name, goals.length))}</text></g>`;
       })
       .join("");
     const records = levelchecksSorted(thema);
@@ -1476,7 +1476,7 @@
         text
       });
     });
-    const bracketText = `fill="#8de8a9" font-size="11.5" font-weight="700" stroke="#061430" stroke-width="3.5" paint-order="stroke"`;
+    const bracketText = `fill="#ffffff" font-size="11.5" font-weight="700" stroke="#061018" stroke-width="3.5" paint-order="stroke"`;
     let height = layout.height;
     let bracketSvg = "";
     if (up) {
@@ -1497,7 +1497,7 @@
           const date = bracket.when
             ? `<tspan x="${x + 12}" dy="14">${escapeHtml(bracket.when)}</tspan>`
             : "";
-          return `<path d="M${x} ${roundRoute(bot)} H${x + 8} V${roundRoute(top)} H${x}" fill="none" stroke="#5ee38a" stroke-width="2.5"></path><text x="${x + 12}" y="${roundRoute(labelY)}" ${bracketText} text-anchor="start">${escapeHtml(bracket.title)}${date}</text>`;
+          return `<path d="M${x} ${roundRoute(bot)} H${x + 8} V${roundRoute(top)} H${x}" fill="none" stroke="#ffffff" stroke-width="2.5"></path><text x="${x + 12}" y="${roundRoute(labelY)}" ${bracketText} text-anchor="start">${escapeHtml(bracket.title)}${date}</text>`;
         })
         .join("");
     } else {
@@ -1521,7 +1521,7 @@
         .map((bracket) => {
           const y = bracketBase + bracket.lane * 32;
           const mid = roundRoute((bracket.x1 + bracket.x2) / 2);
-          return `<path d="M${roundRoute(bracket.x1)} ${y} V${y + 8} H${roundRoute(bracket.x2)} V${y}" fill="none" stroke="#5ee38a" stroke-width="2.5"></path><text x="${mid}" y="${y + 22}" ${bracketText} text-anchor="middle">${escapeHtml(bracket.text)}</text>`;
+          return `<path d="M${roundRoute(bracket.x1)} ${y} V${y + 8} H${roundRoute(bracket.x2)} V${y}" fill="none" stroke="#ffffff" stroke-width="2.5"></path><text x="${mid}" y="${y + 22}" ${bracketText} text-anchor="middle">${escapeHtml(bracket.text)}</text>`;
         })
         .join("");
     }
@@ -1541,43 +1541,25 @@
       const subY = boxY + 34;
       const tipY = up && same ? 8 : -30 - lift;
       const tipBase = up && same ? -6 : -42 - lift;
-      planPin = `<g class="lp-pin" transform="translate(${point.x} ${point.y})"><path d="M0 ${tipY} L-8 ${tipBase} L8 ${tipBase} Z" fill="#a855f7"></path><rect x="${boxX}" y="${boxY}" width="${w}" height="40" rx="8" fill="#060914" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 4"></rect><text class="lp-svg-shout" x="${boxX + half}" y="${textY}" fill="#d4c2ff" font-size="15" text-anchor="middle">PLAN</text><text x="${boxX + half}" y="${subY}" fill="#d4c2ff" font-size="11" font-weight="600" text-anchor="middle">${escapeHtml(plan.pinLabel)}</text></g>`;
+      planPin = `<g class="lp-pin" transform="translate(${point.x} ${point.y})"><path d="M0 ${tipY} L-8 ${tipBase} L8 ${tipBase} Z" fill="#f2c400"></path><rect x="${boxX}" y="${boxY}" width="${w}" height="40" rx="8" fill="rgba(8,10,18,0.82)" stroke="#f2c400" stroke-width="2"></rect><text class="lp-svg-shout" x="${boxX + half}" y="${textY}" fill="#ffffff" font-size="15" text-anchor="middle">PLAN</text><text x="${boxX + half}" y="${subY}" fill="#ffffff" font-size="11" font-weight="600" text-anchor="middle">${escapeHtml(plan.pinLabel)}</text></g>`;
     }
     const kaShort = api.formatShortDate(thema?.target?.checkpointDate || "");
     const flagWhen = kaShort ? `KA · ${kaShort}` : "KA";
     const duSign = up
-      ? `<path d="M-40 -8 L-29 0 L-40 8 Z" fill="#22d3ee"></path><rect x="-152" y="-15" width="112" height="30" rx="8" fill="#060914" stroke="#22d3ee" stroke-width="2"></rect><text x="-96" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">DU BIST HIER</text>`
-      : `<path d="M-8 -44 L0 -31 L8 -44 Z" fill="#22d3ee"></path><rect x="-60" y="-74" width="120" height="30" rx="8" fill="#060914" stroke="#22d3ee" stroke-width="2"></rect><text y="-54" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">DU BIST HIER</text>`;
+      ? `<path d="M-40 -8 L-29 0 L-40 8 Z" fill="#f2c400"></path><rect x="-152" y="-15" width="112" height="30" rx="8" fill="rgba(8,10,18,0.82)" stroke="#f2c400" stroke-width="2"></rect><text x="-96" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">DU BIST HIER</text>`
+      : `<path d="M-8 -44 L0 -31 L8 -44 Z" fill="#f2c400"></path><rect x="-60" y="-74" width="120" height="30" rx="8" fill="rgba(8,10,18,0.82)" stroke="#f2c400" stroke-width="2"></rect><text y="-54" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">DU BIST HIER</text>`;
     const checker = `<rect x="-11" y="-11" width="22" height="22" rx="3" fill="#ffffff" stroke="#000000" stroke-width="2"></rect><path d="M-11 -11h7.3v7.3h-7.3zM3.7 -11h7.3v7.3h-7.3zM-3.7 -3.7h7.4v7.4h-7.4zM-11 3.7h7.3v7.3h-7.3zM3.7 3.7h7.3v7.3h-7.3z" fill="#000000"></path>`;
     const flagText = up
-      ? `<text class="lp-svg-shout" x="20" y="0" fill="#ffffff" font-size="18" text-anchor="start" stroke="#000000" stroke-width="4" paint-order="stroke">ZIEL</text><text x="20" y="16" fill="#cffafe" font-size="12" font-weight="600" text-anchor="start" stroke="#061430" stroke-width="3.5" paint-order="stroke">${escapeHtml(flagWhen)}</text>`
-      : `<text class="lp-svg-shout" y="36" fill="#ffffff" font-size="18" text-anchor="middle" stroke="#000000" stroke-width="4" paint-order="stroke">ZIEL</text><text y="52" fill="#cffafe" font-size="12" font-weight="600" text-anchor="middle" stroke="#061430" stroke-width="3.5" paint-order="stroke">${escapeHtml(flagWhen)}</text>`;
+      ? `<text class="lp-svg-shout" x="20" y="0" fill="#ffffff" font-size="18" text-anchor="start" stroke="#000000" stroke-width="4" paint-order="stroke">ZIEL</text><text x="20" y="16" fill="#ffffff" font-size="12" font-weight="600" text-anchor="start" stroke="#061018" stroke-width="3.5" paint-order="stroke">${escapeHtml(flagWhen)}</text>`
+      : `<text class="lp-svg-shout" y="36" fill="#ffffff" font-size="18" text-anchor="middle" stroke="#000000" stroke-width="4" paint-order="stroke">ZIEL</text><text y="52" fill="#ffffff" font-size="12" font-weight="600" text-anchor="middle" stroke="#061018" stroke-width="3.5" paint-order="stroke">${escapeHtml(flagWhen)}</text>`;
     const flagMarkup = `<g class="lp-flag" transform="translate(${layout.flag.x} ${layout.flag.y})">${checker}${flagText}</g>`;
     const startText = up
-      ? `<text x="20" y="5" text-anchor="start" font-size="13" font-weight="700" fill="#ecfccb" stroke="#061430" stroke-width="3.5" paint-order="stroke">START</text>`
-      : `<text y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#ecfccb" stroke="#061430" stroke-width="3.5" paint-order="stroke">START</text>`;
-    const startMarkup = `<g class="lp-flag" transform="translate(${layout.start.x} ${layout.start.y})"><circle r="11" fill="#5ee38a" stroke="#000000" stroke-width="2"></circle>${startText}</g>`;
+      ? `<text x="20" y="5" text-anchor="start" font-size="13" font-weight="700" fill="#ffffff" stroke="#061018" stroke-width="3.5" paint-order="stroke">START</text>`
+      : `<text y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff" stroke="#061018" stroke-width="3.5" paint-order="stroke">START</text>`;
+    const startMarkup = `<g class="lp-flag" transform="translate(${layout.start.x} ${layout.start.y})"><circle r="11" fill="#ffffff" stroke="#11131c" stroke-width="2"></circle>${startText}</g>`;
     const city = api.cityBackdrop(layout, height);
-    const shades = ["#18224a", "#1b2650", "#162045", "#1d2955"];
     const minor = city.streets.filter((s) => !s.major).map((s) => s.d).join("");
     const major = city.streets.filter((s) => s.major).map((s) => s.d).join("");
-    const parks = city.parks
-      .map((p) => {
-        const trees = [0.25, 0.6, 0.8]
-          .map((f, k) => {
-            const cx = roundRoute(p.x + p.w * f);
-            const cy = roundRoute(p.y + p.h * (k === 1 ? 0.35 : 0.65));
-            return `<circle cx="${cx}" cy="${cy}" r="${Math.min(9, p.h / 5).toFixed(1)}" fill="#165038"></circle>`;
-          })
-          .join("");
-        return `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="10" fill="#0f2e22" stroke="#2f6b47" stroke-opacity="0.45"></rect>${trees}`;
-      })
-      .join("");
-    const blocks = city.blocks
-      .map((b) => `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="${shades[b.shade]}" stroke="#222c58"></rect>`)
-      .join("");
-    const waves = [];
-    for (let y = 14; y < height; y += 40) waves.push(`M0 ${y}h${layout.width}`);
     const pad = city.pad;
     const subject = state.selectedSubject || "";
     const aria = [
@@ -1590,7 +1572,7 @@
       .filter(Boolean)
       .join(" ");
     return `
-      <section class="lp-route${up ? " is-up" : ""}" aria-label="Route ${escapeHtml(thema.name || "Thema")}">
+      <section class="lp-route g-panel${up ? " is-up" : ""}" aria-label="Route ${escapeHtml(thema.name || "Thema")}">
         <div class="lp-route__head">
           <div class="lp-route__titles">
             <p class="lp-route__kicker">Mein Lernstand${subject ? ` · ${escapeHtml(subject)}` : ""}</p>
@@ -1605,30 +1587,22 @@
         <div class="lp-route__road"${up ? "" : ` style="--lp-route-min:${layout.width}px"`}>
           <svg viewBox="0 0 ${layout.width} ${height}" role="group" aria-label="${escapeHtml(aria)}">
             <defs>
-              <linearGradient id="lpRouteProg" x1="0" y1="${up ? 1 : 0}" x2="${up ? 0 : 1}" y2="0"><stop offset="0" stop-color="#22d3ee"></stop><stop offset="1" stop-color="#a855f7"></stop></linearGradient>
+              <linearGradient id="lpRouteProg" x1="0" y1="${up ? 1 : 0}" x2="${up ? 0 : 1}" y2="0"><stop offset="0" stop-color="#4fd8ec"></stop><stop offset="1" stop-color="#a77bff"></stop></linearGradient>
               <clipPath id="lpCityClip"><rect x="${pad}" y="${pad}" width="${layout.width - pad * 2}" height="${height - pad * 2}" rx="26"></rect></clipPath>
             </defs>
-            <rect width="${layout.width}" height="${height}" fill="#061430"></rect>
-            <path d="${waves.join("")}" stroke="#081a3d" stroke-width="1"></path>
-            <rect x="${pad}" y="${pad}" width="${layout.width - pad * 2}" height="${height - pad * 2}" rx="26" fill="#0d1430" stroke="#163a73" stroke-width="5"></rect>
+            <image href="/assets/glas-look/nordbogen.webp" x="0" y="0" width="${layout.width}" height="${height}" preserveAspectRatio="xMidYMid slice"></image>
+            <rect width="${layout.width}" height="${height}" fill="rgba(6,7,13,0.70)"></rect>
             <g clip-path="url(#lpCityClip)" aria-hidden="true">
-              <path d="${city.river}" fill="none" stroke="#11406f" stroke-width="34" stroke-linecap="round"></path>
-              <path d="${city.river}" fill="none" stroke="#0a2b52" stroke-width="28" stroke-linecap="round"></path>
               <g fill="none" stroke-linecap="round">
-                <path d="${minor}" stroke="#070c20" stroke-width="10"></path>
-                <path d="${major}" stroke="#070c20" stroke-width="15"></path>
-                <path d="${minor}" stroke="#1c2650" stroke-width="6.5"></path>
-                <path d="${major}" stroke="#25315f" stroke-width="10.5"></path>
+                <path d="${minor}" stroke="rgba(255,255,255,0.06)" stroke-width="2"></path>
+                <path d="${major}" stroke="rgba(255,255,255,0.06)" stroke-width="3"></path>
               </g>
-              ${parks}
-              ${blocks}
             </g>
             <g fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="${layout.path}" stroke="#070c20" stroke-width="32"></path>
-              <path d="${layout.path}" stroke="#3c4c90" stroke-width="24"></path>
-              <path d="${layout.path}" stroke="#7cc4ef" stroke-opacity="0.8" stroke-width="4" stroke-dasharray="1 9"></path>
-              <path d="${layout.path}" stroke="#a855f7" stroke-width="5" pathLength="100" stroke-dasharray="${api.planDash(curPct, planPct)}" opacity="0.85"></path>
-              <path d="${layout.path}" stroke="#22d3ee" stroke-opacity="0.25" stroke-width="18" pathLength="100" stroke-dasharray="${api.progressDash(curPct)}"></path>
+              <path d="${layout.path}" stroke="rgba(8,10,18,0.55)" stroke-width="28"></path>
+              <path d="${layout.path}" stroke="rgba(255,255,255,0.18)" stroke-width="18"></path>
+              <path d="${layout.path}" stroke="#a77bff" stroke-width="5" pathLength="100" stroke-dasharray="${api.planDash(curPct, planPct)}" opacity="0.85"></path>
+              <path d="${layout.path}" stroke="#4fd8ec" stroke-opacity="0.25" stroke-width="18" pathLength="100" stroke-dasharray="${api.progressDash(curPct)}"></path>
               <path d="${layout.path}" stroke="url(#lpRouteProg)" stroke-width="7" pathLength="100" stroke-dasharray="${api.progressDash(curPct)}"></path>
             </g>
             <g aria-hidden="true">${bracketSvg}${startMarkup}${flagMarkup}</g>
@@ -1659,7 +1633,7 @@
     const after = lcIndex == null ? "" : ` · danach Levelcheck ${lcIndex + 1}`;
     const raw = tier ? model.statusOf(goal, tier.id) : "sicher";
     const status = STATUS_META[raw] ? raw : "offen";
-    const color = tier ? TIER_ACCENT[tier.id] || "#f5a547" : "#5ee38a";
+    const color = tier ? TIER_ACCENT[tier.id] || "#f2c400" : "#3ddc84";
     const chip = tier
       ? `<span class="lp-now__chip" style="background:${color}">${escapeHtml(tier.label)}</span>${extra ? `<span class="lp-now__bonus">Bonus</span>` : ""}<span class="lp-now__status">${escapeHtml(STATUS_META[status].label)}</span>`
       : `<span class="lp-now__chip lp-now__chip--done">Sicher</span>`;
@@ -1681,7 +1655,7 @@
       ? `<button type="button" class="lp-now__safe" data-lp-mark-safe="${escapeHtml(goal.id)}" data-lp-tier="${escapeHtml(tier.id)}" ${busy ? "disabled" : ""}>${escapeHtml(tier.label)} als sicher melden</button>`
       : "";
     return `
-      <section class="lp-now${picked ? " is-picked" : ""}" aria-labelledby="lp-now-title" aria-live="polite">
+      <section class="lp-now g-panel${picked ? " is-picked" : ""}" aria-labelledby="lp-now-title" aria-live="polite">
         <div class="lp-now__stripe" aria-hidden="true"></div>
         <div class="lp-now__copy">
           <span class="lp-now__flag">${flag}</span>
@@ -1715,7 +1689,7 @@
           : needed < total
             ? `${sicher} / ${total} · ${needed} nötig`
             : `${sicher} / ${total}`;
-        const color = TIER_ACCENT[tier.id] || "#22d3ee";
+        const color = TIER_ACCENT[tier.id] || "#4fd8ec";
         return `
           <div class="lp-pensum__bar">
             <div class="lp-pensum__labels">
@@ -1731,7 +1705,7 @@
     return `
       <section class="lp-pensum" aria-labelledby="lp-pensum-title">
         <div class="lp-pensum__head">
-          <h2 id="lp-pensum-title" class="lp-kicker">${escapeHtml(title)}</h2>
+          <h2 id="lp-pensum-title" class="lp-kicker g-kicker">${escapeHtml(title)}</h2>
           <button type="button" class="lp-pensum__change" data-lp-ziel>${change}</button>
         </div>
         ${bars}
@@ -1781,8 +1755,8 @@
       })
       .join("");
     return `
-      <section class="lp-missions" aria-labelledby="lp-missions-title">
-        <h2 id="lp-missions-title" class="lp-kicker">Deine Missionen</h2>
+      <section class="lp-missions g-panel" aria-labelledby="lp-missions-title">
+        <h2 id="lp-missions-title" class="lp-kicker g-kicker">Deine Missionen</h2>
         ${rows}
       </section>`;
   }
@@ -1817,7 +1791,7 @@
     return `
       <section class="lp-log" aria-labelledby="lp-log-title">
         <div>
-          <h2 id="lp-log-title" class="lp-kicker">Logbuch · Stufen eintragen</h2>
+          <h2 id="lp-log-title" class="lp-kicker g-kicker">Logbuch · Stufen eintragen</h2>
           <p class="lp-log__lead">Tippe auf eine Mission, um sie oben zum Üben zu wählen. Tippe auf eine Stufe, um sie auf Offen, In Arbeit oder Sicher zu stellen. Die Route oben zieht sofort mit.</p>
         </div>
         ${rows}

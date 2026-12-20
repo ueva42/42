@@ -586,11 +586,11 @@
   function tileAccentFor(item) {
     if (item.accent) return item.accent;
     const hay = `${item.meta || ""} ${item.sub || ""} ${item.badge || ""} ${item.title || ""}`.toLowerCase();
-    if (/versuch|experiment|mess/.test(hay)) return "#22d3ee";
-    if (/protokoll|dokument|notiz/.test(hay)) return "#a855f7";
+    if (/versuch|experiment|mess/.test(hay)) return "#f2c400";
+    if (/protokoll|dokument|notiz/.test(hay)) return "#f2c400";
     if (/produkt|modell|bau|prototyp/.test(hay)) return "#f472b6";
     if (/partner|team|gruppe/.test(hay)) return "#34d399";
-    return "#22d3ee";
+    return "#f2c400";
   }
 
   function tileIconFor(item) {
@@ -1022,7 +1022,7 @@
                   title: m.displayName,
                   desc: Number(m.userId) === myUserId() ? "Du" : "in der Gruppe",
                   icon: "✓",
-                  accent: "#22d3ee",
+                  accent: "#f2c400",
                   selected: true
                 })),
                 null,
@@ -1039,7 +1039,7 @@
                    title: m.displayName,
                    desc: "noch nicht angenommen",
                    icon: "◎",
-                   accent: "#a855f7"
+                   accent: "#f2c400"
                  })),
                  null,
                  "member-static"
@@ -1055,7 +1055,7 @@
                    title: c.displayName,
                    desc: c.busyInOtherGroup ? "schon in Gruppe" : "Tippen zum Einladen",
                    icon: "＋",
-                   accent: "#22d3ee",
+                   accent: "#f2c400",
                    disabled: !!c.busyInOtherGroup
                  })),
                  null,
@@ -1084,7 +1084,7 @@
           title: c.displayName,
           desc: c.busyInOtherGroup ? "schon in Gruppe" : "Tippen zum Auswählen",
           icon: "◎",
-          accent: "#22d3ee",
+          accent: "#f2c400",
           selected: state.selectedMembers.some((id) => Number(id) === Number(c.id)),
           disabled: !!c.busyInOtherGroup
         })),
@@ -1282,7 +1282,7 @@
                   desc: meta[1] || "Gemeinsames Levelplan-Ziel",
                   meta: meta[1] || "",
                   icon: "★",
-                  accent: "#22d3ee",
+                  accent: "#f2c400",
                   selected,
                   dataShared: g.text
                 };
@@ -1897,25 +1897,25 @@
 
   const MID_ON_TRACK = [
     { value: "Ja", title: "Gut unterwegs", desc: "Ich bin auf dem richtigen Weg.", icon: "✓", accent: "#22c55e" },
-    { value: "Noch unsicher", title: "Noch unsicher", desc: "Es könnte noch kippen.", icon: "?", accent: "#22d3ee" },
+    { value: "Noch unsicher", title: "Noch unsicher", desc: "Es könnte noch kippen.", icon: "?", accent: "#f2c400" },
     { value: "Nein", title: "Ich hänge fest", desc: "So komme ich nicht weiter.", icon: "!", accent: "#f472b6" }
   ];
   const MID_PROGRESS = [
     { value: "Ja", title: "Gut voran", desc: "Ich komme klar voran.", icon: "◎", accent: "#22c55e" },
-    { value: "Teilweise", title: "Teilweise", desc: "Etwas läuft, etwas stockt.", icon: "◑", accent: "#a855f7" },
+    { value: "Teilweise", title: "Teilweise", desc: "Etwas läuft, etwas stockt.", icon: "◑", accent: "#f2c400" },
     { value: "Nein", title: "Stockt", desc: "Kaum Fortschritt bisher.", icon: "◌", accent: "#f472b6" }
   ];
   const MID_CHANGE = [
     { value: "Nein", title: "Nichts ändern", desc: "Ich bleibe bei meinem Plan.", icon: "✓", accent: "#22c55e" },
-    { value: "Vielleicht", title: "Vielleicht", desc: "Kleine Anpassung prüfen.", icon: "↻", accent: "#22d3ee" },
-    { value: "Ja", title: "Ja, ändern", desc: "Ich stelle etwas um.", icon: "✎", accent: "#a855f7" }
+    { value: "Vielleicht", title: "Vielleicht", desc: "Kleine Anpassung prüfen.", icon: "↻", accent: "#f2c400" },
+    { value: "Ja", title: "Ja, ändern", desc: "Ich stelle etwas um.", icon: "✎", accent: "#f2c400" }
   ];
   const MID_CHANGE_FOCUS = [
-    { value: "Vorgehen", title: "Vorgehen", desc: "Reihenfolge oder Methode anpassen.", icon: "↻", accent: "#22d3ee" },
-    { value: "Versuch", title: "Versuch", desc: "Aufbau oder Durchführung verbessern.", icon: "⚗", accent: "#22d3ee" },
-    { value: "Erklärung", title: "Erklärung", desc: "Besser erklären oder nachfragen.", icon: "◎", accent: "#a855f7" },
-    { value: "Zusammenarbeit", title: "Zusammenarbeit", desc: "Rollen oder Absprache klären.", icon: "👥", accent: "#a855f7" },
-    { value: "Zeitplanung", title: "Zeitplanung", desc: "Tempo und Prioritäten neu setzen.", icon: "⏱", accent: "#22d3ee" },
+    { value: "Vorgehen", title: "Vorgehen", desc: "Reihenfolge oder Methode anpassen.", icon: "↻", accent: "#f2c400" },
+    { value: "Versuch", title: "Versuch", desc: "Aufbau oder Durchführung verbessern.", icon: "⚗", accent: "#f2c400" },
+    { value: "Erklärung", title: "Erklärung", desc: "Besser erklären oder nachfragen.", icon: "◎", accent: "#f2c400" },
+    { value: "Zusammenarbeit", title: "Zusammenarbeit", desc: "Rollen oder Absprache klären.", icon: "👥", accent: "#f2c400" },
+    { value: "Zeitplanung", title: "Zeitplanung", desc: "Tempo und Prioritäten neu setzen.", icon: "⏱", accent: "#f2c400" },
     { value: "anderes", title: "Anderes", desc: "Etwas anderes anpassen.", icon: "◆", accent: "#f472b6" }
   ];
 
@@ -1925,7 +1925,7 @@
       title: s.name,
       desc: s.whenHelps || s.problem || "",
       icon: "◆",
-      accent: "#a855f7",
+      accent: "#f2c400",
       meta: s.category || ""
     }));
     if (fromLib.length) return fromLib;
@@ -1934,7 +1934,7 @@
       title: t.length > 34 ? `${t.slice(0, 31)}…` : t,
       desc: "Lernstrategie für den Zwischencheck",
       icon: "◆",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     }));
   }
 
@@ -2051,7 +2051,7 @@
         title: "Teilweise",
         desc: "Ein Teil hat schon geklappt.",
         icon: "◑",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       },
       {
         value: "Noch nicht erreicht",
@@ -2073,7 +2073,7 @@
       title: t.replace(/^Ich |^Ich konnte |^Ich habe /, "").replace(/\.$/, ""),
       desc: t,
       icon: String(i + 1),
-      accent: i < 4 ? "#22d3ee" : "#a855f7"
+      accent: i < 4 ? "#f2c400" : "#f2c400"
     }));
     const helpedTiles = [
       "der Versuch",
@@ -2089,7 +2089,7 @@
       title: t,
       desc: `Heute hat mir ${t} geholfen.`,
       icon: "◆",
-      accent: "#a855f7"
+      accent: "#f2c400"
     }));
     const continueTiles = [
       {
@@ -2104,7 +2104,7 @@
         title: "Vielleicht",
         desc: "Noch unklar.",
         icon: "?",
-        accent: "#22d3ee"
+        accent: "#f2c400"
       },
       {
         value: "Beendet",
@@ -2336,9 +2336,9 @@
       .gm-app{width:100%;max-width:none;margin:0;padding:0 0 110px;font-size:13px;line-height:1.45;color:inherit}
       .gm-hero-tools{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:8px;z-index:2}
       .gm-app .plan-app-hero{position:relative}
-      .gm-back{min-width:44px;min-height:44px;border-radius:14px;border:1px solid rgba(34,211,238,.28);background:rgba(8,24,48,.72);color:#e0f2fe;font-size:16px;line-height:1;cursor:pointer}
+      .gm-back{min-width:44px;min-height:44px;border-radius:14px;border:1px solid rgba(242, 196, 0,.28);background:rgba(8,24,48,.72);color:#e0f2fe;font-size:16px;line-height:1;cursor:pointer}
       .gm-muted{margin:0 0 10px;opacity:.72;font-size:13px;line-height:1.45}
-      .gm-label{margin:0 0 6px;font-family:Arial,sans-serif;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#a5f3fc}
+      .gm-label{margin:0 0 6px;font-family:Arial,sans-serif;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#ffffff}
       .gm-lead{margin:0 0 14px;font-size:13px;line-height:1.45}
       .gm-h3{margin:16px 0 8px;font-family:Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;line-height:1.3}
       .gm-acc-static .plan-acc__header{cursor:default}
@@ -2350,17 +2350,17 @@
       .gm-overview-missions{display:grid;gap:14px}
       .gm-mission-card .goal-step-card__head{justify-content:flex-start}
       .gm-mission-status{margin-left:auto;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.35);color:#94a3b8}
-      .gm-mission-status.is-ready{border-color:rgba(34,211,238,.55);color:#67e8f9;background:rgba(34,211,238,.12);box-shadow:0 0 14px rgba(34,211,238,.2)}
+      .gm-mission-status.is-ready{border-color:rgba(242, 196, 0,.55);color:#ffffff;background:rgba(242, 196, 0,.12);box-shadow:0 0 14px rgba(242, 196, 0,.2)}
       .gm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
       .gm-card-wrap{display:flex;flex-direction:column;gap:6px}
       .gm-card{position:relative;text-align:left;min-height:88px;padding:16px 44px 16px 16px;border-radius:16px;border:1px solid rgba(148,163,184,.28);background:rgba(8,24,48,.55);color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s,transform .15s}
       .gm-card-check{position:absolute;right:14px;top:14px;width:22px;height:22px;border-radius:999px;border:1px solid rgba(148,163,184,.45);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:transparent;background:transparent}
-      .gm-card.is-selected .gm-card-check{background:#22d3ee;border-color:#22d3ee;color:#082f49;font-weight:800}
+      .gm-card.is-selected .gm-card-check{background:#f2c400;border-color:#f2c400;color:#082f49;font-weight:800}
       .gm-card--static{cursor:default;padding:16px}
       .gm-card.is-selected,.gm-choice-btn.is-selected,.gm-chip.is-selected,.gm-role-card.is-picked{
-        border-color:rgba(34,211,238,.85);
-        box-shadow:0 0 0 1px rgba(34,211,238,.45),0 0 18px rgba(34,211,238,.22);
-        background:rgba(8,47,73,.42);
+        border-color:rgba(242, 196, 0,.85);
+        box-shadow:0 0 0 1px rgba(242, 196, 0,.45),0 0 18px rgba(242, 196, 0,.22);
+        background:rgba(8,10,18,.42);
       }
       .gm-card.is-disabled{opacity:.45;cursor:not-allowed}
       .gm-card-title{font-family:Orbitron,system-ui,sans-serif;font-weight:700;font-size:16px;letter-spacing:.04em;line-height:1.25}
@@ -2368,24 +2368,24 @@
       .gm-card-badge{font-size:11px;opacity:.8}
       .gm-delete{min-height:40px;border-radius:12px;border:1px solid rgba(255,120,120,.35);background:rgba(180,40,40,.18);color:inherit;font-size:13px;cursor:pointer}
       .gm-primary,.gm-ghost{min-height:52px;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:800;letter-spacing:.03em;border:0;cursor:pointer}
-      .gm-primary{background:linear-gradient(90deg,#22d3ee,#a855f7);color:#fff;width:100%;box-shadow:0 8px 28px rgba(34,211,238,.28)}
+      .gm-primary{background:linear-gradient(90deg,#f2c400,#f2c400);color:#fff;width:100%;box-shadow:0 8px 28px rgba(242, 196, 0,.28)}
       .gm-primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
-      .gm-ghost{background:transparent;border:1px solid rgba(34,211,238,.35);color:inherit}
+      .gm-ghost{background:transparent;border:1px solid rgba(242, 196, 0,.35);color:inherit}
       .gm-footer{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(transparent, rgba(8,16,24,.94) 28%);backdrop-filter:blur(8px);pointer-events:none}
       .gm-footer > *{pointer-events:auto}
       .gm-footer-row{display:flex;gap:10px}
       .gm-footer-row .gm-primary,.gm-footer-row .gm-ghost{flex:1}
       .gm-footer-row--stack{flex-direction:column}
       .gm-danger-text{color:#b91c1c!important}
-      .gm-textarea,.gm-select{width:100%;border-radius:14px;border:1px solid rgba(34,211,238,.35);background:rgba(8,24,48,.9);color:#f9fafb;padding:12px;font-size:14px}
+      .gm-textarea,.gm-select{width:100%;border-radius:14px;border:1px solid rgba(242, 196, 0,.35);background:rgba(8,24,48,.9);color:#f9fafb;padding:12px;font-size:14px}
       .gm-banner{padding:10px 12px;border-radius:12px;margin-bottom:10px}
       .gm-banner--err{background:rgba(220,60,60,.2)}
-      .gm-banner--ok{background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.28)}
+      .gm-banner--ok{background:rgba(242, 196, 0,.16);border:1px solid rgba(242, 196, 0,.28)}
       .gm-save-badge{font-size:11px;opacity:.85;white-space:nowrap;padding:6px 8px;border-radius:999px;background:rgba(8,24,48,.55)}
       .gm-handoff{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px}
       .gm-handoff-text{font-family:Orbitron,system-ui,sans-serif;font-size:17px;font-weight:700;letter-spacing:.05em;line-height:1.25;margin:0}
       .gm-role-board{display:grid;gap:16px;margin-bottom:12px}
-      .gm-progress-list li.is-done{color:#67e8f9}
+      .gm-progress-list li.is-done{color:#ffffff}
       .gm-progress-list li.is-open{color:#94a3b8}
       .gm-role-assign-label{display:grid;gap:6px;font-size:13px;line-height:1.45}
       .gm-select{min-height:52px;font-weight:600;-webkit-appearance:menulist;appearance:auto}
@@ -2393,7 +2393,7 @@
       .gm-chip{min-height:48px;padding:10px 14px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(8,24,48,.45);color:inherit;cursor:pointer;font-size:14px;font-weight:700}
       .gm-choice{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
       .gm-choice-btn{min-height:56px;border-radius:16px;border:1px solid rgba(148,163,184,.35);background:rgba(8,24,48,.45);color:inherit;font-size:14px;font-weight:800;letter-spacing:.03em}
-      .gm-summary,.gm-selected-panel{display:grid;gap:12px;padding:16px;border-radius:16px;background:rgba(8,24,48,.55);border:1px solid rgba(34,211,238,.22);margin-bottom:14px}
+      .gm-summary,.gm-selected-panel{display:grid;gap:12px;padding:16px;border-radius:16px;background:rgba(8,24,48,.55);border:1px solid rgba(242, 196, 0,.22);margin-bottom:14px}
       .gm-summary.open,.gm-selected-panel.open{display:grid}
       .gm-summary p{display:grid;gap:4px;margin:0}
       .gm-summary span{opacity:.7;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
@@ -2402,7 +2402,7 @@
       .gm-status-row{display:grid;gap:2px;padding:12px;border-radius:14px;background:rgba(8,24,48,.45)}
       .gm-docs{margin-top:10px;display:grid;gap:8px}
       .gm-doc{margin:0;padding:10px;border-radius:12px;background:rgba(8,24,48,.45)}
-      .gm-empty{padding:20px;border-radius:16px;background:rgba(8,24,48,.45);border:1px dashed rgba(34,211,238,.35)}
+      .gm-empty{padding:20px;border-radius:16px;background:rgba(8,24,48,.45);border:1px dashed rgba(242, 196, 0,.35)}
       @media (min-width:700px){
         .gm-choice{grid-template-columns:repeat(3,1fr)}
       }

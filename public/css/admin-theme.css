@@ -9,23 +9,23 @@ body.admin-app {
   --admin-surface-raised: #0d1933;
   --admin-surface-hover: #111f3d;
   --admin-border: rgba(107, 137, 197, 0.24);
-  --admin-border-active: rgba(34, 211, 238, 0.5);
+  --admin-border-active: rgba(242, 196, 0, 0.5);
   --admin-text: #f3f7ff;
   --admin-text-normal: #d7e0f0;
   --admin-text-secondary: #aebbd3;
   --admin-text-muted: #8592ad;
-  --admin-cyan: #22d3ee;
-  --admin-blue: #3b82f6;
-  --admin-violet: #8b5cf6;
+  --admin-cyan: #f2c400;
+  --admin-blue: #f2c400;
+  --admin-violet: #f2c400;
   --admin-success: #2ddf84;
   --admin-warning: #f59e0b;
   --admin-danger: #f05269;
-  --admin-glow: rgba(34, 211, 238, 0.18);
+  --admin-glow: rgba(242, 196, 0, 0.18);
 
   color: var(--admin-text-normal);
   background:
-    radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.1), transparent 34%),
-    radial-gradient(circle at 92% 8%, rgba(139, 92, 246, 0.08), transparent 30%),
+    radial-gradient(circle at 15% 0%, rgba(242, 196, 0, 0.1), transparent 34%),
+    radial-gradient(circle at 92% 8%, rgba(242, 196, 0, 0.08), transparent 30%),
     var(--admin-bg);
   font-family: "IBM Plex Sans", "Roboto", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -89,10 +89,10 @@ body.admin-app .sidebar {
 
 body.admin-app .sidebar-logo-orb {
   background:
-    radial-gradient(circle at 30% 20%, #67e8f9 0, #3b82f6 35%, #8b5cf6 70%, #050817 100%);
+    radial-gradient(circle at 30% 20%, #f2c400 0, #11131c 70%, #050817 100%);
   box-shadow:
-    0 0 12px rgba(34, 211, 238, 0.45),
-    0 0 22px rgba(139, 92, 246, 0.28);
+    0 0 12px rgba(242, 196, 0, 0.45),
+    0 0 22px rgba(242, 196, 0, 0.28);
   border: 2px solid rgba(107, 137, 197, 0.35);
 }
 
@@ -113,7 +113,7 @@ body.admin-app .nav-section-toggle {
 }
 
 body.admin-app .nav-section-toggle:hover {
-  background: rgba(59, 130, 246, 0.1);
+  background: rgba(242, 196, 0, 0.1);
   color: var(--admin-text-secondary);
 }
 
@@ -141,9 +141,9 @@ body.admin-app .nav-label {
 }
 
 body.admin-app .nav-item:hover {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(34, 211, 238, 0.35);
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.12);
+  background: rgba(242, 196, 0, 0.12);
+  border-color: rgba(242, 196, 0, 0.35);
+  box-shadow: 0 0 14px rgba(242, 196, 0, 0.12);
   transform: translateX(3px);
 }
 
@@ -152,9 +152,9 @@ body.admin-app .nav-item:hover .nav-label {
 }
 
 body.admin-app .nav-item.active {
-  background: linear-gradient(120deg, rgba(37, 99, 235, 0.45), rgba(139, 92, 246, 0.4));
+  background: linear-gradient(120deg, rgba(242, 196, 0, 0.45), rgba(242, 196, 0, 0.4));
   border-color: var(--admin-border-active);
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+  box-shadow: 0 0 18px rgba(242, 196, 0, 0.22);
 }
 
 body.admin-app .nav-item.active .nav-label {
@@ -167,9 +167,9 @@ body.admin-app .nav-item.active svg {
 }
 
 body.admin-app .nav-item-switch {
-  border-color: rgba(34, 211, 238, 0.4);
-  background: linear-gradient(120deg, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.14));
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.12);
+  border-color: rgba(242, 196, 0, 0.4);
+  background: linear-gradient(120deg, rgba(242, 196, 0, 0.16), rgba(242, 196, 0, 0.14));
+  box-shadow: 0 0 14px rgba(242, 196, 0, 0.12);
 }
 
 body.admin-app .nav-item-switch svg {
@@ -200,9 +200,9 @@ body.admin-app .nav-item-switch .nav-switch-badge {
 }
 
 body.admin-app .nav-item-switch:hover {
-  border-color: rgba(34, 211, 238, 0.7);
-  background: linear-gradient(120deg, rgba(34, 211, 238, 0.24), rgba(59, 130, 246, 0.2));
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.2);
+  border-color: rgba(242, 196, 0, 0.7);
+  background: linear-gradient(120deg, rgba(242, 196, 0, 0.24), rgba(242, 196, 0, 0.2));
+  box-shadow: 0 0 18px rgba(242, 196, 0, 0.2);
 }
 
 body.admin-app .admin-teacher-switch {
@@ -213,8 +213,8 @@ body.admin-app .admin-teacher-switch {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1px solid rgba(34, 211, 238, 0.4);
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(59, 130, 246, 0.14));
+  border: 1px solid rgba(242, 196, 0, 0.4);
+  background: linear-gradient(135deg, rgba(242, 196, 0, 0.18), rgba(242, 196, 0, 0.14));
   color: var(--admin-text);
   text-decoration: none;
   font-weight: 700;
@@ -224,8 +224,8 @@ body.admin-app .admin-teacher-switch {
 
 body.admin-app .admin-teacher-switch:hover,
 body.admin-app .admin-teacher-switch:focus-visible {
-  border-color: rgba(34, 211, 238, 0.75);
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(59, 130, 246, 0.22));
+  border-color: rgba(242, 196, 0, 0.75);
+  background: linear-gradient(135deg, rgba(242, 196, 0, 0.28), rgba(242, 196, 0, 0.22));
   outline: none;
 }
 
@@ -310,17 +310,17 @@ body.admin-app .tc-checkpoint-item-active {
 }
 
 body.admin-app .tc-edit-btn {
-  border-color: rgba(34, 211, 238, 0.4);
-  background: rgba(34, 211, 238, 0.1);
-  color: #a5f3fc;
+  border-color: rgba(242, 196, 0, 0.4);
+  background: rgba(242, 196, 0, 0.1);
+  color: #ffffff;
 }
 
 body.admin-app .tc-edit-btn:hover {
-  background: rgba(34, 211, 238, 0.18);
+  background: rgba(242, 196, 0, 0.18);
 }
 
 body.admin-app .tc-link-btn {
-  color: #93c5fd;
+  color: #f2c400;
 }
 
 /* ---------- Forms ---------- */
@@ -357,7 +357,7 @@ body.admin-app .tt-input:focus,
 body.admin-app .lpi-textarea:focus {
   outline: none;
   border-color: var(--admin-cyan);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+  box-shadow: 0 0 0 3px rgba(242, 196, 0, 0.1);
   background: rgba(5, 12, 29, 0.9);
 }
 
@@ -370,10 +370,10 @@ body.admin-app textarea::placeholder {
 body.admin-app button.action,
 body.admin-app .kr-practice-btn,
 body.admin-app .td-retry-btn {
-  background: linear-gradient(120deg, #2563eb 0%, #7c3aed 55%, #8b5cf6 100%);
+  background: #f2c400;
   color: #fff;
-  border: 1px solid rgba(167, 139, 250, 0.45);
-  box-shadow: 0 0 16px rgba(139, 92, 246, 0.28);
+  border: 1px solid rgba(242, 196, 0, 0.45);
+  box-shadow: 0 0 16px rgba(242, 196, 0, 0.28);
   transform: none;
   text-shadow: none;
 }
@@ -383,7 +383,7 @@ body.admin-app .kr-practice-btn:hover,
 body.admin-app .td-retry-btn:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 0 22px rgba(34, 211, 238, 0.28);
+  box-shadow: 0 0 22px rgba(242, 196, 0, 0.28);
 }
 
 body.admin-app button.action:active,
@@ -406,13 +406,13 @@ body.admin-app .kr-levels-preset:hover,
 body.admin-app .kr-practice-edit-btn:hover {
   border-color: var(--admin-border-active);
   color: var(--admin-text);
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.14);
+  box-shadow: 0 0 12px rgba(242, 196, 0, 0.14);
 }
 
 body.admin-app .kr-levels-preset.is-active {
   border-color: var(--admin-border-active);
-  color: #a5f3fc;
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(242, 196, 0, 0.16);
 }
 
 body.admin-app button.delete,
@@ -434,9 +434,9 @@ body.admin-app #modalDelete:hover {
 }
 
 body.admin-app #modalBack {
-  background: linear-gradient(120deg, #2563eb, #0ea5e9);
+  background: linear-gradient(120deg, #f2c400, #f2c400);
   color: #fff;
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+  box-shadow: 0 0 14px rgba(242, 196, 0, 0.25);
 }
 
 body.admin-app .kr-practice-edit-btn {
@@ -477,7 +477,7 @@ body.admin-app .lpi-table td {
 
 body.admin-app .td-row:hover,
 body.admin-app .kr-practice-edit-row td {
-  background: rgba(59, 130, 246, 0.08);
+  background: rgba(242, 196, 0, 0.08);
 }
 
 body.admin-app .lpi-table-scroll {
@@ -486,18 +486,18 @@ body.admin-app .lpi-table-scroll {
 
 body.admin-app .thumb {
   border-color: var(--admin-cyan);
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 10px rgba(242, 196, 0, 0.35);
 }
 
 /* ---------- Progress / status ---------- */
 body.admin-app .progress-outer {
-  border-color: rgba(34, 211, 238, 0.45);
+  border-color: rgba(242, 196, 0, 0.45);
   background: rgba(5, 12, 29, 0.9);
 }
 
 body.admin-app .progress-inner {
-  background: linear-gradient(90deg, #2563eb, #8b5cf6, #22d3ee);
-  box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
+  background: #f2c400;
+  box-shadow: 0 0 12px rgba(242, 196, 0, 0.35);
 }
 
 body.admin-app .kr-practice-status--ok,
@@ -524,9 +524,9 @@ body.admin-app .td-hint-yellow {
 body.admin-app .td-hint-blue,
 body.admin-app .kr-practice-status--none,
 body.admin-app .tc-when-past {
-  color: #bfdbfe;
-  border-color: rgba(59, 130, 246, 0.35);
-  background: rgba(59, 130, 246, 0.12);
+  color: #f2f4fa;
+  border-color: rgba(242, 196, 0, 0.35);
+  background: rgba(242, 196, 0, 0.12);
 }
 
 body.admin-app .tc-tier-pill,
@@ -550,7 +550,7 @@ body.admin-app .td-modal,
 body.admin-app #imgModal-inner {
   background: linear-gradient(145deg, rgba(13, 25, 51, 0.98), rgba(8, 17, 37, 0.98));
   border: 1px solid var(--admin-border-active);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(34, 211, 238, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 24px rgba(242, 196, 0, 0.12);
 }
 
 body.admin-app .td-modal-head h3,
@@ -560,7 +560,7 @@ body.admin-app .td-modal-close {
 
 body.admin-app #modalImg {
   border-color: var(--admin-cyan);
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 18px rgba(242, 196, 0, 0.35);
 }
 
 body.admin-app .td-modal-sub,
@@ -931,18 +931,18 @@ body.admin-app .admin-hub-tile.accent-green::before {
   background: linear-gradient(180deg, #34d399, var(--admin-cyan));
 }
 body.admin-app .admin-hub-tile.accent-violet::before {
-  background: linear-gradient(180deg, var(--admin-violet), #a78bfa);
+  background: linear-gradient(180deg, var(--admin-violet), #f2c400);
 }
 body.admin-app .admin-hub-tile.accent-cyan::before {
-  background: linear-gradient(180deg, var(--admin-cyan), #38bdf8);
+  background: linear-gradient(180deg, var(--admin-cyan), #f2c400);
 }
 body.admin-app .admin-hub-tile.accent-amber::before {
   background: linear-gradient(180deg, #fbbf24, #f97316);
 }
 
 body.admin-app .admin-hub-tile:hover {
-  border-color: rgba(34, 211, 238, 0.35);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3), 0 0 24px rgba(34, 211, 238, 0.1);
+  border-color: rgba(242, 196, 0, 0.35);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3), 0 0 24px rgba(242, 196, 0, 0.1);
 }
 
 body.admin-app .admin-hub-tile:active {
@@ -958,7 +958,7 @@ body.admin-app .admin-hub-tile.is-featured {
   grid-column: 1 / -1;
   min-height: 128px;
   background:
-    linear-gradient(145deg, rgba(34, 211, 238, 0.12), transparent 50%),
+    linear-gradient(145deg, rgba(242, 196, 0, 0.12), transparent 50%),
     linear-gradient(165deg, rgba(16, 27, 51, 0.96), rgba(11, 20, 40, 0.98));
 }
 
@@ -1000,7 +1000,7 @@ body.admin-app .admin-hub-tile__cta {
   margin-top: auto;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #a5f3fc;
+  color: #ffffff;
 }
 
 @media (max-width: 560px) {

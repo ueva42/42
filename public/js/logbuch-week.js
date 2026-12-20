@@ -114,7 +114,7 @@
     const statHtml = V
       ? V.statCards([
           { value: stats.gesetzt, label: "Ziele gesetzt", accent: true },
-          { value: stats.erreicht, label: "Erreicht" },
+          { value: stats.erreicht, label: "Erreicht", ok: true },
           { value: stats.teilweise, label: "Teilweise" },
           { value: stats.offen, label: "Offen" },
           { value: xp, label: "XP Woche", accent: true }
@@ -141,7 +141,7 @@
           total,
           label: "Wochenfortschritt",
           sublabel: `${erreicht} von ${total || 0} Zielen erreicht`,
-          accent: "#a855f7",
+          accent: "#f2c400",
           size: 128
         }),
         stats: statHtml,
@@ -154,7 +154,7 @@
   function renderWeekNav(d) {
     const ui = UI();
     return `
-      <div class="student-card day-nav-card">
+      <div class="student-card day-nav-card g-panel">
         <button type="button" class="today-arrow" data-dir="prev" aria-label="Vorherige Woche">‹</button>
         <div class="day-nav-card__center">
           <h3 class="day-nav-card__title">Meine Woche</h3>
@@ -174,7 +174,7 @@
     });
 
     const chips = [
-      `<button type="button" class="day-chip ${state.selectedDay === "all" ? "is-active" : ""}" data-week-day="all">Alle</button>`
+      `<button type="button" class="day-chip g-chip ${state.selectedDay === "all" ? "is-active" : ""}" data-week-day="all">Alle</button>`
     ]
       .concat(
         days.map((day) => {
@@ -183,7 +183,7 @@
           const dot = counts[day] > 0 ? `<span class="day-chip__dot" aria-hidden="true"></span>` : "";
           return `
             <button type="button"
-              class="day-chip ${active ? "is-active" : ""} ${today ? "is-today" : ""}"
+              class="day-chip g-chip ${active ? "is-active" : ""} ${today ? "is-today" : ""}"
               data-week-day="${ui.escapeHtml(day)}">
               ${ui.escapeHtml(day)}${dot}
             </button>`;
@@ -192,9 +192,9 @@
       .join("");
 
     return `
-      <div class="student-card">
+      <div class="student-card g-panel">
         <div class="card-content">
-          <h3 class="section-block__title">Wochentage</h3>
+          <h3 class="section-block__title g-kicker">Wochentage</h3>
           <div class="day-chip-bar">${chips}</div>
         </div>
       </div>`;
@@ -236,7 +236,7 @@
           .map(
             (r) => `
           <article class="goal-card ${goalCardClass(r)}">
-            <p class="goal-card__subject">${ui.escapeHtml(r.subject)}</p>
+            <p class="goal-card__subject g-kicker">${ui.escapeHtml(r.subject)}</p>
             <p class="goal-card__what">${ui.escapeHtml(r.whatGoal)}</p>
             <div class="goal-card__meta">
               <span class="status-badge ${badgeClass(r)}">${ui.escapeHtml(r.result)}</span>
@@ -376,31 +376,31 @@
       title: "Gegeben & gesucht",
       desc: "Markiere, was gegeben und gesucht ist.",
       icon: "◫",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Beispielaufgabe anschauen": {
       title: "Beispiel ansehen",
       desc: "Schau zuerst eine Beispielaufgabe an.",
       icon: "◎",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Fehlerjäger-Check": {
       title: "Fehlerjäger",
       desc: "Suche gezielt Fehler und verbessere sie.",
       icon: "⌕",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Probe machen / rückwärts kontrollieren": {
       title: "Probe machen",
       desc: "Kontrolliere dein Ergebnis rückwärts.",
       icon: "↩",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Aufgabe kleiner machen": {
       title: "Aufgabe teilen",
       desc: "Zerlege die Aufgabe in kleine Schritte.",
       icon: "▦",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "5-Minuten-Start": {
       title: "5-Minuten-Start",
@@ -421,67 +421,67 @@
       title: "Beispiel anschauen",
       desc: "Schau zuerst eine Beispielaufgabe an.",
       icon: "◎",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich starte mit Rookie-Aufgaben.": {
       title: "Rookie starten",
       desc: "Beginne mit einfachen Aufgaben.",
       icon: "1",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich löse erst mit Hilfe und danach alleine.": {
       title: "Mit Hilfe starten",
       desc: "Erst mit Hilfe, dann alleine.",
       icon: "⇄",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich bearbeite Operator-Aufgaben.": {
       title: "Operator-Aufgaben",
       desc: "Arbeite auf Operator-Level weiter.",
       icon: "2",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich versuche eine Street-Legend-Aufgabe.": {
       title: "Legend versuchen",
       desc: "Probiere eine schwere Aufgabe.",
       icon: "3",
-      accent: "#d946ef"
+      accent: "#f2c400"
     },
     "Ich vergleiche meinen Lösungsweg mit der Musterlösung.": {
       title: "Rechenweg prüfen",
       desc: "Vergleiche mit der Musterlösung.",
       icon: "≡",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich suche gezielt meine Fehler.": {
       title: "Fehler suchen",
       desc: "Finde und verbessere Fehler.",
       icon: "⌕",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich schreibe meinen Lösungsweg sauber auf.": {
       title: "Weg aufschreiben",
       desc: "Halte deinen Rechenweg sauber fest.",
       icon: "✎",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich erkläre am Ende eine Aufgabe jemandem.": {
       title: "Aufgabe erklären",
       desc: "Erkläre jemandem deine Lösung.",
       icon: "💬",
-      accent: "#a855f7"
+      accent: "#f2c400"
     },
     "Ich schaue ein Lernvideo und notiere drei wichtige Punkte.": {
       title: "Lernvideo nutzen",
       desc: "Video schauen und 3 Punkte notieren.",
       icon: "▶",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     },
     "Ich wiederhole ein unsicheres Ziel.": {
       title: "Ziel wiederholen",
       desc: "Wiederhole etwas Unsicheres.",
       icon: "↺",
-      accent: "#22d3ee"
+      accent: "#f2c400"
     }
   };
 
@@ -493,7 +493,7 @@
       title: label.length > 28 ? `${label.slice(0, 25)}…` : label,
       desc: label,
       icon: "◆",
-      accent: "#a855f7"
+      accent: "#f2c400"
     };
   }
 
@@ -505,7 +505,7 @@
       title: label.length > 30 ? `${label.slice(0, 27)}…` : label,
       desc: label,
       icon: "◆",
-      accent: "#a855f7"
+      accent: "#f2c400"
     };
   }
 
@@ -985,7 +985,7 @@
             <section class="page-grid">
               ${renderDayBar(d.rows)}
               <div class="section-block">
-                <h3 class="section-block__title">Ziele der Woche</h3>
+                <h3 class="section-block__title g-kicker">Ziele der Woche</h3>
                 ${renderGoalCards(d.rows)}
               </div>
               ${
