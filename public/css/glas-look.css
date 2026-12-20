@@ -1,0 +1,804 @@
+/* Streets of Logic – Glas-Look (nur Aussehen).
+   Zentrale Bausteine: Variablen, Schriften, Hintergrund, Glas, Knöpfe, Titel.
+   Später anpassen: diese Datei. Bilder: /assets/glas-look/. Schriften: /fonts/. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/inter-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-latin-700-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/barlow-condensed-latin-ext-700-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --g-glass: rgba(22, 26, 44, 0.46);
+  --g-glass2: rgba(14, 17, 30, 0.62);
+  --g-line: rgba(255, 255, 255, 0.16);
+  --g-line2: rgba(255, 255, 255, 0.30);
+  --g-ink: #f2f4fa;
+  --g-muted: #b9c1d3;
+  --g-dim: #8e97ad;
+  --g-y: #f2c400;
+  --g-y2: #ffd21a;
+  --g-ok: #3ddc84;
+  --g-bad: #ff6b8b;
+  --g-blur: blur(22px) saturate(160%);
+  --g-r: 18px;
+  --g-stripe: repeating-linear-gradient(-45deg, #f2c400 0 10px, #11131c 10px 20px);
+  --g-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0) 48%);
+  --f-body: "Inter", system-ui, sans-serif;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --g-bg-img: url("/assets/glas-look/strasse.webp");
+  --g-overlay: linear-gradient(180deg, rgba(6, 7, 13, 0.55), rgba(6, 7, 13, 0.80));
+  --g-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 54px rgba(0, 0, 0, 0.38);
+  --tier-rookie: #4fd8ec;
+  --tier-operator: #a77bff;
+  --tier-legend: #f06bbd;
+}
+
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  font-family: var(--f-body) !important;
+  color: var(--g-ink) !important;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* ---------- Hintergrund ---------- */
+body.student-app,
+body.td-shell,
+body.admin-app,
+body:has(.login-page),
+body:has(.legal-wrap),
+body:has(.sidebar) {
+  background-color: #06070d !important;
+  background-image: var(--g-overlay), var(--g-bg-img) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+body.student-app::after,
+body.td-shell::before,
+body.admin-app::before {
+  display: none !important;
+}
+
+body.student-app:has(#hub-section[style*="block"]),
+body.student-app.student-on-hub {
+  --g-bg-img: url("/assets/glas-look/strasse.webp");
+}
+body.student-app:has(#today-section[style*="block"]),
+body.student-app:has(#plan-section[style*="block"]),
+body.student-app:has(#check-section[style*="block"]),
+body.student-app:has(#reflect-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/schichtwechsel.webp");
+}
+body.student-app:has(#levelplan-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/westkreuz.webp");
+}
+body.student-app:has(#zielsetzung-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/werkstatt.webp");
+}
+body.student-app:has(#ueben-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/industrie.webp");
+}
+body.student-app:has(#taktik-deck-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/hafen.webp");
+}
+body.student-app:has(#hausaufgaben-section[style*="block"]),
+body.student-app:has(#materialschrank-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/store.webp");
+}
+body.student-app:has(#week-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/kueste.webp");
+}
+body.student-app:has(#charakter-section[style*="block"]),
+body.student-app:has(#missionen-section[style*="block"]),
+body.student-app:has(#belohnungen-section[style*="block"]),
+body.student-app:has(#xp-section[style*="block"]),
+body.student-app:has(#checkpoint-plan-section[style*="block"]),
+body.student-app:has(#gruppenmodus-section[style*="block"]) {
+  --g-bg-img: url("/assets/glas-look/werkhafen.webp");
+}
+
+body.td-shell {
+  --g-bg-img: url("/assets/glas-look/nordbogen.webp");
+}
+body.td-shell:has(.td-tabs a[data-tab="heute"][aria-current="page"]) {
+  --g-bg-img: url("/assets/glas-look/schichtwechsel.webp");
+}
+body.td-shell:has(.td-tabs a[data-tab="klasse"][aria-current="page"]),
+body.td-shell:has(.td-tabs a[data-tab="schueler"][aria-current="page"]) {
+  --g-bg-img: url("/assets/glas-look/industrie.webp");
+}
+body.td-shell:has(.td-tabs a[data-tab="werkzeuge"][aria-current="page"]) {
+  --g-bg-img: url("/assets/glas-look/werkstatt.webp");
+}
+body.td-shell.td-setup-open {
+  --g-bg-img: url("/assets/glas-look/store.webp");
+}
+
+body.admin-app {
+  --g-bg-img: url("/assets/glas-look/nordbogen.webp");
+}
+
+.login-page {
+  background-image: var(--g-overlay), url("/assets/glas-look/strasse.webp") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+.loading-overlay {
+  background-image: var(--g-overlay), url("/assets/glas-look/strasse.webp") !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+.loading-brand {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 8px;
+}
+
+.loading-brand::before {
+  margin-bottom: 4px;
+}
+
+.loading-fill,
+.loading-track .loading-fill {
+  background: var(--g-y) !important;
+  box-shadow: none !important;
+}
+
+.loading-bolt {
+  display: none !important;
+}
+
+/* ---------- Glas-Karten ---------- */
+.card,
+.dashboard-feature-card,
+.hub-tile,
+.hub-identity-card,
+.hub-streak-card,
+.hub-day-panel__card,
+.hub-class-game-card,
+.hub-mission-box,
+.stat-card,
+.today-status-panel,
+.login-panel,
+.td-panel,
+.td-lane,
+.td-card,
+.td-topic,
+.td-stand-card,
+.td-setup-panel,
+.ck-mcard,
+.ck-lane,
+.ck-panel,
+.legal-wrap,
+.notif-panel,
+.student-more-panel,
+.logic-coach-panel,
+.lp-now,
+.lp-next,
+.panel,
+.admin-app .panel,
+.ck-panel,
+.ck-hl-card,
+.ck-respekt-box,
+.page-hero,
+.hub-day-panel,
+.legal-wrap {
+  background: var(--g-glass) !important;
+  backdrop-filter: var(--g-blur) !important;
+  -webkit-backdrop-filter: var(--g-blur) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: var(--g-shadow) !important;
+  transform: none !important;
+  color: var(--g-ink);
+}
+
+.card.section,
+.student-app .card.section {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.card::before,
+.dashboard-feature-card::before,
+.hub-tile-glow,
+.login-panel::before,
+.login-panel__bolt {
+  display: none !important;
+}
+
+.dashboard-feature-card,
+.hub-tile,
+.hub-identity-card,
+.hub-day-panel__card,
+.login-panel,
+.td-panel,
+.td-setup-panel,
+.lp-now,
+.logic-coach-panel,
+.notif-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-feature-card::after,
+.hub-tile::after,
+.hub-identity-card::after,
+.hub-day-panel__card::after,
+.login-panel::after,
+.td-panel::after,
+.td-setup-panel::after,
+.lp-now::after,
+.logic-coach-panel::after,
+.notif-panel::after,
+.hub-class-game-card::after,
+.stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--g-shine);
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.dashboard-feature-card > *,
+.hub-tile > *,
+.hub-identity-card > *,
+.login-panel > *,
+.td-panel > *,
+.lp-now > * {
+  position: relative;
+  z-index: 2;
+}
+
+.hub-tile,
+.dashboard-feature-card,
+.hub-identity-card,
+.hub-class-game-card,
+.td-card,
+.ck-mcard {
+  transform: none !important;
+}
+
+.hub-tile:hover,
+.dashboard-feature-card:hover,
+.hub-identity-card:hover {
+  transform: none !important;
+  box-shadow: var(--g-shadow) !important;
+}
+
+.dashboard-feature-card__visual img,
+.hub-tile-art img,
+.dashboard-card__hero {
+  opacity: 0.42;
+}
+
+/* Wichtige Karten: Warnstreifen */
+.dashboard-feature-card--hub,
+.hub-day-panel__card,
+.lp-now,
+#plan-section .plan-app-hero,
+.today-status-panel {
+  box-shadow: var(--g-shadow) !important;
+}
+
+.dashboard-feature-card--hub::before,
+.hub-day-panel__card::before,
+.lp-now .lp-now__stripe,
+#plan-section .plan-app-hero::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  height: 6px !important;
+  background: var(--g-stripe) !important;
+  transform: none !important;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.lp-now .lp-now__stripe {
+  top: 0 !important;
+  right: 0 !important;
+}
+
+/* Dunklere Glasflächen, wo Text sonst zu hell sitzt */
+.student-topbar,
+.td-top,
+.admin-app-top,
+.student-bottomnav,
+.sidebar,
+.logic-coach-panel,
+.td-setup-panel,
+.notif-panel,
+.student-more-panel,
+.login-panel,
+.today-status-panel {
+  background: var(--g-glass2) !important;
+}
+
+/* ---------- Hauptknöpfe ---------- */
+.btn-primary,
+.hub-btn-primary,
+.hub-hero-btn--primary,
+.login-submit,
+.td-btn-go,
+.td-btn-hot,
+.td-setup-cta,
+.logic-coach-send,
+.lp-now__go,
+.lp-next__go,
+.logbuch-submit,
+button.action,
+.admin-app button.action,
+.hub-tile-cta,
+.lp-now__safe,
+.td-btn-primary,
+.gm-primary,
+button[class*="primary"],
+a[class*="--primary"] {
+  background: var(--g-y) !important;
+  background-image: none !important;
+  color: #11131c !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  font: 700 italic 20px var(--f-display) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+.btn-primary:hover,
+.hub-btn-primary:hover,
+.hub-hero-btn--primary:hover,
+.login-submit:hover:not(:disabled),
+.td-btn-go:hover,
+.td-setup-cta:hover,
+.logic-coach-send:hover,
+.lp-now__go:hover,
+button.action:hover {
+  background: var(--g-y2) !important;
+  transform: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.hub-tile-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  width: fit-content;
+}
+
+/* ---------- Nebenknöpfe ---------- */
+.hub-btn-ghost,
+.hub-hero-btn--secondary,
+.hub-hero-btn--shelf,
+.td-btn-ghost,
+.td-logout,
+.logout-btn,
+.mobile-logout-btn,
+.login-demo__btn,
+.login-demo__btn--secondary,
+.login-toggle-pw,
+.logic-coach-btn,
+.logic-coach-close,
+.logic-coach-key,
+.lp-coach-btn,
+.coach-ask-btn,
+.student-topbar-back,
+.admin-logout-btn,
+.admin-addaccount-btn,
+.teacher-logout-btn,
+.notif-close,
+.td-setup-dot {
+  background: rgba(255, 255, 255, 0.08) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line2) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.login-demo__btn,
+.td-logout,
+.logout-btn,
+.admin-logout-btn {
+  border-radius: 9px !important;
+}
+
+/* ---------- Titel ---------- */
+h1, h2, h3,
+.page-hero__title,
+.hub-hero-greeting-title,
+.hub-tile-title,
+.hub-identity-name,
+.td-title,
+.td-brand-title,
+.ck-big,
+.login-status__title,
+.loading-brand__title,
+.sidebar-title,
+.admin-app-title,
+.admin-app-brand,
+.legal-brand,
+.logic-coach-title,
+.lp-now__title,
+.student-topbar-title,
+.mobile-title {
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  text-shadow: none !important;
+  letter-spacing: 0.02em;
+}
+
+.student-topbar-title,
+.td-brand-title,
+.admin-app-brand,
+.login-status__title,
+.legal-brand,
+.sidebar-title,
+.mobile-title {
+  text-transform: uppercase;
+}
+
+/* ---------- Kicker / Labels ---------- */
+.page-eyebrow,
+.hub-identity-kicker,
+.hub-mission-label,
+.hub-day-panel__kicker,
+.hub-block-label,
+.td-kicker,
+.ck-kicker,
+.lp-kicker,
+.lp-now__flag,
+.login-status__edition,
+.login-demo__title,
+.loading-brand__kicker,
+.loading-brand__edition,
+.student-topbar-sub,
+.td-brand-sub,
+.sidebar-subtitle,
+[class*="kicker"],
+[class*="eyebrow"] {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  font: 700 12px var(--f-body) !important;
+  font-style: normal !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: #11131c !important;
+  background: var(--g-y) !important;
+  border-radius: 3px !important;
+  padding: 3px 8px !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.login-status__edition::before,
+.login-status__edition::after,
+.loading-brand__edition::before,
+.loading-brand__edition::after {
+  display: none !important;
+}
+
+/* ---------- Kopfleiste + Logo ---------- */
+.student-topbar,
+.td-top,
+.admin-app-top,
+.mobile-header {
+  background: rgba(8, 10, 18, 0.6) !important;
+  backdrop-filter: var(--g-blur) !important;
+  -webkit-backdrop-filter: var(--g-blur) !important;
+  border-bottom: 1px solid var(--g-line) !important;
+  box-shadow: none !important;
+}
+
+.student-topbar-brand,
+.td-brand,
+.login-status,
+.admin-app-top__text {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.student-topbar-brand,
+.td-brand {
+  flex-wrap: wrap;
+}
+
+.student-topbar-brand::before,
+.td-brand::before,
+.login-status::before,
+.admin-app-brand::before,
+.sidebar-header::before,
+.legal-brand::before,
+.mobile-title::before,
+.loading-brand::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 22px;
+  flex: none;
+  background:
+    linear-gradient(#ff3fbf, #ff3fbf) 1px 0 / 5px 100% no-repeat,
+    linear-gradient(#19d6e2, #19d6e2) 9px 0 / 5px 100% no-repeat;
+  transform: skewX(-18deg);
+}
+
+.login-status {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.login-status::before {
+  margin-right: 2px;
+}
+
+.student-topbar-sub,
+.td-brand-sub {
+  width: max-content;
+  margin-left: 26px;
+}
+
+.student-topnav-item.active::after,
+.td-tabs a[aria-current="page"]::after {
+  background: var(--g-y) !important;
+  box-shadow: none !important;
+}
+
+.student-bottomnav {
+  background: rgba(8, 10, 18, 0.72) !important;
+  border-top: 1px solid var(--g-line) !important;
+  backdrop-filter: var(--g-blur) !important;
+}
+
+.student-bottomnav-item.active,
+.student-bottomnav-mehr.active {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+  box-shadow: none !important;
+}
+
+.td-seg button[aria-pressed="true"] {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+}
+
+/* ---------- Fließtext ---------- */
+body,
+p, li, label, input, select, textarea, button, td, th, small {
+  font-family: var(--f-body);
+}
+
+p, li, label, td, .page-hero__sub, .hub-hero-sub, .td-lead, .login-status__tagline {
+  color: var(--g-ink);
+}
+
+.page-hero__sub,
+.hub-hero-sub,
+.hub-tile-text,
+.td-muted,
+.ck-muted,
+.login-status__tagline,
+.hint,
+small {
+  color: var(--g-muted) !important;
+}
+
+.login-status__tagline {
+  color: #d5dbe8 !important;
+}
+
+.student-topbar-sub,
+.td-brand-sub {
+  color: #11131c !important;
+}
+
+.login-input,
+.td-select,
+.td-search,
+.td-setup-input,
+.logic-coach-input,
+input, select, textarea {
+  color: var(--g-ink);
+}
+
+.login-input:focus,
+.td-setup-input:focus {
+  border-color: var(--g-line2) !important;
+  box-shadow: none !important;
+}
+
+/* Logic Coach (Styles kommen per JS später) */
+.logic-coach-panel {
+  background: var(--g-glass2) !important;
+  border-color: var(--g-line) !important;
+  box-shadow: var(--g-shadow) !important;
+  font-family: var(--f-body) !important;
+  color: var(--g-ink) !important;
+}
+.logic-coach-title {
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+  color: #fff !important;
+}
+.logic-coach-hint,
+.logic-coach-context,
+.logic-coach-remaining {
+  color: var(--g-muted) !important;
+}
+.logic-coach-msg--coach,
+.logic-coach-msg--wait {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--g-line) !important;
+}
+.logic-coach-level.is-on,
+.logic-coach-choice.is-on {
+  background: rgba(242, 196, 0, 0.22) !important;
+}
+
+.ck-panel,
+.ck-mcard,
+.ck-hl-card,
+.ck-lane {
+  background: var(--g-glass) !important;
+  backdrop-filter: var(--g-blur) !important;
+  -webkit-backdrop-filter: var(--g-blur) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+
+body.ck-wide .td-top {
+  background: rgba(8, 10, 18, 0.6) !important;
+  backdrop-filter: var(--g-blur) !important;
+}
+
+/* Stufenfarben bleiben */
+.lp-now__chip,
+[data-tier="rookie"],
+.tier-rookie { --keep-tier: var(--tier-rookie); }
+
+/* Kein seitliches Überstehen */
+img, svg, video, canvas, table, .student-shell, .td-main, .login-shell, .login-panel {
+  max-width: 100%;
+}
+
+.student-shell,
+.td-main,
+.login-shell,
+.admin-app .main,
+.main-area {
+  overflow-x: hidden;
+}
+
+@media (max-width: 900px) {
+  .login-shell {
+    padding: 20px 14px !important;
+  }
+  .login-panel {
+    max-width: 100% !important;
+    padding: 24px 16px 20px !important;
+  }
+  .student-topbar-title,
+  .td-brand-title {
+    font-size: 1.15rem !important;
+  }
+  .btn-primary,
+  .hub-btn-primary,
+  .login-submit,
+  .td-setup-cta {
+    font-size: 18px !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .student-topnav,
+  .td-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
