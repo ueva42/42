@@ -2233,6 +2233,7 @@ body.student-app #hub-section {
 }
 .hub-wheel-panel {
   position: relative;
+  box-sizing: border-box;
   background: var(--g-glass);
   backdrop-filter: var(--g-blur);
   -webkit-backdrop-filter: var(--g-blur);
@@ -2559,9 +2560,10 @@ body.student-app #hub-section {
   border: 2px solid rgba(255, 255, 255, 0.25);
   padding: 10px 12px 12px;
   overflow: hidden;
+  isolation: isolate;
 }
 .hub-orb-ava {
-  width: 44%;
+  width: 46%;
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
@@ -2570,11 +2572,15 @@ body.student-app #hub-section {
   display: grid;
   place-items: center;
   background: #121524;
+  isolation: isolate;
 }
 .hub-orb-ava img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 18%;
+  transform: scale(1.42);
+  transform-origin: center 28%;
   display: block;
 }
 .hub-orb-initial {
@@ -2647,31 +2653,39 @@ body.student-app #hub-section {
   color: var(--g-muted);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .hub-wheel-preview {
-    display: block;
-  }
-}
-@media not ((hover: hover) and (pointer: fine)) {
-  .hub-wheel-preview {
-    display: none;
-  }
+.hub-wheel-preview {
+  display: block;
 }
 
 @media (max-width: 900px) {
   .hub-wheel-layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     min-height: 0;
     gap: 16px;
   }
   .hub-wheel-left {
+    display: contents;
+  }
+  .hub-wheel-heute {
+    order: 1;
+  }
+  .hub-wheel-klasse {
+    order: 2;
+    max-width: none;
+  }
+  .hub-orbit-wrap {
+    order: 3;
+    width: 100%;
+  }
+  .hub-wheel-preview {
+    order: 4;
+    display: block;
     max-width: none;
   }
   .hub-orbit {
     --S: min(92vw, 560px);
-  }
-  .hub-wheel-preview {
-    display: none;
   }
 }
 
@@ -2679,6 +2693,7 @@ body.student-app #hub-section {
   .hub-wheel-layout {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
   }
   .hub-wheel-left {
     display: contents;
@@ -2693,11 +2708,13 @@ body.student-app #hub-section {
     padding: 8px 0 0;
   }
   .hub-wheel-klasse {
-    order: 3;
+    order: 4;
     margin-top: 0;
   }
   .hub-wheel-preview {
-    display: none;
+    order: 3;
+    display: block;
+    margin-top: 8px;
   }
   .hub-orbit {
     --b: 64px;

@@ -20,8 +20,7 @@
     materialschrank: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/>',
     gruppenarbeit: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     "meine-woche": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
-    "taktik-deck": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-    "logic-coach": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
+    "taktik-deck": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
   };
 
   function lineIcon(key) {
@@ -96,14 +95,6 @@
     }
   ];
 
-  const COACH_SPHERE = {
-    coach: true,
-    section: "logic-coach",
-    title: "Logic Coach",
-    text: "Hängst du fest? Dein Coach hilft dir, selbst auf die Lösung zu kommen.",
-    iconKey: "logic-coach"
-  };
-
   /** Preset-Farben für Crew-Naming (gleich wie Cockpit-Fallback). */
   const CREW_COLOR_SWATCHES = [
     "#f2c400",
@@ -125,10 +116,10 @@
     nextStep: null,
     feedback: [],
     feedbackLabels: {},
-    coachEnabled: false,
     classGame: null,
     crew: null,
     previewSection: "today",
+    previewArmed: false,
     orbitOpened: false
   };
 
@@ -257,8 +248,34 @@
   }
 
   function visibleSpheres() {
-    const list = state.coachEnabled ? HUB_SPHERES.concat([COACH_SPHERE]) : HUB_SPHERES.slice();
-    return list.filter((t) => window.StudentFeatureModules?.isSectionEnabled?.(t.section) !== false);
+    return HUB_SPHERES.filter((t) => window.StudentFeatureModules?.isSectionEnabled?.(t.section) !== false);
+  }
+
+  function needsTapPreview() {
+    const noHover = window.matchMedia?.("(hover: none), (pointer: coarse)")?.matches;
+    const narrow = window.matchMedia?.("(max-width: 900px)")?.matches;
+    return !!(noHover || narrow);
+  }
+
+  function sphereOverviewText(sphere) {
+    if (!sphere) return "";
+    if (sphere.section === "today") {
+      const step = state.nextStep || computeNextStep(state.blocks, state.todayDate);
+      return nextStepTitle(step);
+    }
+    if (sphere.section === "hausaufgaben") {
+      if (state.homeworkOpen > 0) {
+        return state.homeworkOpen === 1 ? "1 Hausaufgabe offen." : `${state.homeworkOpen} Hausaufgaben offen.`;
+      }
+      return "Keine offenen Hausaufgaben.";
+    }
+    if (sphere.section === "gruppenmodus") {
+      const team = state.classGame?.myTeam;
+      if (team?.name) {
+        return team.subject ? `Eure Gruppe: ${team.name} (${team.subject}).` : `Eure Gruppe: ${team.name}.`;
+      }
+    }
+    return sphere.text;
   }
 
   function sphereBySection(section) {
@@ -645,12 +662,9 @@
       sphere.section === "hausaufgaben" && state.homeworkOpen > 0
         ? `<i class="hub-bub-dot">${state.homeworkOpen > 9 ? "9+" : state.homeworkOpen}</i>`
         : "";
-    const action = sphere.coach
-      ? `data-hub-coach="open"`
-      : `data-hub-section="${ui.escapeHtml(sphere.section)}"`;
     return `
       <button type="button" class="hub-bub" style="--a:${angle}deg;--d:${delay}"
-        ${action}
+        data-hub-section="${ui.escapeHtml(sphere.section)}"
         data-hub-preview="${ui.escapeHtml(sphere.section)}"
         aria-label="${ui.escapeHtml(sphere.title)}">
         ${lineIcon(sphere.iconKey)}
@@ -685,9 +699,9 @@
       <div class="hub-wheel-panel hub-wheel-preview" id="hubPreviewCard">
         <span class="hub-wheel-kicker">Vorschau</span>
         <h2 id="hubPreviewTitle">${ui.escapeHtml(s.title)}</h2>
-        <p id="hubPreviewText">${ui.escapeHtml(s.text)}</p>
+        <p id="hubPreviewText">${ui.escapeHtml(sphereOverviewText(s))}</p>
         <button type="button" class="hub-wheel-btn hub-wheel-btn--ghost" id="hubPreviewOpen"
-          ${s.coach ? `data-hub-coach="open"` : `data-hub-section="${ui.escapeHtml(s.section)}"`}>Öffnen →</button>
+          data-hub-section="${ui.escapeHtml(s.section)}">Öffnen →</button>
       </div>`;
   }
 
@@ -699,28 +713,33 @@
     const text = document.getElementById("hubPreviewText");
     const openBtn = document.getElementById("hubPreviewOpen");
     if (title) title.textContent = sphere.title;
-    if (text) text.textContent = sphere.text;
+    if (text) text.textContent = sphereOverviewText(sphere);
     if (openBtn) {
-      if (sphere.coach) {
-        openBtn.setAttribute("data-hub-coach", "open");
-        openBtn.removeAttribute("data-hub-section");
-      } else {
-        openBtn.setAttribute("data-hub-section", sphere.section);
-        openBtn.removeAttribute("data-hub-coach");
-      }
+      openBtn.setAttribute("data-hub-section", sphere.section);
     }
     document.querySelectorAll(".hub-bub").forEach((el) => {
-      const on = el.matches(":hover") || el === document.activeElement;
-      el.classList.toggle("is-sel", on && el.getAttribute("data-hub-preview") === sphere.section);
+      const selected = el.getAttribute("data-hub-preview") === sphere.section;
+      const on = selected && (el.matches(":hover") || el === document.activeElement || state.previewArmed);
+      el.classList.toggle("is-sel", on);
     });
+  }
+
+  function handleSphereActivate(btn) {
+    if (!btn) return;
+    const section = btn.getAttribute("data-hub-preview") || btn.dataset.hubSection;
+    if (needsTapPreview()) {
+      if (!(state.previewArmed && state.previewSection === section)) {
+        state.previewArmed = true;
+        setPreview(section);
+        document.getElementById("hubPreviewCard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+    }
+    openSphere(btn);
   }
 
   function openSphere(btn) {
     if (!btn) return;
-    if (btn.dataset.hubCoach) {
-      window.LogbuchCoach?.open({ source: "hub" });
-      return;
-    }
     const section = btn.dataset.hubSection;
     if (section) navigate(section);
   }
@@ -848,22 +867,22 @@
       </div>`;
 
     root.querySelectorAll("[data-hub-section]").forEach((btn) => {
+      if (btn.classList.contains("hub-bub")) return;
       btn.addEventListener("click", () => openSphere(btn));
     });
 
-    root.querySelectorAll("[data-hub-coach]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        window.LogbuchCoach?.open({ source: "hub" });
-      });
-    });
-
     root.querySelectorAll(".hub-bub").forEach((btn) => {
-      btn.addEventListener("mouseenter", () => setPreview(btn.getAttribute("data-hub-preview")));
+      btn.addEventListener("click", () => handleSphereActivate(btn));
+      btn.addEventListener("mouseenter", () => {
+        if (!needsTapPreview()) setPreview(btn.getAttribute("data-hub-preview"));
+      });
       btn.addEventListener("focus", () => setPreview(btn.getAttribute("data-hub-preview")));
       btn.addEventListener("mouseleave", () => {
-        if (btn !== document.activeElement) btn.classList.remove("is-sel");
+        if (btn !== document.activeElement && !state.previewArmed) btn.classList.remove("is-sel");
       });
-      btn.addEventListener("blur", () => btn.classList.remove("is-sel"));
+      btn.addEventListener("blur", () => {
+        if (!state.previewArmed) btn.classList.remove("is-sel");
+      });
     });
 
     root.querySelector("[data-hub-identity]")?.addEventListener("click", openCharacter);
@@ -888,6 +907,7 @@
     bindCrewPanel(root);
     bindOrbitKeys(root);
     setPreview(preview.section);
+    if (!needsTapPreview()) state.previewArmed = false;
 
     const orbit = root.querySelector("#hubOrbit");
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -1004,10 +1024,6 @@
     if (nameEl) nameEl.textContent = (p.name || "").split(/\s+/)[0] || "";
   }
 
-  async function loadCoachFlag() {
-    state.coachEnabled = (await window.LogbuchCoach?.refreshStatus?.()) === true;
-  }
-
   async function loadClassGame() {
     try {
       const res = await fetch("/api/student/class-game", { credentials: "same-origin" });
@@ -1038,7 +1054,6 @@
     await Promise.all([
       loadTodayData(),
       loadTeacherFeedback(),
-      loadCoachFlag(),
       loadClassGame(),
       loadCrew()
     ]);
@@ -1050,7 +1065,6 @@
     await Promise.all([
       loadTodayData(),
       loadTeacherFeedback(),
-      loadCoachFlag(),
       loadClassGame(),
       loadCrew()
     ]);
