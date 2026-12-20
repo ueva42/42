@@ -9,9 +9,9 @@
     { key: "street_legend", start: 102, end: 202 }
   ];
   const DEFAULT_RINGS = {
-    rookie: "#4fd8ec",
-    operator: "#a77bff",
-    streetLegend: "#f06bbd"
+    rookie: "var(--rk)",
+    operator: "var(--op)",
+    streetLegend: "var(--sl)"
   };
   const UPCOMING = "#f2c400";
   const MARKER_R = 15;

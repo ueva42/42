@@ -12,7 +12,8 @@
     street_legend: "Street Legend"
   };
   const ZIELPFAD_PRIMARY_GRADES = C.ZIELPFAD_PRIMARY_GRADES || ["3", "2", "1"];
-  const GRADE_ACCENTS = { 3: "#4fd8ec", 2: "#a77bff", 1: "#f06bbd" };
+  const TIER_ACCENTS = { rookie: "var(--rk)", operator: "var(--op)", street_legend: "var(--sl)" };
+  const TIER_SHORT = { rookie: "R", operator: "O", street_legend: "SL" };
   const PASS_PERCENT_DEFAULT = 70;
 
   /** Fallback-Matrix – gleiche Werte wie server.js, falls Constants nicht geladen sind */
@@ -831,7 +832,7 @@
         </section>`;
     }
 
-    const tierAccents = { rookie: "#4fd8ec", operator: "#a77bff", street_legend: "#f06bbd" };
+    const tierAccents = TIER_ACCENTS;
     let anyBeyond = false;
     const cards = LEVEL_CHECK_TIER_ORDER.map((tier) => {
       const p = levelProgressForTarget(topic, tier);
@@ -839,21 +840,19 @@
       const label = LEVEL_CHECK_TIER_LABELS[tier] || tier;
       const ringPct = p.isVoluntaryTier ? 0 : p.pctRequired || 0;
       const centerValue = p.isVoluntaryTier ? "frei" : `${p.pctRequired} %`;
-      const goalLine = p.isVoluntaryTier
-        ? "Freiwillige Vertiefung"
-        : `${p.pctRequired} % für dein Ziel`;
+      const pillClass = p.isVoluntaryTier ? "g-pill g-pill--free" : "g-pill g-pill--need";
+      const pillText = p.isVoluntaryTier ? "Freiwillig" : `Für dein Ziel: ${p.pctRequired} %`;
 
       return `
         <article class="zielpfad-ring-card ${p.isVoluntaryTier ? "is-voluntary" : ""}" style="--grade-accent:${tierAccents[tier]}">
           <div class="grade-goal-ring" style="--progress:${ringPct}; --accent:${tierAccents[tier]}">
             <div class="grade-goal-ring__inside">
-              <span class="grade-goal-ring__grade">${escapeHtml(label)}</span>
               <strong>${escapeHtml(centerValue)}</strong>
             </div>
           </div>
           <div class="zielpfad-ring-card__text">
-            <strong>${escapeHtml(label)}</strong>
-            <span>${escapeHtml(goalLine)}</span>
+            <strong class="g-tier-name">${escapeHtml(label)}</strong>
+            <span class="${pillClass}">${escapeHtml(pillText)}</span>
           </div>
         </article>`;
     }).join("");
@@ -1093,8 +1092,11 @@
     const isRequired = itemIsRequired(item);
     const status = item.status || "offen";
     const tierLabel = item.tierLabel || LEVEL_CHECK_TIER_LABELS[item.tier] || item.tier || "Level";
-    const accent =
-      item.tier === "rookie" ? "#4fd8ec" : item.tier === "operator" ? "#a77bff" : "#f06bbd";
+    const accent = TIER_ACCENTS[item.tier] || "var(--sl)";
+    const short = TIER_SHORT[item.tier] || "";
+    const statusKey = status === "sicher" || status === "geschafft" ? "sicher" : status === "in_arbeit" ? "arbeit" : "offen";
+    const pillClass = statusKey === "sicher" ? "g-pill g-pill--sicher" : statusKey === "arbeit" ? "g-pill g-pill--arbeit" : "g-pill g-pill--offen";
+    const dotClass = item.tier === "operator" ? "g-tier-dot g-tier-dot--operator" : item.tier === "street_legend" ? "g-tier-dot g-tier-dot--legend" : "g-tier-dot";
     return `
       <button
         type="button"
@@ -1104,9 +1106,9 @@
         data-zs-goal-key="${escapeHtml(String(item.goalId || item.goalText || ""))}"
         data-zs-tier="${escapeHtml(item.tier || "")}"
       >
-        <span class="zs-goal-tile__level">${escapeHtml(tierLabel)}</span>
-        <span class="zs-goal-tile__status">${escapeHtml(statusLabelForGoal(status))}</span>
-        <span class="zs-goal-tile__path">${escapeHtml(item.pathLabel || tierPathLabel(isRequired))}</span>
+        <span class="zs-goal-tile__level"><i class="${dotClass}" aria-hidden="true"></i>${escapeHtml(short)} ${escapeHtml(tierLabel)}</span>
+        <span class="${pillClass}">${escapeHtml(statusLabelForGoal(status))}</span>
+        <span class="zs-goal-tile__need ${isRequired ? "is-need" : "is-free"}">${isRequired ? "nötig" : "freiwillig"}</span>
       </button>`;
   }
 
@@ -1123,7 +1125,6 @@
       <article class="zs-lernziel-row">
         <div class="zs-lernziel-row__head">
           <h4 class="zs-lernziel-row__title">${escapeHtml(group.goalText || "Lernziel")}</h4>
-          <p class="zs-lernziel-row__sub">Level: Rookie → Operator → Street Legend</p>
         </div>
         <div class="zs-goal-tile-grid zs-goal-tile-grid--levels">
           ${levelTiles}

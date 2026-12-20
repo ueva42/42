@@ -106,9 +106,9 @@ window.SolHelpAttribution = (function () {
   const TIER_SHORT = { unterthema: "U", rookie: "R", operator: "O", street_legend: "SL" };
   const TIER_COLOR = {
     unterthema: "#34d399",
-    rookie: "#4fd8ec",
-    operator: "#a77bff",
-    street_legend: "#f06bbd"
+    rookie: "var(--rk)",
+    operator: "var(--op)",
+    street_legend: "var(--sl)"
   };
   const TIER_CSS = { unterthema: "u", rookie: "r", operator: "o", street_legend: "l" };
   const WEEKDAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
@@ -2627,9 +2627,9 @@ window.SolHelpAttribution = (function () {
     const st = (v) => (v === "sicher" ? "✔" : v === "in_arbeit" ? "…" : "·");
     const tierColors = {
       unterthema: "#6ee7b7",
-      rookie: "#4fd8ec",
-      operator: "#a77bff",
-      street_legend: "#f06bbd"
+      rookie: "var(--rk)",
+      operator: "var(--op)",
+      street_legend: "var(--sl)"
     };
     const rows = goals()
       .map((g, i) => {

@@ -329,9 +329,9 @@ body.td-shell {
   font-size: 0.82rem;
 }
 
-.td-lv--r { --lv: #4fd8ec; }
-.td-lv--o { --lv: #a77bff; }
-.td-lv--s { --lv: #f06bbd; }
+.td-lv--r { --lv: var(--rk); }
+.td-lv--o { --lv: var(--op); }
+.td-lv--s { --lv: var(--sl); }
 .td-lv--u { --lv: #34d399; }
 .td-lv--work { border-style: solid; border-color: var(--lv); color: var(--lv); }
 .td-lv--fill { border-style: solid; background: var(--lv); color: #0b1020; border-color: var(--lv); }

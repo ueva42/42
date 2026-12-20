@@ -432,7 +432,7 @@
   }
 
   const HINT_KEY = "sol-levelplan-hint";
-  const TIER_ACCENT = { rookie: "#4fd8ec", operator: "#a77bff", street_legend: "#f06bbd" };
+  const TIER_ACCENT = { rookie: "var(--rk)", operator: "var(--op)", street_legend: "var(--sl)" };
   const lcResultSaveTimers = {};
   let sheetKeyHandler = null;
   let ignorePercentBlur = false;
@@ -543,7 +543,7 @@
 
   function renderTierRow(thema, tier, progress, activeTierId) {
     const stand = tierStand(thema, tier.id, progress);
-    const accent = TIER_ACCENT[tier.id] || "#4fd8ec";
+    const accent = TIER_ACCENT[tier.id] || "var(--rk)";
     const active = !stand.free && tier.id === activeTierId;
     const center = stand.free || stand.needed <= 0 ? "–" : `${stand.current}/${stand.needed}`;
     const goal = goalForTier(thema, tier.id);
@@ -621,7 +621,7 @@
     const count = Math.max(0, Math.round(Number(solved) || 0));
     const ratio = Math.min(1, count / 6);
     const off = (RING_C * (1 - ratio)).toFixed(2);
-    const accent = TIER_ACCENT[tier.accent] || "#4fd8ec";
+    const accent = TIER_ACCENT[tier.accent] || "var(--rk)";
     const full = ratio >= 1 ? " is-full" : "";
     return `<span class="lp-ring${full}" style="--lp-tier:${accent};--lp-c:${RING_C};--lp-off:${off}" role="img" aria-label="${escapeHtml(tier.label)} ${count} von 6"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="lp-ring__track" cx="18" cy="18" r="14"></circle><circle class="lp-ring__arc" cx="18" cy="18" r="14"></circle></svg><span class="lp-ring__mid"><span class="lp-ring__n">${count}</span><span class="lp-ring__k">${escapeHtml(tier.short)}</span></span></span>`;
   }
@@ -1441,7 +1441,7 @@
         const isSel = i === sel;
         const nameAttrs = up ? `x="32" y="5" text-anchor="start"` : `y="48" text-anchor="middle"`;
         const where = i === cur ? " Du bist hier." : "";
-        return `<g class="lp-node${isSel ? " is-selected" : ""}${i === cur ? " is-now" : ""}${done ? " is-done" : ""}" transform="translate(${point.x} ${point.y})" role="button" tabindex="0" data-lp-select="${escapeHtml(goal.id)}" data-lp-src="route" aria-pressed="${isSel ? "true" : "false"}" aria-label="Mission ${i + 1}: ${escapeHtml(name)}. ${escapeHtml(detail)}.${where} Antippen zum Üben."><title>Mission ${i + 1} ${escapeHtml(name)}</title><circle class="lp-node__hit" r="34" fill="transparent"></circle>${i === cur ? `<circle class="lp-here" r="30" fill="none" stroke="#f2c400" stroke-width="3"></circle>` : ""}${isSel && i !== cur ? `<circle class="lp-node__sel" r="30" fill="none" stroke="#f2c400" stroke-width="3"></circle>` : ""}<g fill="none" stroke-linecap="round">${rings}</g><circle r="15" fill="${done ? "#3ddc84" : "rgba(8,10,18,0.82)"}" stroke="${done ? "#3ddc84" : "#ffffff"}" stroke-width="2.5"></circle><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="${done ? "#05091a" : "#ffffff"}">${i + 1}</text>${hasTraining && !done ? `<circle cx="12" cy="-12" r="5" fill="#ffffff" stroke="#11131c" stroke-width="1.4"></circle>` : ""}<text class="lp-node__name" ${nameAttrs} font-size="12.5" font-weight="600" stroke="#061018" stroke-width="4" paint-order="stroke">${escapeHtml(missionShortLabel(name, goals.length))}</text></g>`;
+        return `<g class="lp-node${isSel ? " is-selected" : ""}${i === cur ? " is-now" : ""}${done ? " is-done" : ""}" transform="translate(${point.x} ${point.y})" role="button" tabindex="0" data-lp-select="${escapeHtml(goal.id)}" data-lp-src="route" aria-pressed="${isSel ? "true" : "false"}" aria-label="Mission ${i + 1}: ${escapeHtml(name)}. ${escapeHtml(detail)}.${where} Antippen zum Üben."><title>Mission ${i + 1} ${escapeHtml(name)}</title><circle class="lp-node__hit" r="34" fill="transparent"></circle>${i === cur ? `<circle class="lp-here" r="30" fill="none" stroke="#f2c400" stroke-width="3"></circle>` : ""}${isSel && i !== cur ? `<circle class="lp-node__sel" r="30" fill="none" stroke="#f2c400" stroke-width="3"></circle>` : ""}<g fill="none" stroke-linecap="round">${rings}</g><circle r="15" fill="rgba(8,10,18,0.82)" stroke="#ffffff" stroke-width="2.5"></circle><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">${i + 1}</text>${hasTraining && !done ? `<circle cx="12" cy="-12" r="5" fill="#f2c400" stroke="#11131c" stroke-width="1.4"></circle>` : ""}<text class="lp-node__name" ${nameAttrs} font-size="12.5" font-weight="600" stroke="#061018" stroke-width="4" paint-order="stroke">${escapeHtml(missionShortLabel(name, goals.length))}</text></g>`;
       })
       .join("");
     const records = levelchecksSorted(thema);
@@ -1527,6 +1527,26 @@
     }
     const curPct = api.missionFraction(layout, cur);
     const planPct = plan.showPin ? api.missionFraction(layout, plan.planIndex) : 0;
+    const routeProgressSegs = goals
+      .map((goal, i) => {
+        if (i > cur) return "";
+        const from = i === 0 ? 0 : api.missionFraction(layout, i - 1);
+        const to = api.missionFraction(layout, i);
+        const focus = api.focusTier({
+          goal,
+          index: i,
+          total: goals.length,
+          rules,
+          statusOf,
+          allowed: tiers.map((tier) => tier.id)
+        });
+        const need = api.requiredTiersForMission(i, goals.length, rules);
+        const tierId = focus?.id || need[need.length - 1] || "rookie";
+        const color = TIER_ACCENT[tierId] || "var(--rk)";
+        const dash = `0 ${from.toFixed(1)} ${Math.max(0, to - from).toFixed(1)} 200`;
+        return `<path d="${layout.path}" stroke="${color}" stroke-width="7" pathLength="100" stroke-dasharray="${dash}"></path>`;
+      })
+      .join("");
     const du = layout.missions[cur];
     let planPin = "";
     if (plan.showPin && layout.missions[plan.planIndex]) {
@@ -1587,7 +1607,6 @@
         <div class="lp-route__road"${up ? "" : ` style="--lp-route-min:${layout.width}px"`}>
           <svg viewBox="0 0 ${layout.width} ${height}" role="group" aria-label="${escapeHtml(aria)}">
             <defs>
-              <linearGradient id="lpRouteProg" x1="0" y1="${up ? 1 : 0}" x2="${up ? 0 : 1}" y2="0"><stop offset="0" stop-color="#4fd8ec"></stop><stop offset="1" stop-color="#a77bff"></stop></linearGradient>
               <clipPath id="lpCityClip"><rect x="${pad}" y="${pad}" width="${layout.width - pad * 2}" height="${height - pad * 2}" rx="26"></rect></clipPath>
             </defs>
             <image href="/assets/glas-look/nordbogen.webp" x="0" y="0" width="${layout.width}" height="${height}" preserveAspectRatio="xMidYMid slice"></image>
@@ -1600,10 +1619,9 @@
             </g>
             <g fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="${layout.path}" stroke="rgba(8,10,18,0.55)" stroke-width="28"></path>
-              <path d="${layout.path}" stroke="rgba(255,255,255,0.18)" stroke-width="18"></path>
-              <path d="${layout.path}" stroke="#a77bff" stroke-width="5" pathLength="100" stroke-dasharray="${api.planDash(curPct, planPct)}" opacity="0.85"></path>
-              <path d="${layout.path}" stroke="#4fd8ec" stroke-opacity="0.25" stroke-width="18" pathLength="100" stroke-dasharray="${api.progressDash(curPct)}"></path>
-              <path d="${layout.path}" stroke="url(#lpRouteProg)" stroke-width="7" pathLength="100" stroke-dasharray="${api.progressDash(curPct)}"></path>
+              <path d="${layout.path}" stroke="rgba(255,255,255,0.25)" stroke-width="6" stroke-dasharray="8 8"></path>
+              <path d="${layout.path}" stroke="rgba(255,255,255,0.45)" stroke-width="4" pathLength="100" stroke-dasharray="${api.planDash(curPct, planPct)}"></path>
+              ${routeProgressSegs}
             </g>
             <g aria-hidden="true">${bracketSvg}${startMarkup}${flagMarkup}</g>
             ${nodes}
@@ -1633,9 +1651,8 @@
     const after = lcIndex == null ? "" : ` · danach Levelcheck ${lcIndex + 1}`;
     const raw = tier ? model.statusOf(goal, tier.id) : "sicher";
     const status = STATUS_META[raw] ? raw : "offen";
-    const color = tier ? TIER_ACCENT[tier.id] || "#f2c400" : "#3ddc84";
     const chip = tier
-      ? `<span class="lp-now__chip" style="background:${color}">${escapeHtml(tier.label)}</span>${extra ? `<span class="lp-now__bonus">Bonus</span>` : ""}<span class="lp-now__status">${escapeHtml(STATUS_META[status].label)}</span>`
+      ? `<span class="lp-now__chip"><i class="g-tier-dot" aria-hidden="true"></i>${escapeHtml(tier.label)}</span>${extra ? `<span class="lp-now__bonus">Bonus</span>` : ""}<span class="lp-now__status">${escapeHtml(STATUS_META[status].label)}</span>`
       : `<span class="lp-now__chip lp-now__chip--done">Sicher</span>`;
     const blurb = !tier
       ? "Alle Stufen dieser Mission sind sicher. Im Logbuch kannst du eine Stufe weiter anpassen."
@@ -1689,14 +1706,12 @@
           : needed < total
             ? `${sicher} / ${total} · ${needed} nötig`
             : `${sicher} / ${total}`;
-        const color = TIER_ACCENT[tier.id] || "#4fd8ec";
+        const color = TIER_ACCENT[tier.id] || "var(--rk)";
         return `
-          <div class="lp-pensum__bar">
-            <div class="lp-pensum__labels">
-              <span style="color:${color}">${escapeHtml(tier.label)}</span>
-              <span>${escapeHtml(count)}</span>
-            </div>
-            <div class="lp-pensum__track" aria-hidden="true"><span class="lp-pensum__fill" style="width:${fill}%;background:${color}"></span></div>
+          <div class="lp-pensum__card" style="--lp-c:${color}">
+            <span class="lp-pensum__name">${escapeHtml(tier.label)}</span>
+            <span class="lp-pensum__count">${escapeHtml(count)}</span>
+            <div class="lp-pensum__track" aria-hidden="true"><span class="lp-pensum__fill" style="width:${fill}%"></span></div>
           </div>`;
       })
       .join("");
@@ -1708,7 +1723,7 @@
           <h2 id="lp-pensum-title" class="lp-kicker g-kicker">${escapeHtml(title)}</h2>
           <button type="button" class="lp-pensum__change" data-lp-ziel>${change}</button>
         </div>
-        ${bars}
+        <div class="lp-pensum__cards">${bars}</div>
       </section>`;
   }
 

@@ -104,9 +104,12 @@
   --g-bg-img: url("/assets/glas-look/strasse.webp");
   --g-overlay: linear-gradient(180deg, rgba(6, 7, 13, 0.55), rgba(6, 7, 13, 0.80));
   --g-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 54px rgba(0, 0, 0, 0.38);
-  --tier-rookie: #4fd8ec;
-  --tier-operator: #a77bff;
-  --tier-legend: #f06bbd;
+  --rk: #f2b705; /* Rookie */
+  --op: #f07a1a; /* Operator */
+  --sl: #e0368a; /* Street Legend */
+  --tier-rookie: var(--rk);
+  --tier-operator: var(--op);
+  --tier-legend: var(--sl);
   --g-sel-bg: rgba(242, 196, 0, 0.14);
   --g-sel-line: rgba(242, 196, 0, 0.75);
   --g-focus: 0 0 0 3px rgba(242, 196, 0, 0.35);
@@ -884,10 +887,43 @@ body.ck-wide .td-top {
   backdrop-filter: var(--g-blur) !important;
 }
 
-/* Stufenfarben bleiben */
+/* Stufenfarben: nur Linie, Balken, Ring, Punkt, Route */
 .lp-now__chip,
 [data-tier="rookie"],
-.tier-rookie { --keep-tier: var(--tier-rookie); }
+.tier-rookie { --keep-tier: var(--rk); }
+.g-tier-name {
+  font: 700 italic 21px var(--f-display);
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.g-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font: 700 11px var(--f-body);
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  border: 0;
+}
+.g-pill--offen { background: rgba(255, 255, 255, 0.12); color: #e6e9f2; }
+.g-pill--arbeit { background: rgba(242, 196, 0, 0.20); color: #ffe7a1; }
+.g-pill--sicher { background: rgba(24, 160, 88, 0.24); color: #c9f7dc; }
+.g-pill--need { background: rgba(242, 196, 0, 0.20); color: #ffe7a1; }
+.g-pill--free { background: rgba(224, 54, 138, 0.20); color: #ffc2df; }
+.g-tier-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+  background: var(--rk);
+}
+.g-tier-dot--operator { background: var(--op); }
+.g-tier-dot--legend,
+.g-tier-dot--street_legend { background: var(--sl); }
 
 /* Kein seitliches Überstehen */
 img, svg, video, canvas, table, .student-shell, .td-main, .login-shell, .login-panel {
@@ -1765,20 +1801,259 @@ body.student-app {
 #zielsetzung-section .zielpfad-next-card {
   border-color: var(--g-line) !important;
 }
+#zielsetzung-section .zielpfad-ring-card {
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  border-top: 3px solid var(--grade-accent, var(--rk)) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+#zielsetzung-section .grade-goal-ring {
+  box-shadow: none !important;
+  background: conic-gradient(
+    var(--accent, var(--rk)) calc(var(--progress, 0) * 1%),
+    rgba(255, 255, 255, 0.10) 0
+  ) !important;
+}
+#zielsetzung-section .grade-goal-ring::before {
+  background: rgba(8, 10, 18, 0.72) !important;
+  border-color: var(--g-line) !important;
+}
+#zielsetzung-section .grade-goal-ring__grade {
+  display: none !important;
+}
+#zielsetzung-section .grade-goal-ring__inside strong {
+  font: 700 italic 26px var(--f-display) !important;
+  color: #fff !important;
+}
+#zielsetzung-section .zielpfad-ring-card__text > strong,
+#zielsetzung-section .g-tier-name {
+  font: 700 italic 21px var(--f-display) !important;
+  color: #fff !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em;
+}
+#zielsetzung-section .zielpfad-next-card,
+#zielsetzung-section .zielpfad-next-card--challenge {
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+#zielsetzung-section .zielpfad-block__sub {
+  color: var(--g-muted) !important;
+}
+#zielsetzung-section .zs-lernziel-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 10px 16px;
+  min-height: 72px;
+  padding: 6px 12px !important;
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: var(--g-r) !important;
+  box-shadow: none !important;
+}
+#zielsetzung-section .zs-lernziel-row__head {
+  margin: 0 !important;
+}
+#zielsetzung-section .zs-lernziel-row__title {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: #fff !important;
+}
+#zielsetzung-section .zs-lernziel-row__sub {
+  display: none !important;
+}
+#zielsetzung-section .zs-goal-tile-grid--levels {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
 #zielsetzung-section .zs-goal-tile--level {
+  min-height: 0 !important;
+  padding: 4px 6px !important;
+  gap: 2px !important;
   background: rgba(255, 255, 255, 0.05) !important;
   background-image: none !important;
   border: 1px solid var(--g-line) !important;
-  border-left: 4px solid var(--grade-accent, var(--g-line2)) !important;
   border-radius: 12px !important;
   box-shadow: none !important;
+  transform: none !important;
 }
 #zielsetzung-section .zs-goal-tile__level {
-  color: var(--grade-accent, #fff) !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  color: #fff !important;
+  font: 700 italic 16px var(--f-display) !important;
+  letter-spacing: 0.03em;
+  text-transform: uppercase !important;
 }
-#zielsetzung-section .zs-goal-tile__status,
-#zielsetzung-section .zs-goal-tile__path {
-  color: var(--g-muted) !important;
+#zielsetzung-section .zs-goal-tile__need {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+#zielsetzung-section .zs-goal-tile__need.is-need { color: #ffe7a1 !important; }
+#zielsetzung-section .zs-goal-tile__need.is-free { color: #ffc2df !important; }
+#zielsetzung-section .zs-goal-tile:hover,
+#zielsetzung-section .zs-goal-tile:focus-visible {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: var(--g-line2) !important;
+}
+@media (max-width: 720px) {
+  #zielsetzung-section .zs-lernziel-row {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+}
+
+/* ---------- Lernstand: Stufenfarben und Glas ---------- */
+#levelplan-section .lp-route__now-kicker {
+  background: var(--g-y) !important;
+  color: #11131c !important;
+}
+#levelplan-section .lp-route__chip strong,
+#levelplan-section .lp-route__chip--etappen strong,
+#levelplan-section .lp-route__chip--pace strong,
+#levelplan-section .lp-route__chip--ka strong,
+#levelplan-section .lp-route__chip--check strong {
+  color: #fff !important;
+  font-family: var(--f-display) !important;
+  font-style: italic !important;
+}
+#levelplan-section .lp-route__chip--pace.is-behind strong {
+  color: var(--g-bad) !important;
+}
+#levelplan-section .lp-route__hint,
+#levelplan-section .lp-mission__tag--plan {
+  color: #fff !important;
+}
+#levelplan-section .lp-route__dot {
+  background: var(--g-y) !important;
+  border-color: #11131c !important;
+}
+#levelplan-section .lp-now__chip {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  font: 700 12px var(--f-body) !important;
+  padding: 4px 10px !important;
+}
+#levelplan-section .lp-now__chip .g-tier-dot {
+  background: var(--g-y) !important;
+}
+#levelplan-section .lp-pensum {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  border: 1px solid var(--g-line) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+#levelplan-section .lp-pensum__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+#levelplan-section .lp-pensum__card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--g-line);
+  border-top: 3px solid var(--lp-c, var(--rk));
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+#levelplan-section .lp-pensum__name {
+  font: 700 italic 20px var(--f-display) !important;
+  color: #fff !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+#levelplan-section .lp-pensum__count {
+  font-size: 12px;
+  color: var(--g-muted);
+}
+#levelplan-section .lp-pensum__track {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+#levelplan-section .lp-pensum__fill {
+  background: var(--lp-c, var(--rk)) !important;
+  box-shadow: none !important;
+}
+#levelplan-section .lp-mdot {
+  width: 8px !important;
+  height: 8px !important;
+  flex-basis: 8px !important;
+}
+#levelplan-section .lp-mdot--offen {
+  border: 1.5px solid var(--lp-c, var(--rk)) !important;
+  background: transparent !important;
+}
+#levelplan-section .lp-mdot--in_arbeit {
+  border: 1.5px solid var(--lp-c, var(--rk)) !important;
+  background: linear-gradient(90deg, var(--lp-c, var(--rk)) 50%, transparent 50%) !important;
+}
+#levelplan-section .lp-mdot--sicher {
+  background: var(--lp-c, var(--rk)) !important;
+  border: 0 !important;
+}
+#levelplan-section .lp-log__btn {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+#levelplan-section .lp-log__btn--in_arbeit {
+  background: rgba(242, 196, 0, 0.20) !important;
+  border-color: transparent !important;
+  color: #ffe7a1 !important;
+  background-image: none !important;
+}
+#levelplan-section .lp-log__btn--sicher {
+  background: rgba(24, 160, 88, 0.24) !important;
+  border-color: transparent !important;
+  color: #c9f7dc !important;
+}
+#levelplan-section .lp-log,
+#levelplan-section .lp-missions,
+#levelplan-section .lp-now,
+#levelplan-section .lp-route,
+#levelplan-section .lp-pensum {
+  background: var(--g-glass) !important;
+  background-image: none !important;
+  border-color: var(--g-line) !important;
+  box-shadow: var(--g-shadow) !important;
+}
+#levelplan-section .lp-table thead .lp-col--rookie,
+#levelplan-section .lp-table thead .lp-col--operator,
+#levelplan-section .lp-table thead .lp-col--legend,
+.lp-table thead .lp-col--rookie,
+.lp-table thead .lp-col--operator,
+.lp-table thead .lp-col--legend,
+.lp-detail-panel__tier-label {
+  color: #fff !important;
+}
+@media (max-width: 700px) {
+  #levelplan-section .lp-pensum__cards {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------- Meine Woche ---------- */

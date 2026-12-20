@@ -453,9 +453,9 @@
   };
 
   const LEVEL_TILE_META = {
-    rookie: { title: "Rookie", desc: "Einstieg und Sicherheit.", icon: "1", accent: "#4fd8ec" },
-    operator: { title: "Operator", desc: "Sicher anwenden.", icon: "2", accent: "#a77bff" },
-    street_legend: { title: "Street Legend", desc: "Meistern und erklären.", icon: "3", accent: "#f06bbd" }
+    rookie: { title: "Rookie", desc: "Einstieg und Sicherheit.", icon: "1", accent: "var(--rk)" },
+    operator: { title: "Operator", desc: "Sicher anwenden.", icon: "2", accent: "var(--op)" },
+    street_legend: { title: "Street Legend", desc: "Meistern und erklären.", icon: "3", accent: "var(--sl)" }
   };
 
   function iconForGoalText(text) {

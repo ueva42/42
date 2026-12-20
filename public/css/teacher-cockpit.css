@@ -3,7 +3,7 @@
 .ck {
   --ck-cyan: #f2c400;
   --ck-violet: #ffffff;
-  --ck-pink: #f06bbd;
+  --ck-pink: var(--sl);
   --ck-orange: #f97316;
   --ck-amber: #fbbf24;
   --ck-line: rgba(148, 163, 184, 0.18);
@@ -522,10 +522,10 @@ button.ck-kpi:hover { border-color: rgba(242, 196, 0, 0.45); }
 .ck-cell--now { outline: 1.5px solid rgba(249, 250, 251, 0.8); }
 .ck-tri { display: flex; gap: 2px; height: 18px; }
 .ck-tri i { flex: 1; border-radius: 3px; border: 1px dashed rgba(148, 163, 184, 0.3); }
-.ck-tri i.r.s { background: #4fd8ec; border: 0; }
-.ck-tri i.r.w { border: 1.5px solid #4fd8ec; }
-.ck-tri i.o.s { background: #a77bff; border: 0; }
-.ck-tri i.o.w { border: 1.5px solid #a77bff; }
+.ck-tri i.r.s { background: var(--rk); border: 0; }
+.ck-tri i.r.w { border: 1.5px solid var(--rk); }
+.ck-tri i.o.s { background: var(--op); border: 0; }
+.ck-tri i.o.w { border: 1.5px solid var(--op); }
 .ck-tri i.l.s { background: var(--ck-pink); border: 0; }
 .ck-tri i.l.w { border: 1.5px solid var(--ck-pink); }
 .ck-tri i.u.s { background: #34d399; border: 0; }
@@ -558,8 +558,8 @@ button.ck-kpi:hover { border-color: rgba(242, 196, 0, 0.45); }
 /* Rechts */
 .ck-tier-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
 .ck-tier-tabs button { border: 1px solid var(--ck-line); background: transparent; border-radius: 99px; padding: 3px 10px; font-size: 0.72rem; cursor: pointer; color: #cbd5e1; }
-.ck-tier-tabs button[aria-pressed="true"].ck-tier-rookie { background: #4fd8ec; color: #041018; border-color: #4fd8ec; }
-.ck-tier-tabs button[aria-pressed="true"].ck-tier-operator { background: #a77bff; color: #fff; border-color: #a77bff; }
+.ck-tier-tabs button[aria-pressed="true"].ck-tier-rookie { background: var(--rk); color: #041018; border-color: var(--rk); }
+.ck-tier-tabs button[aria-pressed="true"].ck-tier-operator { background: var(--op); color: #fff; border-color: var(--op); }
 .ck-tier-tabs button[aria-pressed="true"].ck-tier-street_legend { background: var(--ck-pink); color: #2a0718; border-color: var(--ck-pink); }
 .ck-tbar { display: grid; grid-template-columns: 110px 1fr 24px; gap: 6px; align-items: center; font-size: 0.74rem; margin-bottom: 6px; }
 .ck-tbar-lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
