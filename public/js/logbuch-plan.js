@@ -52,8 +52,10 @@
     { value: "operator", label: "Operator" },
     { value: "street_legend", label: "Street Legend" }
   ];
-  /** Ask-Wizard: Was möchte ich können? → Wie erreiche ich das? → Wie sicher bin ich? */
-  const PLAN_ASK_STEPS = 3;
+  /** Ask-Wizard: kurze Einzelseiten, eine Frage pro Seite. */
+  const PLAN_ASK_STEPS = 6;
+  const ASK_ADVANCE_MS = 300;
+  let askAdvanceTimer = null;
 
   const state = {
     date: null,
@@ -98,6 +100,9 @@
     hasLearningGoals: true,
     pathChoice: null,
     selfSelectOpen: false,
+    showAllLearn: false,
+    planBOpen: false,
+    xpFlash: false,
     otherChoiceHint: "",
     afterSaveOpen: false,
     savedCityMap: null,
@@ -1332,15 +1337,26 @@
   }
 
   function syncActiveStep() {
-    if (state.activeStep >= 2 && !step1Complete()) {
+    if (state.selfSelectOpen) return;
+    if (state.activeStep >= 2 && !whatStepComplete()) {
       state.activeStep = 1;
       return;
     }
-    if (state.activeStep >= 3 && !step2Complete()) {
+    if (state.activeStep >= 3 && !wasZielStepComplete()) {
       state.activeStep = 2;
       return;
     }
-    if (state.activeStep === 3 && confidenceStepComplete()) state.activeStep = 4;
+    if (state.activeStep >= 4 && !strategyStepComplete()) {
+      state.activeStep = 3;
+      return;
+    }
+    if (state.activeStep >= 5 && !workStepComplete()) {
+      state.activeStep = 4;
+      return;
+    }
+    if (state.activeStep >= 6 && state.confidenceBefore == null) {
+      state.activeStep = 5;
+    }
   }
 
   function openStep(step) {
@@ -2288,7 +2304,10 @@
   function lastWorkedGoal() {
     const last = state.lastWorked;
     if (!last?.goalId) return null;
-    return (state.whatGoalOptions || []).find((g) => String(g.id) === String(last.goalId)) || null;
+    const goal = (state.whatGoalOptions || []).find((g) => String(g.id) === String(last.goalId)) || null;
+    if (!goal) return null;
+    if ((goal.planGroup || "aktuell") !== "aktuell") return null;
+    return goal;
   }
 
   function groupedSelfSelectHtml(ui) {
@@ -2986,6 +3005,491 @@
       </div>`;
   }
 
+  function askMetaLine() {
+    const nachweis = !state.checkpoints.length
+      ? "kein Nachweis geplant"
+      : state.checkpoints.length === 1
+        ? state.checkpoints[0].label || state.checkpoints[0].title || "Nachweis"
+        : pickedCheckpoint()?.label || "Nachweis wählen";
+    return [state.subject, state.timeslot, nachweis].filter(Boolean).join(" · ");
+  }
+
+  function topicCardTitle(goal) {
+    const topic = String(goal?.levelCheckName || "").trim();
+    const sub = String(goal?.text || "").trim();
+    if (!topic || topic === sub) return sub || topic;
+    return sub;
+  }
+
+  function strategyKey(text) {
+    const t = String(text || "")
+      .toLowerCase()
+      .replace(/ß/g, "ss")
+      .replace(/ä/g, "ae")
+      .replace(/ö/g, "oe")
+      .replace(/ü/g, "ue");
+    if (/rookie/.test(t) && /(start|aufgabe)/.test(t)) return "tier-rookie";
+    if (/operator/.test(t) && /aufgabe/.test(t)) return "tier-operator";
+    if (/legend/.test(t)) return "tier-legend";
+    if (/beispiel/.test(t) && /nachrechn/.test(t)) return "nachrechnen";
+    if (/beispiel/.test(t)) return "beispiel";
+    if (/probe|rueckwaerts/.test(t)) return "probe";
+    if (/fehler/.test(t)) return "fehler";
+    if (/hilfe/.test(t) && /allein/.test(t)) return "hilfe-allein";
+    if (/schritt/.test(t)) return "schritte";
+    if (/gegeben|gesucht/.test(t)) return "gegeben";
+    return t.replace(/[^a-z0-9]+/g, " ").trim();
+  }
+
+  function isTierStrategy(text) {
+    const key = strategyKey(text);
+    return key.startsWith("tier-") || /rookie starten/i.test(String(text || ""));
+  }
+
+  function shortLearnTitle(text) {
+    const raw = String(text || "").trim();
+    const exact = {
+      "Ich schaue mir zuerst ein Beispiel an.": "Beispiel ansehen",
+      "Ich schaue mir zuerst eine Beispielaufgabe an.": "Beispiel ansehen",
+      "Ich löse erst mit Hilfe und danach alleine.": "Erst mit Hilfe, dann allein",
+      "Ich suche gezielt meine Fehler.": "Fehler suchen",
+      "Ich vergleiche meinen Lösungsweg mit der Musterlösung.": "Mit Musterlösung vergleichen",
+      "Ich schreibe meinen Lösungsweg sauber auf.": "Weg aufschreiben",
+      "Ich erkläre am Ende eine Aufgabe jemandem.": "Aufgabe erklären",
+      "Ich schaue ein Lernvideo und notiere drei wichtige Punkte.": "Lernvideo nutzen",
+      "Ich wiederhole ein unsicheres Ziel.": "Ziel wiederholen",
+      "Ich mache eine Probe oder kontrolliere rückwärts.": "Probe machen",
+      "Ich teile die Aufgabe in kleine Schritte.": "In kleine Schritte zerlegen",
+      "Ich markiere gegeben und gesucht.": "Gegeben/gesucht markieren"
+    };
+    if (exact[raw]) return exact[raw];
+    const key = strategyKey(raw);
+    const map = {
+      beispiel: "Beispiel ansehen",
+      probe: "Probe machen",
+      fehler: "Fehler suchen",
+      "hilfe-allein": "Erst mit Hilfe, dann allein",
+      schritte: "In kleine Schritte zerlegen",
+      gegeben: "Gegeben/gesucht markieren",
+      nachrechnen: "Beispiel nachrechnen"
+    };
+    if (map[key]) return map[key];
+    if (raw.length <= 36) return raw.replace(/\.$/, "");
+    return `${raw.slice(0, 34).trim()}…`;
+  }
+
+  function shortWorkTitle(goal) {
+    const map = {
+      "Konzentriert arbeiten": "Konzentriert",
+      "Hilfe holen wenn nötig": "Hilfe gezielt nutzen"
+    };
+    return map[goal] || goal;
+  }
+
+  function learnStrategyItems() {
+    const seen = new Set();
+    const items = [];
+    const push = (text) => {
+      const raw = String(text || "").trim();
+      if (!raw || isTierStrategy(raw)) return;
+      const key = strategyKey(raw);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      items.push({ value: raw, title: shortLearnTitle(raw), long: raw });
+    };
+    for (const text of topicStrategiesForSelection()) push(text);
+    for (const text of state.howGoalsBase || []) push(text);
+    for (const text of HOW_GOAL_OPTIONS) push(text);
+    const preferred = ["hilfe-allein", "probe", "fehler", "schritte", "nachrechnen", "gegeben"];
+    items.sort((a, b) => {
+      const ia = preferred.indexOf(strategyKey(a.value));
+      const ib = preferred.indexOf(strategyKey(b.value));
+      const sa = ia < 0 ? 50 : ia;
+      const sb = ib < 0 ? 50 : ib;
+      return sa - sb;
+    });
+    return items;
+  }
+
+  function workAskTiles() {
+    const wanted = [
+      "Konzentriert arbeiten",
+      "Kein Handy",
+      "Tablet nur für Aufgaben",
+      "Ruhig arbeiten",
+      "Hilfe holen wenn nötig",
+      "Bei Unsicherheit nachfragen"
+    ];
+    return wanted.map((value) => ({ value, title: shortWorkTitle(value) }));
+  }
+
+  function planBAskTiles() {
+    return planBTilesAll()
+      .slice(0, 3)
+      .map((tile) => ({ value: tile.value, title: tile.title || shortLearnTitle(tile.value) }));
+  }
+
+  function askCardHtml(ui, { value, title, attr, active, extra = "" }) {
+    return `<button type="button" class="tz-ask__card${active ? " is-selected" : ""}" ${attr}="${ui.escapeHtml(
+      String(value)
+    )}" aria-pressed="${active ? "true" : "false"}">
+      <span class="tz-ask__card-title">${ui.escapeHtml(title)}</span>
+      ${extra}
+    </button>`;
+  }
+
+  function renderAskChrome(ui, { step, title, lead, body, showBack = true }) {
+    const dots = Array.from({ length: PLAN_ASK_STEPS }, (_, i) => {
+      const n = i + 1;
+      const cls = n < step ? " is-done" : n === step ? " is-current" : "";
+      return `<span class="tz-ask__dot${cls}" aria-hidden="true"></span>`;
+    }).join("");
+    return `
+      <div class="tz-ask">
+        <header class="tz-ask__top">
+          ${
+            showBack
+              ? `<button type="button" class="tz-ask__back" id="planAskBack" aria-label="Zurück">←</button>`
+              : `<button type="button" class="tz-ask__back" id="planBackBtn" aria-label="Zurück">←</button>`
+          }
+          <div class="tz-ask__dots" role="navigation" aria-label="Schritte">${dots}</div>
+        </header>
+        <p class="tz-ask__meta">${ui.escapeHtml(askMetaLine())}</p>
+        <h2 class="tz-ask__title">${ui.escapeHtml(title)}</h2>
+        ${lead ? `<p class="tz-ask__lead">${ui.escapeHtml(lead)}</p>` : ""}
+        ${state.errorMsg ? `<p class="tz-ask__error">${ui.escapeHtml(state.errorMsg)}</p>` : ""}
+        ${isSharedGroupDevice() ? renderSharedHandoffStrip(ui) : ""}
+        <div class="tz-ask__body">${body}</div>
+      </div>`;
+  }
+
+  function renderAskStep1(ui) {
+    const rec = recommendedGoal();
+    const last = lastWorkedGoal();
+    const recTitle = rec ? topicCardTitle(rec) : "";
+    const lastTitle = last ? topicCardTitle(last) : "";
+    const showLast = last && (!rec || String(last.id) !== String(rec.id));
+    const cards = [];
+    if (rec) {
+      cards.push(`<button type="button" class="tz-ask__card${
+        String(state.whatGoalId) === String(rec.id) ? " is-selected" : ""
+      }" data-plan-path="empfohlen" data-what-goal="${ui.escapeHtml(String(rec.id))}">
+        <span class="tz-ask__card-title">Empfohlen: ${ui.escapeHtml(recTitle)}</span>
+        ${
+          state.nextStep?.reason
+            ? `<span class="tz-ask__card-reason">${ui.escapeHtml(state.nextStep.reason)}</span>`
+            : ""
+        }
+      </button>`);
+    }
+    if (showLast) {
+      cards.push(`<button type="button" class="tz-ask__card${
+        String(state.whatGoalId) === String(last.id) ? " is-selected" : ""
+      }" data-plan-path="weiter" data-what-goal="${ui.escapeHtml(String(last.id))}">
+        <span class="tz-ask__card-title">Weitermachen: ${ui.escapeHtml(lastTitle)}</span>
+      </button>`);
+    }
+    cards.push(`<button type="button" class="tz-ask__card${
+      state.pathChoice === "selbst" ? " is-selected" : ""
+    }" data-plan-path="selbst">
+      <span class="tz-ask__card-title">Selbst auswählen</span>
+    </button>`);
+    return renderAskChrome(ui, {
+      step: 1,
+      title: "Was übst du heute?",
+      lead: "",
+      body: `<div class="tz-ask__grid tz-ask__grid--paths">${cards.join("")}</div>
+        ${
+          state.otherChoiceHint
+            ? `<p class="tz-ask__lead">${ui.escapeHtml(state.otherChoiceHint)}</p>`
+            : ""
+        }`,
+      showBack: false
+    });
+  }
+
+  function renderAskSelfSelect(ui) {
+    const groups = [
+      { id: "aktuell", label: "Aktuelles Thema", open: true },
+      { id: "vorbereitung", label: "Vorbereitung Klassenarbeit", open: false },
+      { id: "wiederholung", label: "Wiederholung", open: false }
+    ];
+    const opts = state.whatGoalOptions || [];
+    const body = groups
+      .map((group) => {
+        const items = opts.filter((g) => (g.planGroup || "aktuell") === group.id);
+        if (!items.length) return "";
+        return `<details class="tz-ask__group"${group.open ? " open" : ""}>
+          <summary>${ui.escapeHtml(group.label)}</summary>
+          <div class="tz-ask__list">
+            ${items
+              .map((g) => {
+                const active = String(g.id) === String(state.whatGoalId);
+                return `<button type="button" class="tz-ask__choice${active ? " is-selected" : ""}" data-what-goal="${ui.escapeHtml(
+                  String(g.id)
+                )}" data-plan-path="selbst">${ui.escapeHtml(topicCardTitle(g))}</button>`;
+              })
+              .join("")}
+          </div>
+        </details>`;
+      })
+      .join("");
+    return renderAskChrome(ui, {
+      step: 1,
+      title: "Was übst du heute?",
+      lead: "Wähle ein Thema.",
+      body
+    });
+  }
+
+  function renderAskGroupGate(ui) {
+    const gc = state.groupContext;
+    if (isSharedGroupDevice() && !state.handoffUserId) {
+      const cards = groupMembers()
+        .slice(0, 6)
+        .map((m) =>
+          askCardHtml(ui, {
+            value: m.userId,
+            title: m.displayName || "Person",
+            attr: "data-plan-handoff",
+            active: false
+          })
+        )
+        .join("");
+      return renderAskChrome(ui, {
+        step: 1,
+        title: "Wer ist jetzt dran?",
+        lead: "",
+        body: `<div class="tz-ask__grid">${cards}</div>`,
+        showBack: false
+      });
+    }
+    if (gc?.enabled && gc.hasGroup && !groupRoleComplete()) {
+      const roles = gc.availableRoles || [];
+      const cards = roles
+        .slice(0, 6)
+        .map((role) =>
+          `<button type="button" class="tz-ask__card" data-plan-role-pick="${ui.escapeHtml(
+            String(role.id)
+          )}" data-claim="1"><span class="tz-ask__card-title">${ui.escapeHtml(role.name)}</span></button>`
+        )
+        .join("");
+      return renderAskChrome(ui, {
+        step: 1,
+        title: "Welche Rolle hast du?",
+        lead: "",
+        body: `<div class="tz-ask__grid">${cards}</div>`,
+        showBack: false
+      });
+    }
+    if (state.checkpoints.length > 1 && !state.selectedCheckpointId) {
+      const cards = state.checkpoints
+        .slice(0, 6)
+        .map((cp) =>
+          askCardHtml(ui, {
+            value: cp.id,
+            title: cp.title || cp.label,
+            attr: "data-plan-checkpoint",
+            active: false
+          })
+        )
+        .join("");
+      return renderAskChrome(ui, {
+        step: 1,
+        title: "Für welchen Nachweis?",
+        lead: "",
+        body: `<div class="tz-ask__grid">${cards}</div>`,
+        showBack: false
+      });
+    }
+    return "";
+  }
+
+  function renderAskStep2(ui) {
+    if (roleGoalRequired()) {
+      const opts = state.roleWasGoalOptions || [];
+      const cards = opts
+        .slice(0, 6)
+        .map((g) =>
+          askCardHtml(ui, {
+            value: g.id,
+            title: g.text,
+            attr: "data-role-goal",
+            active: String(g.id) === String(state.roleGoalId)
+          })
+        )
+        .join("");
+      return renderAskChrome(ui, {
+        step: 2,
+        title: "Was willst du heute können?",
+        lead: "",
+        body: `<div class="tz-ask__grid">${cards}</div>`
+      });
+    }
+    const recTier = state.nextStep?.tier;
+    if (!state.selectedLevel && recTier && String(state.nextStep?.goalId) === String(state.whatGoalId)) {
+      state.selectedLevel = recTier;
+      syncLevelGoalText();
+      refreshHowGoals();
+    }
+    const opts = wasZielTierOptions();
+    const cards = opts
+      .map((o) => {
+        const active = String(state.selectedLevel) === String(o.value);
+        const pill = levelLabel(o.value);
+        return `<button type="button" class="tz-ask__card${active ? " is-selected" : ""}" data-was-tier="${ui.escapeHtml(
+          o.value
+        )}">
+          <span class="tz-ask__pill tz-ask__pill--${ui.escapeHtml(o.value)}">${ui.escapeHtml(pill)}</span>
+          <span class="tz-ask__card-title">${ui.escapeHtml(o.label)}</span>
+        </button>`;
+      })
+      .join("");
+    return renderAskChrome(ui, {
+      step: 2,
+      title: "Was willst du heute können?",
+      lead: "",
+      body: cards
+        ? `<div class="tz-ask__grid">${cards}</div>`
+        : `<p class="tz-ask__lead">Für dieses Unterthema sind noch keine Was-Ziele hinterlegt.</p>`
+    });
+  }
+
+  function renderAskStep3(ui) {
+    const items = learnStrategyItems();
+    const visible = state.showAllLearn ? items : items.slice(0, 6);
+    const selected = state.startGoals[0] || "";
+    const selectedItem = items.find((it) => it.value === selected);
+    const cards = visible
+      .map((it) =>
+        askCardHtml(ui, {
+          value: it.value,
+          title: it.title,
+          attr: "data-start-goal",
+          active: it.value === selected
+        })
+      )
+      .join("");
+    const more =
+      !state.showAllLearn && items.length > 6
+        ? `<button type="button" class="tz-ask__more" id="planLearnMore">Mehr anzeigen</button>`
+        : "";
+    const long = selectedItem
+      ? `<p class="tz-ask__long">${ui.escapeHtml(selectedItem.long)}</p>`
+      : "";
+    return renderAskChrome(ui, {
+      step: 3,
+      title: "Wie lernst du heute?",
+      lead: "",
+      body: `<div class="tz-ask__grid">${cards}</div>${more}${long}`
+    });
+  }
+
+  function renderAskStep4(ui) {
+    const selected = state.workGoals[0] || "";
+    const cards = workAskTiles()
+      .map((it) =>
+        askCardHtml(ui, {
+          value: it.value,
+          title: it.title,
+          attr: "data-work-goal",
+          active: it.value === selected
+        })
+      )
+      .join("");
+    return renderAskChrome(ui, {
+      step: 4,
+      title: "Wie arbeitest du?",
+      lead: "",
+      body: `<div class="tz-ask__grid">${cards}</div>`
+    });
+  }
+
+  function renderAskStep5(ui) {
+    const dots = [1, 2, 3, 4, 5]
+      .map((n) => {
+        const active = Number(state.confidenceBefore) === n;
+        return `<button type="button" class="tz-ask__conf${active ? " is-selected" : ""}" data-confidence="${n}" aria-label="${n} von 5">${n}</button>`;
+      })
+      .join("");
+    const planBCards = planBAskTiles()
+      .map((it) =>
+        askCardHtml(ui, {
+          value: it.value,
+          title: it.title,
+          attr: "data-plan-b",
+          active: state.planBStrategies.includes(it.value)
+        })
+      )
+      .join("");
+    return renderAskChrome(ui, {
+      step: 5,
+      title: "Wie sicher bist du gerade?",
+      lead: "",
+      body: `<div class="tz-ask__conf-row">${dots}</div>
+        <details class="tz-ask__planb"${state.planBOpen ? " open" : ""} id="planBDetails">
+          <summary>Plan B, falls es hakt</summary>
+          <div class="tz-ask__grid">${planBCards}</div>
+        </details>
+        ${
+          state.confidenceBefore != null && state.planBOpen
+            ? `<button type="button" class="tz-ask__more" id="planStep5Continue">Weiter</button>`
+            : ""
+        }`
+    });
+  }
+
+  function renderAskSummary(ui) {
+    const learn = shortLearnTitle(state.startGoals[0] || "");
+    const work = shortWorkTitle(state.workGoals[0] || "");
+    const planB = state.planBStrategies[0]
+      ? planBTile(state.planBStrategies[0]).title
+      : "keiner";
+    const conf = Number(state.confidenceBefore) || 0;
+    const dots = [1, 2, 3, 4, 5]
+      .map((n) => `<span class="tz-ask__conf tz-ask__conf--mini${n <= conf ? " is-selected" : ""}">${n}</span>`)
+      .join("");
+    return renderAskChrome(ui, {
+      step: 6,
+      title: "Dein Tagesziel",
+      lead: "",
+      body: `<div class="tz-ask__summary">
+        <p class="tz-ask__kann">${ui.escapeHtml(state.levelGoalText || state.whatGoalText || "")}</p>
+        <p class="tz-ask__sumline"><span aria-hidden="true">◎</span> So lerne ich: ${ui.escapeHtml(learn || "–")}</p>
+        <p class="tz-ask__sumline"><span aria-hidden="true">▣</span> So arbeite ich: ${ui.escapeHtml(work || "–")}</p>
+        <p class="tz-ask__sumline"><span aria-hidden="true">↩</span> Plan B: ${ui.escapeHtml(planB)}</p>
+        <div class="tz-ask__conf-row tz-ask__conf-row--mini">${dots}</div>
+        <button type="button" class="today-app-btn tz-ask__go" id="planSubmitBtn" ${
+          state.submitting ? "disabled" : ""
+        }>${state.submitting ? "Speichern…" : "Los geht's"}</button>
+      </div>`
+    });
+  }
+
+  function renderAskWizard(ui) {
+    if (state.xpFlash) {
+      return `<div class="tz-ask tz-ask--flash"><p class="tz-ask__xp">+2 XP</p></div>`;
+    }
+    const gate = renderAskGroupGate(ui);
+    if (gate) return gate;
+    if (state.selfSelectOpen) return renderAskSelfSelect(ui);
+    if (state.activeStep <= 1) return renderAskStep1(ui);
+    if (state.activeStep === 2) return renderAskStep2(ui);
+    if (state.activeStep === 3) return renderAskStep3(ui);
+    if (state.activeStep === 4) return renderAskStep4(ui);
+    if (state.activeStep === 5) return renderAskStep5(ui);
+    return renderAskSummary(ui);
+  }
+
+  function scheduleAskAdvance(nextStep) {
+    clearTimeout(askAdvanceTimer);
+    askAdvanceTimer = setTimeout(() => {
+      state.selfSelectOpen = false;
+      state.activeStep = nextStep;
+      render();
+    }, ASK_ADVANCE_MS);
+  }
+
   function pickQuickTopic(id) {
     if (!id || String(id) === String(state.whatGoalId)) return;
     state.whatGoalId = id;
@@ -3178,50 +3682,21 @@
       )}
     </div>`;
 
-    const stepPopup = state.afterSaveOpen
-      ? ""
-      : state.handoffNotice
-        ? renderHandoffPopup(ui)
-        : state.activeStep >= 4
-        ? renderMissionPopup(ui, missionReady)
-        : state.activeStep === 1
-          ? renderStepPopup({
-              step: 1,
-              title: "Was möchte ich heute können?",
-              hint: state.groupContext?.hasGroup
-                ? isSharedGroupDevice()
-                  ? "Person → Rolle → Unterthema und Ich-kann-Satz."
-                  : "Rolle, dann Unterthema und Ich-kann-Satz."
-                : "Unterthema und Ich-kann-Satz für heute.",
-              body: `${whatBody}${sWhat ? wasZielBody : ""}`,
-              showBack: false
-            })
-          : state.activeStep === 2
-            ? renderStepPopup({
-                step: 2,
-                title: "Wie erreiche ich das?",
-                hint: "Eine Lernstrategie und eine Arbeitsweise. Plan B ist freiwillig.",
-                body: `${strategyBody}${workBody}${planBBody}`
-              })
-            : renderStepPopup({
-                step: 3,
-                title: "Wie sicher bin ich gerade?",
-                hint: "Wähle eine Stufe von 1 bis 5.",
-                body: confidenceBody
-              });
+    if (state.handoffNotice) {
+      root.innerHTML = `
+        <div class="plan-app plan-app--ask">
+          ${renderHandoffPopup(ui)}
+        </div>`;
+      portalPlanNextModal(root);
+      bindHandlers(root);
+      return;
+    }
 
     root.innerHTML = `
       <div class="plan-app plan-app--ask">
-        ${renderPlanHero(ui, dateLabel)}
         ${renderGroupContextBanner(ui)}
-        ${
-          state.editingEntryId
-            ? `<div class="logbuch-msg logbuch-msg-info">Du bearbeitest dein Tagesziel – beim Speichern gibt es kein zusätzliches XP.</div>`
-            : ""
-        }
-        ${renderSuggestionBanner(ui)}
+        ${renderAskWizard(ui)}
       </div>
-      ${stepPopup}
       ${renderAfterSaveModal()}`;
 
     portalPlanNextModal(root);
@@ -3308,8 +3783,8 @@
       const goal = btn.dataset.startGoal;
       state.startGoals = goal ? [goal] : [];
       syncStartGoalFromHowGoal();
-      syncRankedTiles(root, "[data-start-goal]", "startGoal", state.startGoals);
-      afterChoiceChange(root);
+      render();
+      scheduleAskAdvance(4);
     });
 
     bindChoiceChips(root, "[data-control-goal]", (btn) => {
@@ -3321,17 +3796,18 @@
     bindChoiceChips(root, "[data-plan-b]", (btn) => {
       const raw = btn.getAttribute("data-plan-b") || btn.dataset.planB;
       if (!raw) return;
-      toggleMulti(state.planBStrategies, raw, 3);
-      // Auswahl merken → Button „Weiter“ statt „Ohne Plan B weiter“
-      if (state.planBStrategies.length) state.planBAcknowledged = true;
-      afterChoiceChange(root);
+      state.planBStrategies = state.planBStrategies[0] === raw ? [] : [raw];
+      state.planBAcknowledged = true;
+      state.planBOpen = true;
+      render();
     });
 
     bindChoiceChips(root, "[data-confidence]", (btn) => {
       state.confidenceBefore = Number(btn.dataset.confidence);
       state.step3Skipped = false;
-      syncActiveStep();
+      state.planBAcknowledged = true;
       render();
+      if (!state.planBOpen) scheduleAskAdvance(6);
     });
   }
 
@@ -3340,9 +3816,9 @@
       btn.addEventListener("click", () => {
         const goal = btn.dataset.workGoal;
         if (!goal) return;
-        state.workGoals = state.workGoals[0] === goal ? [] : [goal];
-        syncRankedTiles(root, "[data-work-goal]", "workGoal", state.workGoals);
-        afterChoiceChange(root);
+        state.workGoals = [goal];
+        render();
+        scheduleAskAdvance(5);
       });
     });
   }
@@ -3557,8 +4033,11 @@
       btn.addEventListener("click", () => {
         const step = Number(btn.dataset.planOpen);
         if (!step) return;
-        if (step >= 2 && !step1Complete() && state.activeStep !== step) return;
-        if (step >= 3 && !step2Complete() && state.activeStep !== step) return;
+        if (step >= 2 && !whatStepComplete() && state.activeStep !== step) return;
+        if (step >= 3 && !wasZielStepComplete() && state.activeStep !== step) return;
+        if (step >= 4 && !strategyStepComplete() && state.activeStep !== step) return;
+        if (step >= 5 && !workStepComplete() && state.activeStep !== step) return;
+        if (step >= 6 && state.confidenceBefore == null && state.activeStep !== step) return;
         openStep(step);
       });
     });
@@ -3568,6 +4047,12 @@
     });
 
     scope.querySelector("#planAskBack")?.addEventListener("click", () => {
+      clearTimeout(askAdvanceTimer);
+      if (state.selfSelectOpen) {
+        state.selfSelectOpen = false;
+        render();
+        return;
+      }
       state.activeStep = Math.max(1, Number(state.activeStep) - 1);
       render();
     });
@@ -3584,6 +4069,7 @@
       render();
     });
     scope.querySelector("[data-plan-path='selbst']")?.addEventListener("click", () => {
+      if (scope.querySelector("[data-plan-path='selbst']")?.hasAttribute("data-what-goal")) return;
       state.pathChoice = "selbst";
       state.selfSelectOpen = true;
       render();
@@ -3597,10 +4083,6 @@
         recId && String(id) !== String(recId)
           ? "Du kannst auch etwas anderes wählen. Die Empfehlung bleibt nur ein Hinweis."
           : "";
-      if (String(id) === String(state.whatGoalId)) {
-        render();
-        return;
-      }
       state.whatGoalId = id;
       state.selectedLevel = null;
       state.levelGoalText = "";
@@ -3609,6 +4091,7 @@
       state.howGoalText = null;
       state.controlGoals = [];
       state.planBAcknowledged = false;
+      state.showAllLearn = false;
       syncLevelGoalText();
       if (state.nextStep?.tier && String(state.nextStep.goalId) === String(id)) {
         state.selectedLevel = state.nextStep.tier;
@@ -3619,17 +4102,16 @@
         ensureSilentLevel();
       }
       refreshHowGoals();
-      syncActiveStep();
       render();
+      scheduleAskAdvance(2);
     });
     bindChoiceChips(scope, "[data-role-goal]", (btn) => {
       const id = btn.getAttribute("data-role-goal");
       if (!id) return;
       state.roleGoalId = id;
       ensureSilentLevel();
-      if (wasZielStepComplete() && state.activeStep === 2) state.activeStep = 3;
-      else syncActiveStep();
       render();
+      scheduleAskAdvance(3);
     });
     bindChoiceChips(scope, "[data-was-tier]", (btn) => {
       state.selectedLevel = btn.dataset.wasTier;
@@ -3637,8 +4119,27 @@
       refreshHowGoals();
       state.startGoals = [];
       state.howGoalText = null;
-      if (step1Complete()) state.activeStep = 1;
       render();
+      scheduleAskAdvance(3);
+    });
+    bindChoiceChips(scope, "[data-plan-checkpoint]", async (btn) => {
+      const id = btn.getAttribute("data-plan-checkpoint");
+      if (!id) return;
+      state.selectedCheckpointId = id;
+      await loadContext();
+      render();
+    });
+    scope.querySelector("#planLearnMore")?.addEventListener("click", () => {
+      state.showAllLearn = true;
+      render();
+    });
+    scope.querySelector("#planStep5Continue")?.addEventListener("click", () => {
+      if (state.confidenceBefore == null) return;
+      state.activeStep = 6;
+      render();
+    });
+    scope.querySelector("#planBDetails")?.addEventListener("toggle", (ev) => {
+      state.planBOpen = !!ev.currentTarget.open;
     });
     scope.querySelector("#planWorkContinue")?.addEventListener("click", () => {
       if (!step2Complete()) return;
@@ -3723,15 +4224,15 @@
       return;
     }
     if (!state.startGoals.length) {
-      fail("Bitte wähle eine Lernstrategie.", 2);
+      fail("Bitte wähle eine Lernstrategie.", 3);
       return;
     }
     if (state.workGoals.length < 1) {
-      fail("Bitte wähle eine Arbeitsweise, zum Beispiel „Kein Handy“.", 2);
+      fail("Bitte wähle eine Arbeitsweise, zum Beispiel „Kein Handy“.", 4);
       return;
     }
     if (state.confidenceBefore == null) {
-      fail("Bitte wähle, wie sicher du gerade bist.", 3);
+      fail("Bitte wähle, wie sicher du gerade bist.", 5);
       return;
     }
     if (!state.planBAcknowledged) {
@@ -3843,6 +4344,15 @@
       state.handoffNotice = null;
       state.savedCityMap = data.cityMap || null;
       state.afterSaveOpen = false;
+      if (!isEdit) {
+        state.xpFlash = true;
+        render();
+        setTimeout(() => {
+          state.xpFlash = false;
+          goToTodayFromPlan();
+        }, 900);
+        return;
+      }
       goToTodayFromPlan();
     } catch (err) {
       console.error(err);
@@ -4128,6 +4638,12 @@
     state.activeStep = 1;
     state.step3Skipped = false;
     state.planBAcknowledged = false;
+    state.selfSelectOpen = false;
+    state.showAllLearn = false;
+    state.planBOpen = false;
+    state.xpFlash = false;
+    state.pathChoice = null;
+    state.otherChoiceHint = "";
     state.suggestion = null;
     state.suggestionApplied = false;
     state.afterSaveOpen = false;

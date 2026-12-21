@@ -7031,6 +7031,14 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
         );
         nextStep = buildNextStepForSubject(checksForStep, targetsForStep, activeSubject, date);
         lastWorked = await lastWorkedGoalForSubject(planningUserId, activeSubject);
+        if (lastWorked?.goalId) {
+          const currentIds = new Set(
+            (whatGoalOptions || [])
+              .filter((g) => (g.planGroup || "aktuell") === "aktuell")
+              .map((g) => String(g.id))
+          );
+          if (!currentIds.has(String(lastWorked.goalId))) lastWorked = null;
+        }
       } catch (stepErr) {
         console.error("⚠️ naechsterSchritt in plan-context:", stepErr);
       }
@@ -8175,7 +8183,7 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
         le.confidence_before, le.created_at,
         le.checkpoint_title, le.what_goal_id, le.what_goal_text, le.how_goal_text, le.details_text,
         le.selected_level, le.level_goal_text, le.plan_b_strategy_text,
-        le.role_goal_text, le.role_goal_role_name,
+        le.work_goals, le.role_goal_text, le.role_goal_role_name,
         COALESCE(le.entry_kind, 'lesson') AS entry_kind,
         lc.id AS check_id,
         lc.on_track AS check_on_track,
@@ -8225,6 +8233,18 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
         selected_level: row.selected_level,
         level_goal_text: row.level_goal_text || null,
         plan_b_strategy_text: row.plan_b_strategy_text || null,
+        work_goals: Array.isArray(row.work_goals)
+          ? row.work_goals
+          : typeof row.work_goals === "string"
+            ? (() => {
+                try {
+                  const parsed = JSON.parse(row.work_goals);
+                  return Array.isArray(parsed) ? parsed : [];
+                } catch (_) {
+                  return [];
+                }
+              })()
+            : [],
         role_goal_text: row.role_goal_text || null,
         role_goal_role_name: row.role_goal_role_name || null,
         level_label: row.selected_level

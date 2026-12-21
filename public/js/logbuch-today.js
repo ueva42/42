@@ -342,10 +342,10 @@
 
   function targetNoteLine(hint) {
     if (!hint) return "";
-    if (hint.done) return `Zielnote ${hint.targetGradeLabel} · Mindestweg geschafft`;
-    if (hint.next?.tierLabel) return `Zielnote ${hint.targetGradeLabel} · übe ${hint.next.tierLabel}`;
-    if (hint.summary) return `Zielnote ${hint.targetGradeLabel} · ${hint.summary}`;
-    return hint.targetGradeLabel ? `Zielnote ${hint.targetGradeLabel}` : "";
+    if (hint.done) return `Ziel Note ${hint.targetGradeLabel} · Mindestweg geschafft`;
+    if (hint.next?.tierLabel) return `Ziel Note ${hint.targetGradeLabel} · jetzt ${hint.next.tierLabel}`;
+    if (hint.summary) return `Ziel Note ${hint.targetGradeLabel} · ${hint.summary}`;
+    return hint.targetGradeLabel ? `Ziel Note ${hint.targetGradeLabel}` : "";
   }
 
   function fachKachel(subject) {
@@ -963,10 +963,7 @@
     if (!entry?.cityMap) return "";
     const ui = UI();
     const label = ui.escapeHtml(cityMapButtonText(entry.cityMap));
-    if (entry.cityMap.url) {
-      return `<a class="today-app-btn today-city-map" href="${ui.escapeHtml(entry.cityMap.url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-    }
-    return `<button type="button" class="today-app-btn today-city-map" disabled>${label}</button><p class="today-block-muted">Zielnote setzen</p>`;
+    return `<a class="today-app-btn today-app-btn--ghost today-city-map" href="https://streetsoflogic.de/trainingscenter/" target="_blank" rel="noopener noreferrer">${label}</a>`;
   }
 
   function trainingUrlForEntry(entry) {
@@ -976,11 +973,50 @@
     return "https://streetsoflogic.de/trainingscenter/";
   }
 
+  function shortHowTitle(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return "";
+    const map = {
+      "Ich schaue mir zuerst ein Beispiel an.": "Beispiel ansehen",
+      "Ich schaue mir zuerst eine Beispielaufgabe an.": "Beispiel ansehen",
+      "Ich löse erst mit Hilfe und danach alleine.": "Erst mit Hilfe, dann allein",
+      "Ich suche gezielt meine Fehler.": "Fehler suchen",
+      "Ich vergleiche meinen Lösungsweg mit der Musterlösung.": "Mit Musterlösung vergleichen",
+      "Ich mache eine Probe oder kontrolliere rückwärts.": "Probe machen",
+      "Ich teile die Aufgabe in kleine Schritte.": "In kleine Schritte zerlegen",
+      "Ich markiere gegeben und gesucht.": "Gegeben/gesucht markieren"
+    };
+    return map[raw] || raw;
+  }
+
+  function shortWorkTitle(goal) {
+    const map = {
+      "Konzentriert arbeiten": "Konzentriert",
+      "Hilfe holen wenn nötig": "Hilfe gezielt nutzen"
+    };
+    return map[goal] || goal;
+  }
+
+  function workCardStrategyLine(entry) {
+    const kann = String(entry.level_goal_text || entry.what_goal_text || "").trim();
+    const how = String(entry.how_goal_text || "").trim();
+    const howOk = how && how !== kann && how !== String(entry.what_goal_text || "").trim();
+    const learn = howOk ? shortHowTitle(how) : "";
+    const work = (Array.isArray(entry.work_goals) ? entry.work_goals : [])
+      .map(shortWorkTitle)
+      .filter(Boolean)
+      .join(", ");
+    const parts = [];
+    if (learn) parts.push(learn);
+    if (work) parts.push(work);
+    return parts.join(" · ") || "wie geplant";
+  }
+
   function renderWorkCard(entry, editable) {
     if (!entry || entry.hasReflection) return "";
     const ui = UI();
     const goal = entry.level_goal_text || entry.what_goal_text || entry.goal || "Dein Tagesziel";
-    const strategy = entry.how_goal_text || entry.plan_b_strategy_text || "Strategie wie geplant";
+    const strategy = workCardStrategyLine(entry);
     const url = trainingUrlForEntry(entry);
     const reflectQ = new URLSearchParams({ entryId: entry.id }).toString();
     return `
@@ -988,12 +1024,14 @@
         <p class="today-overview-hero__eyebrow">Arbeitskarte</p>
         <h3>${ui.escapeHtml(goal)}</h3>
         <p>Strategie: ${ui.escapeHtml(strategy)}</p>
-        <a class="today-app-btn" href="${ui.escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>
-        ${
-          editable
-            ? `<button type="button" class="today-app-btn today-app-btn--ghost" data-nav="reflect" data-query="${ui.escapeHtml(reflectQ)}">Fertig für heute? Tagesabschluss</button>`
-            : ""
-        }
+        <div class="today-work-card__actions">
+          <a class="today-app-btn" href="${ui.escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>
+          ${
+            editable
+              ? `<button type="button" class="today-app-btn today-app-btn--ghost" data-nav="reflect" data-query="${ui.escapeHtml(reflectQ)}">Fertig für heute? Tagesabschluss</button>`
+              : ""
+          }
+        </div>
       </article>`;
   }
 
