@@ -30,7 +30,7 @@
   <script src="/pwa-init.js" defer></script>
   <title>Streets of Logic – XP Edition</title>
 
-  <link rel="stylesheet" href="/css/glas-look.css?v=15">
+  <link rel="stylesheet" href="/css/glas-look.css?v=17">
 
   <style>
 /* ============================================
@@ -305,7 +305,7 @@ body.student-app .mobile-header {
   line-height: 1.1;
   cursor: pointer;
   min-width: 0;
-  flex-shrink: 0;
+  flex-shrink: 1;
 }
 
 .student-topnav {
@@ -2964,6 +2964,8 @@ body.student-app .card.section:not(#hub-section) {
   backdrop-filter: blur(10px);
   padding: 18px 20px 22px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32);
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .student-screen--orange { --accent: #ff8a1f; --accent-soft: rgba(255, 138, 31, 0.22); --accent-glow: rgba(255, 138, 31, 0.45); }
@@ -6204,6 +6206,20 @@ body.student-app .card.section > h2 {
   }
   body.student-app .student-topbar-logout {
     display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .student-topbar-inner {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .student-topbar-title {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+  .student-topbar-sub {
+    letter-spacing: 0.16em;
   }
 }
 
@@ -15232,7 +15248,7 @@ button.today-city-map {
   #levelplan-section .lp-pensum { order: 3; margin-right: 0; }
 }
   </style>
-  <link rel="stylesheet" href="/css/glas-look.css?v=15">
+  <link rel="stylesheet" href="/css/glas-look.css?v=17">
 </head>
 
 <body class="student-app">
@@ -15716,28 +15732,29 @@ button.today-city-map {
 <script src="/js/freedom-ranks.js?v=3"></script>
 <script src="/js/student-feature-modules.js?v=2"></script>
 <script src="/js/logbuch-constants.js?v=12"></script>
+<script src="/js/logbuch-recommend.js?v=2"></script>
 <script src="/js/logbuch-date.js?v=1"></script>
 <script src="/js/logbuch-strategies.js?v=3"></script>
 <script src="/js/logbuch-ui.js?v=2"></script>
 <script src="/js/logbuch-coach.js?v=10"></script>
-<script src="/js/logbuch-hub.js?v=63"></script>
+<script src="/js/logbuch-hub.js?v=65"></script>
 <script src="/js/logbuch-visuals.js?v=26"></script>
 <script src="/js/logbuch-reminders.js?v=6"></script>
 <script src="/js/logbuch-group-invites.js?v=4"></script>
 <script src="/js/logbuch-swipe.js"></script>
 <script src="/js/spielfeld.js?v=4"></script>
 <script src="/js/student-router.js?v=17"></script>
-<script src="/js/logbuch-plan.js?v=69"></script>
-<script src="/js/logbuch-check.js?v=18"></script>
-<script src="/js/logbuch-reflect.js?v=16"></script>
-<script src="/js/logbuch-today.js?v=62"></script>
+<script src="/js/logbuch-plan.js?v=72"></script>
+<script src="/js/logbuch-check.js?v=19"></script>
+<script src="/js/logbuch-reflect.js?v=18"></script>
+<script src="/js/logbuch-today.js?v=66"></script>
 <script src="/js/logbuch-ueben.js?v=9"></script>
 <script src="/js/logbuch-week.js?v=13"></script>
 <script type="module" src="/js/levelplan-route.js?v=3"></script>
-<script src="/js/logbuch-levelplan.js?v=53"></script>
+<script src="/js/logbuch-levelplan.js?v=55"></script>
 <script src="/js/logbuch-start-briefing.js?v=4"></script>
 <script src="/js/logbuch-taktik-deck.js?v=7"></script>
-<script src="/js/logbuch-zielsetzung.js?v=41"></script>
+<script src="/js/logbuch-zielsetzung.js?v=43"></script>
 <script src="/js/logbuch-checkpoint-plan.js?v=16"></script>
 <script src="/js/logbuch-materialschrank.js?v=9"></script>
 <script src="/js/logbuch-homework.js?v=6"></script>

@@ -1446,7 +1446,24 @@ async function fetchPreviousPlanSuggestion(studentId, subject, beforeDate) {
 async function enrichPlanEntryForStudent(studentId, entry, date) {
   if (!entry) return null;
   const canEdit = await planEntryCanEdit(studentId, entry, date);
-  return { ...entry, canEdit };
+  const refl = await pool.query(
+    `SELECT id FROM log_reflections WHERE log_entry_id = $1 LIMIT 1`,
+    [entry.id]
+  );
+  let workGoals = entry.work_goals;
+  if (typeof workGoals === "string") {
+    try {
+      workGoals = JSON.parse(workGoals);
+    } catch (_) {
+      workGoals = [];
+    }
+  }
+  return {
+    ...entry,
+    work_goals: Array.isArray(workGoals) ? workGoals : [],
+    canEdit,
+    hasReflection: refl.rows.length > 0
+  };
 }
 
 async function logEntryIsTodayForStudent(studentId, logEntryId) {
@@ -2282,7 +2299,12 @@ function weekdayFromIsoDate(dateStr) {
 
 function mapPlannedWorkFromEntry(row, extra = {}) {
   const whatGoalText = extra.whatGoalText || row.what_goal_text || null;
-  const howGoalText = row.how_goal_text || row.goal || null;
+  const rawHow = row.how_goal_text || null;
+  const kann = row.level_goal_text || null;
+  const howLooksLikeKann =
+    rawHow &&
+    ((kann && rawHow === kann) || (whatGoalText && rawHow === whatGoalText));
+  const howGoalText = howLooksLikeKann ? null : rawHow;
   return {
     whatGoalId: row.what_goal_id || null,
     whatGoalText,
@@ -2293,6 +2315,18 @@ function mapPlannedWorkFromEntry(row, extra = {}) {
     selectedLevel: row.selected_level || null,
     levelGoalText: row.level_goal_text || null,
     planB: row.plan_b_strategy_text || null,
+    workGoals: Array.isArray(row.work_goals)
+      ? row.work_goals
+      : typeof row.work_goals === "string"
+        ? (() => {
+            try {
+              const parsed = JSON.parse(row.work_goals);
+              return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+              return [];
+            }
+          })()
+        : [],
     levelLabel: row.selected_level
       ? ACTIVE_LEVEL_LABELS[row.selected_level] ||
         LEVEL_CHECK_TIER_LABELS[row.selected_level] ||
@@ -6540,6 +6574,7 @@ async function loadLogEntryForSharedActor(actorId, entryId) {
       le.id, le.user_id, le.school_id, le.date, le.timeslot, le.subject, le.goal,
       le.what_goal_id, le.what_goal_text, le.how_goal_text, le.details_text,
       le.selected_level, le.level_goal_text, le.confidence_before,
+      le.plan_b_strategy_text, le.work_goals, le.strategy,
       le.role_goal_text, le.role_goal_role_name, le.created_at,
       COALESCE(le.entry_kind, 'lesson') AS entry_kind,
       lc.selected_strategy_name AS check_strategy_name
@@ -6642,13 +6677,40 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
     const timetableSubjects = timetableSubjectsFromRows(timetable);
     const lockedSubject = isPractice ? null : timetableSubjectForSlot(timetable, timeslot);
     const subjectLocked = !!lockedSubject;
+    let classChecks = [];
+    let classTargetsByCheck = {};
+    let nextStepsBySubject = {};
+    let hasGoalsBySubject = {};
+    if (classId) {
+      try {
+        classChecks = await getLevelChecksForClass(classId, schoolId, planningUserId);
+        classTargetsByCheck = await fetchTargetGradesByCheck(
+          planningUserId,
+          classChecks.map((c) => c.id)
+        );
+        nextStepsBySubject = buildNextStepsBySubject(classChecks, classTargetsByCheck, date);
+        for (const subject of LOG_SUBJECTS) {
+          hasGoalsBySubject[subject] = subjectHasLearningGoals(classChecks, subject);
+        }
+      } catch (hintErr) {
+        console.error("⚠️ nextSteps in plan-context:", hintErr);
+      }
+    }
+    const primarySubject =
+      LOG_SUBJECTS.find((subject) => {
+        const rec = nextStepsBySubject[subject];
+        return hasGoalsBySubject[subject] && rec && !rec.done;
+      }) || null;
     let suggestedSubject = null;
     if (lockedSubject) {
       suggestedSubject = lockedSubject;
     } else if (subjectQuery && LOG_SUBJECTS.includes(subjectQuery)) {
       suggestedSubject = subjectQuery;
+    } else if (primarySubject) {
+      suggestedSubject = primarySubject;
     } else if (!isPractice && timetableSubjects.length) {
-      suggestedSubject = timetableSubjects[0];
+      suggestedSubject =
+        timetableSubjects.find((subject) => hasGoalsBySubject[subject]) || timetableSubjects[0];
     }
 
     const socialUnlock = await getSocialFormUnlock(studentId, schoolId);
@@ -7024,11 +7086,15 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
     let lastWorked = null;
     if (classId && activeSubject) {
       try {
-        const checksForStep = await getLevelChecksForClass(classId, schoolId, planningUserId);
-        const targetsForStep = await fetchTargetGradesByCheck(
-          planningUserId,
-          checksForStep.map((c) => c.id)
-        );
+        const checksForStep = classChecks.length
+          ? classChecks
+          : await getLevelChecksForClass(classId, schoolId, planningUserId);
+        const targetsForStep = classChecks.length
+          ? classTargetsByCheck
+          : await fetchTargetGradesByCheck(
+              planningUserId,
+              checksForStep.map((c) => c.id)
+            );
         nextStep = buildNextStepForSubject(checksForStep, targetsForStep, activeSubject, date);
         lastWorked = await lastWorkedGoalForSubject(planningUserId, activeSubject);
         if (lastWorked?.goalId) {
@@ -7077,7 +7143,9 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
       planningUserId,
       hasLearningGoals: (whatGoalOptions || []).some((g) => g.source !== "group_role"),
       nextStep,
-      lastWorked
+      lastWorked,
+      nextStepsBySubject,
+      hasGoalsBySubject
     });
   } catch (err) {
     console.error("❌ /api/student/log/plan-context:", err);
@@ -8784,6 +8852,7 @@ app.get("/api/student/log/check-context", isStudent, async (req, res) => {
         id, date, timeslot, subject, goal,
         what_goal_id, what_goal_text, how_goal_text, details_text,
         selected_level, level_goal_text, plan_b_strategy_text,
+        work_goals, strategy,
         role_goal_id, role_goal_text, role_goal_role_name,
         created_at
       FROM log_entries

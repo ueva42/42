@@ -224,6 +224,34 @@
     state.submitting = false;
   }
 
+  async function hydratePlanFields(entry) {
+    if (!entry?.id) return entry;
+    const needsPlanB = !entry.plan_b_strategy_text;
+    const needsWork = !window.LogbuchRecommend?.workStyle(entry);
+    const needsHow = !window.LogbuchRecommend?.learnStrategy(entry);
+    if (!needsPlanB && !needsWork && !needsHow) return entry;
+    try {
+      const date = String(entry.date || "").slice(0, 10);
+      const res = await fetch(`/api/student/log/today?date=${encodeURIComponent(date)}`, {
+        cache: "no-store"
+      });
+      if (!res.ok) return entry;
+      const data = await res.json();
+      const match = (data.entries || []).find((row) => String(row.id) === String(entry.id));
+      if (!match) return entry;
+      return {
+        ...entry,
+        how_goal_text: entry.how_goal_text || match.how_goal_text || null,
+        plan_b_strategy_text: entry.plan_b_strategy_text || match.plan_b_strategy_text || null,
+        work_goals: entry.work_goals || match.work_goals || [],
+        level_goal_text: entry.level_goal_text || match.level_goal_text || null,
+        what_goal_text: entry.what_goal_text || match.what_goal_text || null
+      };
+    } catch (_) {
+      return entry;
+    }
+  }
+
   async function loadReflectEntry(entryId) {
     const res = await fetch(
       `/api/student/log/reflect-context?entryId=${encodeURIComponent(entryId)}`
@@ -235,7 +263,7 @@
       return false;
     }
     state.entryId = entryId;
-    state.entry = data.entry;
+    state.entry = await hydratePlanFields(data.entry);
     if (data.entry?.isPractice || data.entry?.entry_kind === "practice") {
       state.practice = true;
     }
@@ -509,8 +537,10 @@
         : []),
       ["Level", levelLabel(entry.selected_level, entry)],
       ["Fachliches Ziel", entry.level_goal_text || "–"],
-      ["Mein Weg zum Ziel", entry.how_goal_text || entry.goal || "–"],
-      ["Plan B", entry.plan_b_strategy_text || "–"]
+      ["Lernstrategie", window.LogbuchRecommend?.learnStrategy(entry) || "–"],
+      ["Arbeitsweise", window.LogbuchRecommend?.workStyle(entry) || "–"],
+      ["Mein Weg zum Ziel", window.LogbuchRecommend?.pathText(entry) || "–"],
+      ["Plan B", window.LogbuchRecommend?.planB(entry) || entry.plan_b_strategy_text || "–"]
     ];
     return `
       <div class="mission-facts">
@@ -539,12 +569,10 @@
           }
           <p><strong>Level:</strong><br>${ui.escapeHtml(levelLabel(entry.selected_level, entry))}</p>
           <p><strong>Fachliches Ziel:</strong><br>${ui.escapeHtml(entry.level_goal_text || "–")}</p>
-          <p><strong>Mein Weg zum Ziel:</strong><br>${ui.escapeHtml(entry.how_goal_text || entry.goal || "–")}</p>
-          ${
-            entry.plan_b_strategy_text
-              ? `<p><strong>Plan B, wenn ich hänge:</strong><br>${ui.escapeHtml(entry.plan_b_strategy_text)}</p>`
-              : ""
-          }
+          <p><strong>Lernstrategie:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.learnStrategy(entry) || "–")}</p>
+          <p><strong>Arbeitsweise:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.workStyle(entry) || "–")}</p>
+          <p><strong>Mein Weg zum Ziel:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.pathText(entry) || "–")}</p>
+          <p><strong>Plan B, wenn ich hänge:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.planB(entry) || entry.plan_b_strategy_text || "–")}</p>
         </div>
       </section>`;
   }

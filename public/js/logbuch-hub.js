@@ -135,10 +135,49 @@
     );
   }
 
+  function recFor(subject) {
+    return window.LogbuchRecommend?.recForSubject(state.nextStepsBySubject, subject) || null;
+  }
+
+  function subjectHasGoals(subject) {
+    return window.LogbuchRecommend
+      ? window.LogbuchRecommend.hasGoals(state.hasGoalsBySubject, subject)
+      : state.hasGoalsBySubject?.[subject] !== false;
+  }
+
+  function primaryLearning() {
+    return (
+      window.LogbuchRecommend?.primaryRec(state.nextStepsBySubject, state.hasGoalsBySubject) || null
+    );
+  }
+
+  function openDayGoal(blocks) {
+    for (const block of visibleBlocks(blocks)) {
+      const entry = block.entry;
+      const subject = entry?.subject || block.slot?.subject;
+      if (!entry || entry.hasReflection) continue;
+      if (!subjectHasGoals(subject)) continue;
+      return { block, entry, subject };
+    }
+    return null;
+  }
+
+  function slotForSubject(blocks, subject) {
+    return (
+      visibleBlocks(blocks).find(
+        (block) => String(block.entry?.subject || block.slot?.subject || "") === String(subject)
+      ) || null
+    );
+  }
+
   function computeNextStep(blocks, date) {
     const visible = visibleBlocks(blocks);
+    const rec = primaryLearning();
+    const recText = window.LogbuchRecommend?.recLabel(rec) || "";
+    const recSubject = rec?.subject || "";
+    const openGoal = openDayGoal(blocks);
 
-    if (visible.length === 0) {
+    if (visible.length === 0 && !recText) {
       return {
         label: "Heute starten",
         hint: "Schau, was heute ansteht.",
@@ -147,49 +186,52 @@
       };
     }
 
-    for (const block of visible) {
-      const slot = block.slot || {};
-      const entry = block.entry;
-      const subject = entry?.subject || slot.subject || "Stunde";
-
-      if (!entry) {
-        const hasGoals = state.hasGoalsBySubject?.[subject];
-        if (hasGoals === false) continue;
-        const params = new URLSearchParams({ date: date || todayIso() });
-        if (slot.subject) params.set("subject", slot.subject);
-        if (slot.timeslot) params.set("timeslot", slot.timeslot);
-        const rec = state.nextStepsBySubject?.[subject];
-        return {
-          label: "Tagesziel setzen",
-          hint: rec?.reason
-            ? `${subject} – ${rec.reason}`
-            : `${subject} – lege dein Tagesziel fest.`,
-          section: "plan",
-          query: params
-        };
+    if (recText && recSubject) {
+      const slotBlock = slotForSubject(blocks, recSubject);
+      const params = new URLSearchParams({ date: date || todayIso() });
+      params.set("subject", recSubject);
+      let section = "plan";
+      if (slotBlock && !slotBlock.entry) {
+        if (slotBlock.slot?.timeslot) params.set("timeslot", slotBlock.slot.timeslot);
+      } else if (slotBlock?.entry && !slotBlock.entry.hasReflection) {
+        section = "today";
+      } else {
+        params.set("practice", "1");
       }
-
-      const needsMidCheck =
-        (typeof block.needsMidCheck === "boolean" ? block.needsMidCheck : null) ??
-        (typeof entry.needsMidCheck === "boolean" ? entry.needsMidCheck : false);
-
-      if (needsMidCheck && !entry.hasCheck) {
-        return {
-          label: "Zwischen-Check starten",
-          hint: `${subject} – wie läuft's gerade?`,
-          section: "check",
-          query: new URLSearchParams({ entryId: entry.id })
-        };
+      let hint = rec?.reason
+        ? `${recSubject} – ${rec.reason}`
+        : `${recSubject} – übe als Nächstes ${recText}.`;
+      if (openGoal && openGoal.subject !== recSubject) {
+        hint += ` Das offene Tagesziel in ${openGoal.subject} kannst du noch abschließen.`;
+      } else if (openGoal && openGoal.subject === recSubject) {
+        hint = `${recSubject} – Tagesziel ist gesetzt. Übe weiter: ${recText}.`;
       }
+      return {
+        label: recText,
+        hint,
+        section,
+        query: section === "plan" ? params : null,
+        subject: recSubject
+      };
+    }
 
-      if (!entry.hasReflection) {
-        return {
-          label: "Weiterarbeiten",
-          hint: `${subject} – Training starten oder später abschließen.`,
-          section: "today",
-          query: null
-        };
-      }
+    if (openGoal) {
+      return {
+        label: "Offenes Tagesziel abschließen",
+        hint: `${openGoal.subject} – das gesetzte Tagesziel ist noch offen.`,
+        section: "today",
+        query: null,
+        subject: openGoal.subject
+      };
+    }
+
+    if (visible.length === 0) {
+      return {
+        label: "Heute starten",
+        hint: "Schau, was heute ansteht.",
+        section: "today",
+        query: null
+      };
     }
 
     return {
@@ -214,7 +256,9 @@
     let n = 0;
     for (const block of visibleBlocks(blocks)) {
       const entry = block.entry;
+      const subject = entry?.subject || block.slot?.subject;
       if (!entry) {
+        if (!subjectHasGoals(subject)) continue;
         n += 1;
         continue;
       }
@@ -298,6 +342,7 @@
   }
 
   function nextStepSubject(step) {
+    if (step?.subject) return step.subject;
     const hint = String(step?.hint || "");
     const cut = hint.split(" – ")[0];
     if (cut && cut !== hint) return cut;

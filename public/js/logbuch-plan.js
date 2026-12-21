@@ -96,6 +96,8 @@
     suggestion: null,
     suggestionApplied: false,
     nextStep: null,
+    nextStepsBySubject: {},
+    hasGoalsBySubject: {},
     lastWorked: null,
     hasLearningGoals: true,
     pathChoice: null,
@@ -1805,6 +1807,24 @@
 
   function renderReadonlyHero(ui, dateLabel, entry) {
     const chips = [dateLabel, entry.timeslot, entry.subject].filter(Boolean);
+    const today = window.LogbuchDate?.berlinTodayIso?.() || "";
+    const entryDate = String(entry?.date || state.date || "").slice(0, 10);
+    const closed = !!(
+      entry?.hasReflection ||
+      entry?.has_reflection ||
+      (entry?.canEdit === false && today && entryDate === today)
+    );
+    const locked = entry?.canEdit === false;
+    const eyebrow = closed
+      ? "Abgeschlossen · nur Ansicht"
+      : locked
+        ? "Nur Ansicht"
+        : "Tagesziel gesetzt";
+    const meta = closed
+      ? "Nach dem Tagesabschluss festgehalten – nicht mehr änderbar."
+      : locked
+        ? "Dieses Tagesziel kann gerade nicht geändert werden."
+        : "Gespeichert – du kannst heute noch daran arbeiten.";
     return `
       <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan" data-kachel="zielsetzung">
         <span class="hub-tile-photo" aria-hidden="true"></span>
@@ -1813,9 +1833,9 @@
             <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
           </div>
           <div class="plan-app-hero__copy">
-            <p class="plan-app-hero__eyebrow">Abgeschlossen · nur Ansicht</p>
+            <p class="plan-app-hero__eyebrow">${eyebrow}</p>
             <h2 class="plan-app-hero__title">${state.practice ? "Dein Übungsziel" : "Dein Tagesziel"}</h2>
-            <p class="plan-app-hero__meta">Nach dem Tagesabschluss festgehalten – nicht mehr änderbar.</p>
+            <p class="plan-app-hero__meta">${meta}</p>
             ${
               chips.length
                 ? `<div class="plan-app-hero__chips">${chips
@@ -1830,14 +1850,14 @@
 
   function renderExistingEntry(ui, dateLabel) {
     const e = state.existingEntry;
-    const workGoals = Array.isArray(e.work_goals) ? e.work_goals : [];
+    const rec = window.LogbuchRecommend;
+    const workGoals = rec?.parseList ? rec.parseList(e.work_goals) : Array.isArray(e.work_goals) ? e.work_goals : [];
     const workTitles = workGoals.map((g) => arbeitTile(g).title);
-    const planBTitles = overviewTitles(e.plan_b_strategy_text, PLAN_B_ALL(), planBTile);
-    const controlAllowed = allControlTiles().map((t) => t.value);
-    const controlTitles = overviewTitles(e.strategy, controlAllowed, (value) => {
-      const tile = allControlTiles().find((t) => t.value === value);
-      return tile || { title: controlLabel(value) };
-    });
+    const planBRaw = e.plan_b_strategy_text || "";
+    const planBTitles = overviewTitles(planBRaw, PLAN_B_ALL(), planBTile);
+    const planBShown = planBTitles.length ? planBTitles : planBRaw ? [planBRaw] : [];
+    const learn = rec?.learnStrategy ? rec.learnStrategy(e) : "";
+    const learnTitle = learn ? shortLearnTitle(learn) : "";
     const details = String(e.details_text || e.freitext || "").trim();
     const mission = e.level_goal_text || "";
 
@@ -1871,9 +1891,9 @@
       .join("");
 
     const pathTiles = [
-      overviewTileHtml(ui, { label: "Arbeit", chips: workTitles, accent: "#f2c400" }),
-      overviewTileHtml(ui, { label: "Kontrolle", chips: controlTitles, accent: "#f2c400" }),
-      overviewTileHtml(ui, { label: "Plan B", chips: planBTitles, accent: "#f59e0b" }),
+      overviewTileHtml(ui, { label: "Lernstrategie", value: learnTitle, accent: "#f2c400" }),
+      overviewTileHtml(ui, { label: "Arbeitsweise", chips: workTitles, accent: "#f2c400" }),
+      overviewTileHtml(ui, { label: "Plan B", chips: planBShown, accent: "#f59e0b" }),
       overviewTileHtml(ui, {
         label: "Sozialform",
         value: e.social_form ? labelForSocialForm(e.social_form) : "",
@@ -1888,9 +1908,15 @@
       .filter(Boolean)
       .join("");
 
+    const recLine = learningRecLine();
     return `
       <div class="plan-overview">
         ${renderReadonlyHero(ui, dateLabel, e)}
+        ${
+          recLine
+            ? `<p class="plan-app-hero__meta">Nächster Lernschritt: ${ui.escapeHtml(recLine)}</p>`
+            : ""
+        }
         ${
           mission
             ? `<article class="plan-overview-mission">
@@ -2295,9 +2321,23 @@
       </div>`;
   }
 
+  function primaryLearning() {
+    return (
+      window.LogbuchRecommend?.primaryRec(state.nextStepsBySubject, state.hasGoalsBySubject) || null
+    );
+  }
+
+  function learningRecLine() {
+    return window.LogbuchRecommend?.recLine(primaryLearning()) || "";
+  }
+
   function recommendedGoal() {
-    const step = state.nextStep;
-    if (!step?.goalId) return null;
+    const primary = primaryLearning();
+    const step =
+      primary && String(primary.subject || "") === String(state.subject || "")
+        ? primary
+        : state.nextStep;
+    if (!step?.goalId || step.done) return null;
     return (state.whatGoalOptions || []).find((g) => String(g.id) === String(step.goalId)) || null;
   }
 
@@ -2347,7 +2387,11 @@
           rec
             ? `<button type="button" class="pq-opt${recActive ? " is-active" : ""}" data-plan-path="empfohlen" data-what-goal="${ui.escapeHtml(String(rec.id))}">
                 <span class="pq-opt__mark" aria-hidden="true">✓</span>
-                <span><strong>Empfohlen:</strong> ${ui.escapeHtml(rec.text)}<br><small>${ui.escapeHtml(state.nextStep?.reason || "")}</small></span>
+                <span><strong>Empfohlen:</strong> ${ui.escapeHtml(rec.text)}<br><small>${ui.escapeHtml(
+                  (primaryLearning()?.subject === state.subject
+                    ? primaryLearning()?.reason
+                    : state.nextStep?.reason) || ""
+                )}</small></span>
               </button>`
             : ""
         }
@@ -3176,8 +3220,14 @@
       }" data-plan-path="empfohlen" data-what-goal="${ui.escapeHtml(String(rec.id))}">
         <span class="tz-ask__card-title">Empfohlen: ${ui.escapeHtml(recTitle)}</span>
         ${
-          state.nextStep?.reason
-            ? `<span class="tz-ask__card-reason">${ui.escapeHtml(state.nextStep.reason)}</span>`
+          (recommendedGoal() && (primaryLearning()?.subject === state.subject
+            ? primaryLearning()?.reason
+            : state.nextStep?.reason))
+            ? `<span class="tz-ask__card-reason">${ui.escapeHtml(
+                primaryLearning()?.subject === state.subject
+                  ? primaryLearning()?.reason || ""
+                  : state.nextStep?.reason || ""
+              )}</span>`
             : ""
         }
       </button>`);
@@ -3194,10 +3244,11 @@
     }" data-plan-path="selbst">
       <span class="tz-ask__card-title">Selbst auswählen</span>
     </button>`);
+    const recLine = learningRecLine();
     return renderAskChrome(ui, {
       step: 1,
       title: "Was übst du heute?",
-      lead: "",
+      lead: recLine ? `Nächster Lernschritt: ${recLine}` : "",
       body: `<div class="tz-ask__grid tz-ask__grid--paths">${cards.join("")}</div>
         ${
           state.otherChoiceHint
@@ -4443,6 +4494,18 @@
       (state.checkpoints.length === 1 ? state.checkpoints[0].id : null);
     state.goalSource = data.goalSource || "none";
     state.nextStep = data.nextStep || null;
+    state.nextStepsBySubject = data.nextStepsBySubject || {};
+    state.hasGoalsBySubject = data.hasGoalsBySubject || {};
+    if (!Object.keys(state.nextStepsBySubject).length) {
+      try {
+        const todayRes = await fetch("/api/student/log/today");
+        if (todayRes.ok) {
+          const todayData = await todayRes.json();
+          state.nextStepsBySubject = todayData.nextStepsBySubject || {};
+          state.hasGoalsBySubject = todayData.hasGoalsBySubject || state.hasGoalsBySubject;
+        }
+      } catch (_) {}
+    }
     state.lastWorked = data.lastWorked || null;
     state.hasLearningGoals = data.hasLearningGoals !== false;
     state.practice = !!(data.practice || state.practice);

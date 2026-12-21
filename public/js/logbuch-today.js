@@ -102,11 +102,6 @@
       </select>`;
   }
 
-  function coachAskButton(ui, entry) {
-    if (!state.coachEnabled || !window.LogbuchCoach?.isEnabled()) return "";
-    return `<button type="button" class="today-app-btn coach-ask-btn" data-coach-open="1" data-coach-goal="${ui.escapeHtml(entry.what_goal_id || "")}" data-coach-level="${ui.escapeHtml(entry.selected_level || "")}" data-coach-entry="${ui.escapeHtml(entry.id || "")}" data-coach-subject="${ui.escapeHtml(entry.subject || "")}" data-coach-label="${ui.escapeHtml(entry.what_goal_text || entry.level_goal_text || "Tagesziel")}">Coach fragen</button>`;
-  }
-
   function renderDailyGoalBody(ui, entry) {
     if (entry.level_goal_text) {
       const meta = [];
@@ -123,11 +118,15 @@
           }
           <p class="lesson-card__goal"><strong>Ziel:</strong> ${ui.escapeHtml(entry.level_goal_text)}</p>
           ${
-            entry.how_goal_text || entry.goal
-              ? `<p class="lesson-card__goal"><strong>Mein Weg zum Ziel:</strong> ${ui.escapeHtml(entry.how_goal_text || entry.goal || "")}</p>`
+            window.LogbuchRecommend?.pathText(entry)
+              ? `<p class="lesson-card__goal"><strong>Mein Weg zum Ziel:</strong> ${ui.escapeHtml(window.LogbuchRecommend.pathText(entry))}</p>`
               : ""
           }
-          ${coachAskButton(ui, entry)}
+          ${
+            window.LogbuchRecommend?.planB(entry)
+              ? `<p class="lesson-card__goal"><strong>Plan B:</strong> ${ui.escapeHtml(window.LogbuchRecommend.planB(entry))}</p>`
+              : ""
+          }
         </div>`;
     }
     const titleText = entry.plan_sentence || entry.goal;
@@ -138,7 +137,6 @@
         <p class="today-focus-card-title">Dein Tagesziel</p>
         <p class="lesson-card__goal">${ui.escapeHtml(titleText)}</p>
         ${detailText ? `<p class="today-block-muted">${ui.escapeHtml(detailText)}</p>` : ""}
-        ${coachAskButton(ui, entry)}
       </div>`;
   }
 
@@ -203,9 +201,58 @@
       </button>`;
   }
 
+  function recFor(subject) {
+    return window.LogbuchRecommend?.recForSubject(state.data?.nextStepsBySubject, subject) || null;
+  }
+
+  function subjectHasGoals(subject) {
+    return window.LogbuchRecommend
+      ? window.LogbuchRecommend.hasGoals(state.data?.hasGoalsBySubject, subject)
+      : state.data?.hasGoalsBySubject?.[subject] !== false;
+  }
+
+  function recHint(subject) {
+    const rec = recFor(subject);
+    const label = window.LogbuchRecommend?.recLabel(rec) || "";
+    if (label) return `${subject}: ${label}`;
+    return subject;
+  }
+
+  function primaryLearning() {
+    return (
+      window.LogbuchRecommend?.primaryRec(
+        state.data?.nextStepsBySubject,
+        state.data?.hasGoalsBySubject
+      ) || null
+    );
+  }
+
+  function openDayGoal(blockList) {
+    for (const block of blockList || []) {
+      const entry = block.entry;
+      const subject = entry?.subject || block.slot?.subject;
+      if (!entry || entry.hasReflection) continue;
+      if (!subjectHasGoals(subject)) continue;
+      return { subject, entry };
+    }
+    return null;
+  }
+
   function nextStepHint(blockList, editable) {
     if (!blockList.length) return "Heute sind keine Stunden eingetragen.";
     if (!editable) return "Schau dir deine Stunden an.";
+    const rec = primaryLearning();
+    const recLine = window.LogbuchRecommend?.recLine(rec) || "";
+    const openGoal = openDayGoal(blockList);
+    if (recLine) {
+      let text = `Als Nächstes: ${recLine}.`;
+      if (openGoal && openGoal.subject !== rec.subject) {
+        text += ` Das offene Tagesziel in ${openGoal.subject} kannst du noch abschließen.`;
+      } else if (openGoal && openGoal.subject === rec.subject) {
+        text += " Das gesetzte Tagesziel kannst du noch abschließen.";
+      }
+      return text;
+    }
     for (const block of blockList) {
       const subject = block.entry?.subject || block.slot?.subject || "deiner Stunde";
       const gm = groupModeForSubject(subject);
@@ -226,16 +273,16 @@
             ? !!block.entry
             : members.length > 0 &&
               members.every((m) => m.hasPlan || m.absent);
-      if (gm && shared && !allPlansDone) {
+      if (gm && shared && !allPlansDone && !block.entry) {
+        if (!subjectHasGoals(subject)) continue;
         const next = members.find((m) => !m.hasPlan && !m.absent);
         return next
           ? `Als Nächstes: Tagesziel für ${next.displayName} in ${subject}.`
           : `Als Nächstes: In ${subject} Rolle und Tagesziel setzen.`;
       }
       if (!block.entry && !(shared && allPlansDone)) {
-        return gm
-          ? `Als Nächstes: In ${subject} Rolle und Tagesziel setzen.`
-          : `Setze als Nächstes dein Tagesziel in ${subject}.`;
+        if (!subjectHasGoals(subject)) continue;
+        return `Setze als Nächstes dein Tagesziel in ${subject}.`;
       }
       if (shared && allPlansDone) {
         const needReflect = members.find(
@@ -564,7 +611,8 @@
     }
 
     // Shared-Tablet: erst ALLE Tagesziele (oder „fehlt“), danach Abschluss (mit Personenwahl)
-    if (shared && !allPlansDone) {
+    // Eigenes Ziel bleibt sichtbar – kein „Tagesziel setzen“, wenn schon gespeichert.
+    if (shared && !allPlansDone && !entry) {
       const next = pendingPlan[0];
       const params = new URLSearchParams({ date: state.date || "" });
       if (subject) params.set("subject", subject);
@@ -751,11 +799,10 @@
           done: false
         });
       }
-      const hasGoals = state.data?.hasGoalsBySubject?.[subject];
       const params = new URLSearchParams({ date: state.date });
       if (slot?.subject) params.set("subject", slot.subject);
       if (slot?.timeslot) params.set("timeslot", slot.timeslot);
-      if (hasGoals === false) {
+      if (!subjectHasGoals(subject)) {
         return renderSubjectTile({
           subject,
           time,
@@ -765,11 +812,12 @@
           query: params.toString()
         });
       }
-      const rec = state.data?.nextStepsBySubject?.[subject];
+      const rec = recFor(subject);
+      const recText = window.LogbuchRecommend?.recLabel(rec);
       return renderSubjectTile({
         subject,
         time,
-        hint: rec?.reason || "Tagesziel setzen und loslegen.",
+        hint: recText ? `${recText}. ${rec?.reason || ""}`.trim() : rec?.reason || "Tagesziel setzen und loslegen.",
         cta: "Tagesziel setzen",
         nav: "plan",
         query: params.toString()
@@ -968,7 +1016,7 @@
 
   function trainingUrlForEntry(entry) {
     if (entry?.cityMap?.url) return entry.cityMap.url;
-    const rec = state.data?.nextStepsBySubject?.[entry?.subject];
+    const rec = recFor(entry?.subject);
     if (rec?.practiceUrl) return rec.practiceUrl;
     return "https://streetsoflogic.de/trainingscenter/";
   }
@@ -997,35 +1045,25 @@
     return map[goal] || goal;
   }
 
-  function workCardStrategyLine(entry) {
-    const kann = String(entry.level_goal_text || entry.what_goal_text || "").trim();
-    const how = String(entry.how_goal_text || "").trim();
-    const howOk = how && how !== kann && how !== String(entry.what_goal_text || "").trim();
-    const learn = howOk ? shortHowTitle(how) : "";
-    const work = (Array.isArray(entry.work_goals) ? entry.work_goals : [])
-      .map(shortWorkTitle)
-      .filter(Boolean)
-      .join(", ");
-    const parts = [];
-    if (learn) parts.push(learn);
-    if (work) parts.push(work);
-    return parts.join(" · ") || "wie geplant";
-  }
-
   function renderWorkCard(entry, editable) {
     if (!entry || entry.hasReflection) return "";
     const ui = UI();
-    const goal = entry.level_goal_text || entry.what_goal_text || entry.goal || "Dein Tagesziel";
-    const strategy = workCardStrategyLine(entry);
+    const rec = window.LogbuchRecommend;
+    const goal = entry.level_goal_text || entry.what_goal_text || "Dein Tagesziel";
+    const learn = rec?.learnStrategy(entry) || "";
+    const work = rec?.workStyle(entry) || "";
+    const fallback = rec?.planB(entry) || "";
     const url = trainingUrlForEntry(entry);
     const reflectQ = new URLSearchParams({ entryId: entry.id }).toString();
     return `
       <article class="today-work-card student-card">
         <p class="today-overview-hero__eyebrow">Arbeitskarte</p>
         <h3>${ui.escapeHtml(goal)}</h3>
-        <p>Strategie: ${ui.escapeHtml(strategy)}</p>
+        <p>Lernstrategie: ${ui.escapeHtml(learn ? shortHowTitle(learn) : "–")}</p>
+        <p>Arbeitsweise: ${ui.escapeHtml(work || "–")}</p>
+        <p>Plan B: ${ui.escapeHtml(fallback || "–")}</p>
         <div class="today-work-card__actions">
-          <a class="today-app-btn" href="${ui.escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>
+          <a class="today-app-btn today-work-card__train" href="${ui.escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>
           ${
             editable
               ? `<button type="button" class="today-app-btn today-app-btn--ghost" data-nav="reflect" data-query="${ui.escapeHtml(reflectQ)}">Fertig für heute? Tagesabschluss</button>`
@@ -1052,20 +1090,6 @@
   function bindHandlers(root) {
     root.querySelector('[data-dir="prev"]')?.addEventListener("click", () => navigateDay(-1));
     root.querySelector('[data-dir="next"]')?.addEventListener("click", () => navigateDay(1));
-
-    root.querySelectorAll("[data-coach-open]").forEach((btn) => {
-      btn.addEventListener("click", (event) => {
-        event.stopPropagation();
-        window.LogbuchCoach?.open({
-          source: "today",
-          competenceId: btn.dataset.coachGoal || "",
-          level: btn.dataset.coachLevel || "",
-          tageszielId: btn.dataset.coachEntry || "",
-          kompetenzLabel: btn.dataset.coachLabel || "",
-          subject: btn.dataset.coachSubject || ""
-        });
-      });
-    });
 
     root.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {

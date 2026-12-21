@@ -383,11 +383,14 @@
       whatGoalText: work.whatGoalText || entry.what_goal_text || "",
       roleGoalText: work.roleGoalText || entry.role_goal_text || "",
       roleGoalRoleName: work.roleGoalRoleName || entry.role_goal_role_name || "",
-      howGoalText: work.howGoalText || entry.how_goal_text || entry.goal || "",
+      howGoalText:
+        window.LogbuchRecommend?.learnStrategy({ ...entry, ...work, how_goal_text: work.howGoalText || entry.how_goal_text }) ||
+        "",
       levelGoalText: work.levelGoalText || entry.level_goal_text || "",
       detailsText: work.detailsText || entry.details_text || "",
       levelLabel: work.levelLabel || levelLabel(entry.selected_level, entry),
       planB: work.planB || entry.plan_b_strategy_text || "",
+      workGoals: work.workGoals || entry.work_goals || [],
       subject: work.subject || entry.subject || ""
     };
   }
@@ -401,7 +404,15 @@
         : []),
       ["Level", work.levelLabel || "–"],
       ["Fachliches Ziel", work.levelGoalText || "–"],
-      ["Mein Weg zum Ziel", work.howGoalText || "–"]
+      ["Lernstrategie", work.howGoalText || "–"],
+      ["Arbeitsweise", window.LogbuchRecommend?.workStyle({ work_goals: work.workGoals }) || "–"],
+      ["Mein Weg zum Ziel", window.LogbuchRecommend?.pathText({
+        how_goal_text: work.howGoalText,
+        level_goal_text: work.levelGoalText,
+        what_goal_text: work.whatGoalText,
+        work_goals: work.workGoals,
+        plan_b_strategy_text: work.planB
+      }) || "–"]
     ];
     if (work.detailsText) facts.push(["Konkret", work.detailsText]);
     if (work.planB) facts.push(["Plan B", work.planB]);
@@ -458,7 +469,17 @@
                  }
                  ${
                    work.howGoalText
-                     ? `<p><strong>Mein Weg zum Ziel:</strong><br>${ui.escapeHtml(work.howGoalText)}</p>`
+                     ? `<p><strong>Lernstrategie:</strong><br>${ui.escapeHtml(work.howGoalText)}</p>`
+                     : ""
+                 }
+                 ${
+                   window.LogbuchRecommend?.workStyle({ work_goals: work.workGoals })
+                     ? `<p><strong>Arbeitsweise:</strong><br>${ui.escapeHtml(window.LogbuchRecommend.workStyle({ work_goals: work.workGoals }))}</p>`
+                     : ""
+                 }
+                 ${
+                   work.planB
+                     ? `<p><strong>Plan B:</strong><br>${ui.escapeHtml(work.planB)}</p>`
                      : ""
                  }
                  ${

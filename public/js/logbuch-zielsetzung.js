@@ -433,25 +433,30 @@
   }
 
   function pickMinimumNext(topic) {
-    const shared = state.data?.nextStepsBySubject?.[state.selectedSubject || topic?.subject];
-    if (shared && (!shared.themaId || String(shared.themaId) === String(topic?.id))) {
-      if (shared.done) return null;
-      return {
-        goalId: shared.goalId,
-        goalText: shared.goalText,
-        taskText: shared.reason,
-        tier: shared.tier,
-        tierLabel: shared.tierLabel,
-        practiceUrl: shared.practiceUrl,
-        status: "offen"
-      };
-    }
-    return (topic?.workItems || []).find(taskIsOpen) || null;
+    const shared =
+      window.LogbuchRecommend?.recForSubject(
+        state.data?.nextStepsBySubject,
+        state.selectedSubject || topic?.subject
+      ) || null;
+    if (!shared || shared.done) return null;
+    return {
+      goalId: shared.goalId,
+      goalText: shared.goalText,
+      taskText: shared.reason,
+      tier: shared.tier,
+      tierLabel: shared.tierLabel,
+      practiceUrl: shared.practiceUrl,
+      status: "offen"
+    };
   }
 
   function renderWegZurNote(topic) {
     if (!topic?.targetGrade) return "";
-    const shared = state.data?.nextStepsBySubject?.[state.selectedSubject || topic.subject];
+    const shared =
+      window.LogbuchRecommend?.recForSubject(
+        state.data?.nextStepsBySubject,
+        state.selectedSubject || topic.subject
+      ) || null;
     const bars = shared?.progress || [];
     const grade = formatGradeLabel(topic.targetGradeLabel || topic.targetGrade);
     const rows = (bars.length ? bars : LEVEL_CHECK_TIER_ORDER.map((tier) => {
@@ -2148,7 +2153,9 @@
         state.selectedSubject = "";
       }
       if (!state.selectedSubject && subjects.length) {
-        state.selectedSubject = subjects[0];
+        const primary = window.LogbuchRecommend?.primaryRec(state.data?.nextStepsBySubject);
+        state.selectedSubject =
+          primary?.subject && subjects.includes(primary.subject) ? primary.subject : subjects[0];
       }
       state.loading = false;
       render();

@@ -205,7 +205,11 @@
     if (state.pendingSubject && subjects.some((g) => g.subject === state.pendingSubject)) {
       state.selectedSubject = state.pendingSubject;
     } else if (!state.selectedSubject || !subjects.some((g) => g.subject === state.selectedSubject)) {
-      state.selectedSubject = subjects[0].subject;
+      const primary = window.LogbuchRecommend?.primaryRec(state.data?.nextStepsBySubject);
+      const preferred = primary?.subject
+        ? subjects.find((g) => g.subject === primary.subject)
+        : null;
+      state.selectedSubject = preferred?.subject || subjects[0].subject;
     }
     const themen = levelChecksForSubject(state.selectedSubject);
     if (!themen.length) {
@@ -221,12 +225,20 @@
       !state.selectedThemaId ||
       !themen.some((t) => String(t.id) === String(state.selectedThemaId))
     ) {
-      // Prefer theme with an upcoming/past scheduled levelcheck
-      const lc = levelchecksForSubject(state.selectedSubject)[0];
-      const match = lc
-        ? themen.find((t) => String(t.id) === String(lc.levelCheckId))
+      const shared = sharedNextStep({ subject: state.selectedSubject });
+      const sharedThema = shared?.themaId
+        ? themen.find((t) => String(t.id) === String(shared.themaId))
         : null;
-      state.selectedThemaId = match?.id || themen[0].id;
+      if (sharedThema) {
+        state.selectedThemaId = sharedThema.id;
+      } else {
+        // Prefer theme with an upcoming/past scheduled levelcheck
+        const lc = levelchecksForSubject(state.selectedSubject)[0];
+        const match = lc
+          ? themen.find((t) => String(t.id) === String(lc.levelCheckId))
+          : null;
+        state.selectedThemaId = match?.id || themen[0].id;
+      }
     }
     if (state.pendingGoalId) {
       let found = (selectedThema()?.goals || []).some(
@@ -767,12 +779,29 @@
       </section>`;
   }
 
+  function sharedNextStep(thema) {
+    const subject = state.selectedSubject || thema?.subject;
+    return window.LogbuchRecommend?.recForSubject(state.data?.nextStepsBySubject, subject) || null;
+  }
+
   function nextStepModel(thema) {
-    const shared = state.data?.nextStepsBySubject?.[state.selectedSubject || thema?.subject];
-    if (shared && (!shared.themaId || String(shared.themaId) === String(thema?.id))) {
+    const shared = sharedNextStep(thema);
+    if (shared) {
       if (shared.done) return null;
+      if (shared.themaId && thema?.id && String(shared.themaId) !== String(thema.id)) {
+        return {
+          title: shared.goalText || "Nächstes Unterthema",
+          detail: shared.reason || shared.ichKann || "",
+          goalId: shared.goalId || "",
+          tierId: shared.tier || "",
+          tierLabel: shared.tierLabel || "",
+          url: shared.practiceUrl || "",
+          status: "offen"
+        };
+      }
       const goal = (thema.goals || []).find((entry) => String(entry.id) === String(shared.goalId)) || null;
       const info = goal ? materialInfo(goal) : { url: "", note: "" };
+      const status = goal && shared.tier ? tierStatus(goal, shared.tier) : "offen";
       return {
         title: shared.goalText || goal?.text || "Nächstes Unterthema",
         detail: shared.reason || shared.ichKann || "",
@@ -780,41 +809,8 @@
         tierId: shared.tier || "",
         tierLabel: shared.tierLabel || "",
         url: info.url || shared.practiceUrl || "",
-        status: "offen"
-      };
-    }
-    const items = Array.isArray(thema?.target?.workItems) ? thema.target.workItems : [];
-    if (thema?.target?.targetGrade) {
-      const item = items[0];
-      if (!item || item.status === "sicher" || item.status === "geschafft") return null;
-      const goal = (thema.goals || []).find((entry) => String(entry.id) === String(item.goalId)) || null;
-      const info = goal ? materialInfo(goal) : { url: "", note: "" };
-      const status = goal && item.tier ? tierStatus(goal, item.tier) : item.status || "offen";
-      return {
-        title: item.goalText || goal?.text || "Nächstes Unterthema",
-        detail: item.taskText || "",
-        goalId: item.goalId || goal?.id || "",
-        tierId: item.tier || "",
-        tierLabel: item.tierLabel || "",
-        url: info.url || item.practiceUrl || "",
         status: status === "in_arbeit" ? "in_arbeit" : "offen"
       };
-    }
-    for (const tier of markTiers()) {
-      for (const goal of thema?.goals || []) {
-        const status = tierStatus(goal, tier.id);
-        if (status === "sicher") continue;
-        const detail = tierGoalText(goal, tier);
-        return {
-          title: goal.text,
-          detail,
-          goalId: goal.id,
-          tierId: tier.id,
-          tierLabel: tier.label,
-          url: materialInfo(goal).url,
-          status: status === "in_arbeit" ? "in_arbeit" : "offen"
-        };
-      }
     }
     return null;
   }
@@ -1332,7 +1328,12 @@
       ? window.LOGBUCH?.getGradeRequirements?.(progress.targetGrade) || null
       : null;
     const statusOf = (goal, tierId) => tierStatus(goal, tierId);
-    const cur = api.currentMissionIndex(goals, rules, statusOf);
+    let cur = api.currentMissionIndex(goals, rules, statusOf);
+    const shared = sharedNextStep(thema);
+    if (shared && !shared.done && shared.goalId) {
+      const sharedIndex = goals.findIndex((goal) => String(goal.id) === String(shared.goalId));
+      if (sharedIndex >= 0) cur = sharedIndex;
+    }
     const narrow = routeIsNarrow();
     const layout = api.routeLayout(goals.length, narrow ? { direction: "up" } : null);
     if (!layout) return null;
@@ -1356,7 +1357,7 @@
       state.selectedGoalId,
       cur
     );
-    const focus = api.focusTier({
+    let focus = api.focusTier({
       goal: goals[sel],
       index: sel,
       total: goals.length,
@@ -1364,6 +1365,9 @@
       statusOf,
       allowed: markTiers().map((tier) => tier.id)
     });
+    if (shared && !shared.done && shared.tier && String(goals[sel]?.id) === String(shared.goalId)) {
+      focus = { id: shared.tier, extra: false };
+    }
     return {
       api,
       goals,
