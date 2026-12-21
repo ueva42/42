@@ -925,6 +925,73 @@ body.teacher-tool-shell .logic-coach-fab {
   display: none !important;
 }
 
+body.td-shell .td-tabs { display: none !important; }
+body.teacher-spielfeld-on .td-main { padding-bottom: 150px; }
+body.teacher-hub-on .td-main { max-width: 1200px; }
+
+.teacher-hub-orb {
+  cursor: default;
+  background: rgba(255, 255, 255, 0.12);
+}
+.teacher-hub-orb .hub-orb-in strong {
+  display: block;
+  font: 700 italic 22px / 1.1 var(--f-display, "Barlow Condensed", sans-serif);
+  letter-spacing: 0.04em;
+}
+.teacher-hub-orb .hub-orb-in small {
+  display: block;
+  margin-top: 4px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.admin-context-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: end;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 32, 0.72);
+  backdrop-filter: blur(16px);
+}
+.admin-context-bar label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.admin-context-bar select {
+  min-height: 40px;
+  min-width: 140px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 12, 28, 0.9);
+  color: #f8fafc;
+  padding: 0 10px;
+}
+.admin-danger-zone {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(127, 29, 29, 0.18);
+}
+.admin-danger-zone h3 { margin: 0 0 8px; color: #fecdd3; }
+.admin-preview-note {
+  margin: 10px 0 0;
+  color: #94a3b8;
+  font-size: 0.86rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .td-tabs a, .td-btn, .td-chip { transition: none; }
 }

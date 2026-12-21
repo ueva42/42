@@ -4,6 +4,12 @@ Angeschaut: Cockpit, Klasse, Schüler:innen, Heute, Werkzeuge, Beamer (Klasse 10
 Erst nach den Schüler-Aufträgen (Testlauf, Lernlogik) bearbeiten. Direkt bauen, ohne Commits.
 Erklär mir am Ende in einfachem Deutsch, was du geändert hast und was offen ist.
 
+Nachtrag zur Navigation (gleiche Durchsicht, nach dem ersten Lehrkraft-Upload):
+- Startseite Lehrkraft als Menürad (gleiche Komponente wie Schüler-Hub): Mitte = Klasse, Kugeln Cockpit, Klasse, Schüler:innen, Werkzeuge, Beamer, Gemeinsamer Einstieg. Hover/erster Tipp = kurze Vorschau.
+- Unterseiten als Spielfeld mit derselben PageShell: linkes Menürad 6 Punkte, rechtes Ansichtsrad. Kopf nur Logo, Klassenwahl, Abmelden.
+- Beamer: keine Räder.
+- Werkzeuge bleibt eine Seite, vier Gruppen, keine Räder.
+
 ## A. Fehler und falsche Daten (zuerst)
 - [x] **Beamer zeigt die falsche Klasse:** Oben ist 10b gewählt, `/teacher/beamer` zeigt aber 9a (Quadratische Gleichungen, Wurzel-Hexe). Beamer, Autopilot und Einstieg immer mit der oben gewählten Klasse öffnen (Klasse in der Adresse mitgeben, z. B. `?klasse=10b`).
 - [x] **Abgelaufene Termine werden weiter gezeigt:** Im Cockpit 10b stehen „Levelcheck Do 19.11.“ auf der Karte, Boss-Fight „19.11.“ und Klassen-Mission „bis Do., 19.11.“. Gleichzeitig steht unten „Für diese Einheit ist noch kein Levelcheck eingetragen“ und oben „Tage bis KA: – kein Termin“. Eine Quelle für Termine verwenden. Abgelaufene Boss-Fights/Klassen-Missionen als „abgelaufen“ markieren mit Knopf „Neu planen“.
@@ -17,7 +23,7 @@ Erklär mir am Ende in einfachem Deutsch, was du geändert hast und was offen is
 
 ## B. Doppelte Seiten zusammenlegen
 - [x] **„Heute“ und das Cockpit zeigen dasselbe** („Wer braucht mich?“, Hilfe angefragt, Mal vorbeischauen, Noch kein Tagesziel, Läuft). „Heute“ aus der Kopfleiste nehmen; die Spalten-Ansicht als Ansicht im Cockpit behalten.
-- [x] **Kopfleiste Lehrkraft:** Cockpit · Klasse · Schüler:innen · Werkzeuge (vier Punkte).
+- [x] **Kopfleiste Lehrkraft:** nur Logo, Klassenwahl, Abmelden. Die Bereiche liegen auf dem Menürad der Startseite und im linken Rad der Unterseiten.
 
 ## C. Cockpit kürzer machen (3000 px lang)
 Das Cockpit ist eine sehr lange Seite: Steuerleiste, 4 Zahlen, Wer braucht mich, Missionen, Trainingscenter, Karte, Boss-Fight, Wer ist dabei, Klassen-Spiel (6 Kacheln), Puls, Termine, letzte Stunden. Zwischen „Wer braucht mich?“ und der Karte ist eine große leere Fläche.
@@ -61,6 +67,11 @@ Das Cockpit ist eine sehr lange Seite: Steuerleiste, 4 Zahlen, Wer braucht mich,
 
 ## G. Verknüpfung mit den Wie-Zielen
 - [x] Im Lehrkraft-Bereich sind 13 eigene Lernstrategien (Wie-Ziele) für Mathe hinterlegt, z. B. „Ich mache eine Probe oder kontrolliere rückwärts“. Beim Tagesziel der Schüler werden sie nicht angeboten. Genau diese Wie-Ziele im Tagesziel-Schritt „Wie erreiche ich das?“ zeigen (siehe Lernlogik-Auftrag, Punkt 5), allgemeine Karten nur als Ergänzung.
+
+## Navigation (Nachtrag)
+- [x] Startseite `/teacher` als Menürad: Mitte Klasse, Kugeln Cockpit · Klasse · Schüler:innen · Werkzeuge · Beamer · Gemeinsamer Einstieg. Hover bzw. erster Tipp zeigt eine kurze Vorschau.
+- [x] Unterseiten als Spielfeld: links Menürad mit 6 Punkten, rechts Ansichtsrad. Kopf nur Logo, Klasse, Abmelden.
+- [x] Beamer ohne Räder. Werkzeuge eine Seite, vier Gruppen, ohne Räder.
 
 ## Zum Schluss
 - [ ] Mit 10b und 9a durchklicken: Klasse oben wechseln → Cockpit, Klasse, Schüler:innen, Beamer zeigen dieselbe Klasse. Zahlen ohne Testkonten prüfen.

@@ -16521,6 +16521,9 @@ app.get("/api/student", isAdmin, async (req, res) => {
   `,
     [classId, schoolId]
   );
+  r.rows.sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""), "de", { numeric: true, sensitivity: "base" })
+  );
 
   const students = r.rows.map((row) => {
     const rank = serializeFreedomRank(row.freedom_rank);
@@ -17656,7 +17659,7 @@ app.get("/admin", isAdmin, (_req, res) => {
 
 app.get("/teacher", isTeacherShell, (_req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-  res.redirect(302, "/teacher/cockpit");
+  res.sendFile(path.join(__dirname, "public", "teacher.html"));
 });
 
 const teacherAppPaths = [

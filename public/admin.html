@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
@@ -23,7 +22,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <title>Streets of Logic – Control Center</title>
 
-  <link rel="stylesheet" href="/css/glas-look.css?v=6">
+  <link rel="stylesheet" href="/css/glas-look.css?v=7">
 
   <style>
     /* ================================
@@ -1694,8 +1693,8 @@
       .tc-add-grid { grid-template-columns: 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="/css/admin-theme.css?v=9">
-  <link rel="stylesheet" href="/css/glas-look.css?v=6">
+  <link rel="stylesheet" href="/css/admin-theme.css?v=10">
+  <link rel="stylesheet" href="/css/glas-look.css?v=7">
 </head>
 <body class="admin-app">
 <!-- App-Topbar (Admin-Hub + Lehrkraft-Werkzeuge) -->
@@ -1717,6 +1716,17 @@
     </div>
   </div>
 </header>
+<div class="admin-context-bar" id="adminContextBar" hidden>
+  <label>Klasse
+    <select id="adminContextClass" aria-label="Klasse"></select>
+  </label>
+  <label>Fach
+    <select id="adminContextSubject" aria-label="Fach"></select>
+  </label>
+  <label>Einheit
+    <select id="adminContextUnit" aria-label="Einheit"></select>
+  </label>
+</div>
 <script>
   /* Frühe Shell: Lehrkraft-Werkzeuge ohne Admin-Sidebar-/Administration-Flash */
   (function () {
@@ -1865,7 +1875,7 @@
     <div class="nav-section-body">
     <div class="nav-item" data-tab="missionTab" onclick="showTab('missionTab', event)">
       <svg viewBox="0 0 24 24"><path d="M3 3v18l9-4 9 4V3H3zm16 2v11.1l-7-3.1-7 3.1V5h14z"/></svg>
-      <span class="nav-label">Missionen</span>
+      <span class="nav-label">Quests / Spiel-Aufträge</span>
     </div>
 
     <div class="nav-item" data-tab="bonusTab" onclick="showTab('bonusTab', event)">
@@ -2008,7 +2018,7 @@
     <div id="xpTab" class="tab hidden">
       <div class="panel">
         <h2>XP-Verwaltung</h2>
-        <div class="hint">Wähle eine Klasse, markiere Schüler:innen und verteile XP direkt oder über Missionen.</div>
+        <div class="hint">Wähle eine Klasse, markiere Schüler:innen und verteile XP direkt oder über Quests / Spiel-Aufträge.</div>
 
         <div style="margin-top:8px;">
           <label>Aktive Klasse:</label>
@@ -2036,10 +2046,10 @@
       </div>
 
       <div class="panel">
-        <h3>XP über Missionen vergeben</h3>
+        <h3>XP über Quests / Spiel-Aufträge vergeben</h3>
         <select id="xpMissionSelect"></select>
-        <button class="action" onclick="addMissionXP()">Mission an Auswahl</button>
-        <button class="action" onclick="addMissionXPAll()">Mission an alle</button>
+        <button class="action" onclick="addMissionXP()">Quest an Auswahl</button>
+        <button class="action" onclick="addMissionXPAll()">Quest an alle</button>
       </div>
     </div>
 
@@ -2133,7 +2143,6 @@
         <h3>Klassenliste</h3>
         <select id="classManageSelect" onchange="onClassManageChange()"></select>
         <button class="action" onclick="renameClass()">Umbenennen</button>
-        <button class="delete" onclick="deleteClass()">Klasse löschen</button>
         <!-- Passwortkarten-Button -->
         <button class="action" onclick="printPasswordCards()">Passwortkarten (offene Einmal-PWs)</button>
         <button class="action" onclick="reissueAllPasswords()">Alle Einmalpasswörter neu setzen</button>
@@ -2181,6 +2190,7 @@
           <span class="class-xp-banner__hint">Summe verdienter XP · unabhängig vom Level</span>
         </div>
         <p id="classRankToast" class="class-rank-toast" hidden role="status"></p>
+        <p class="hint">Ein Strich oder fehlende XP heißt: noch keine Daten. Das ist keine schlechte Leistung.</p>
 
         <table id="classStudentTable">
           <thead>
@@ -2205,16 +2215,23 @@
         </p>
         <button class="action" onclick="addStudent()">Anlegen</button>
       </div>
+
+      <div class="admin-danger-zone">
+        <h3>Gefahrenzone</h3>
+        <p class="hint">Löschen entfernt Daten dauerhaft. Beim Durchsehen bitte nichts löschen.</p>
+        <button class="delete" onclick="deleteClass()">Klasse löschen</button>
+        <p class="admin-preview-note">„Als Testschüler:in ansehen“ ist noch nicht eingebaut. Das ginge nur mit einer eigenen Vorschau, ohne Login-Rechte zu ändern. Rollenwechsel bitte zuerst abklären.</p>
+      </div>
     </div>
 
     <!-- MISSIONEN -->
     <div id="missionTab" class="tab hidden">
       <div class="panel">
-        <h2>Missionen</h2>
+        <h2>Quests / Spiel-Aufträge</h2>
       </div>
 
       <div class="panel">
-        <h3>Neue Mission</h3>
+        <h3>Neue Quest / neuer Spiel-Auftrag</h3>
         <input id="missionName" placeholder="Name" />
         <input id="missionXP" type="number" placeholder="XP" />
         <label style="font-size:13px;margin-right:6px;">
@@ -2226,7 +2243,7 @@
       </div>
 
       <div class="panel">
-        <h3>Alle Missionen</h3>
+        <h3>Alle Quests / Spiel-Aufträge</h3>
         <table id="missionTable">
           <thead>
             <tr><th>Bild</th><th>Name</th><th>XP</th><th>Upload?</th><th>Löschen</th></tr>
@@ -2412,10 +2429,10 @@
 <script src="/js/auth-fetch.js?v=23"></script>
 <script src="/js/freedom-ranks.js?v=3"></script>
 <script src="/js/logbuch-swipe.js"></script>
-<script src="/js/teacher-dashboard.js?v=6"></script>
-<script src="/js/teacher-timetable.js?v=7"></script>
-<script src="/js/teacher-lesson-goals.js?v=3"></script>
-<script src="/js/teacher-week.js"></script>
+<script src="/js/teacher-dashboard.js?v=7"></script>
+<script src="/js/teacher-timetable.js?v=8"></script>
+<script src="/js/teacher-lesson-goals.js?v=4"></script>
+<script src="/js/teacher-week.js?v=2"></script>
 <script src="/js/teacher-was-goals.js?v=8"></script>
 <script src="/js/teacher-einstieg.js?v=3"></script>
 <script src="/js/teacher-levelplan-import.js?v=13"></script>
@@ -2426,8 +2443,9 @@
 <script src="/js/teacher-gruppenmodus.js?v=16"></script>
 <script src="/js/teacher-materialschrank.js?v=3"></script>
 <script src="/js/teacher-app-modules.js?v=4"></script>
-<script src="/js/teacher-students.js?v=1"></script>
-<script src="/js/admin-hub.js?v=2"></script>
+<script src="/js/teacher-students.js?v=2"></script>
+<script src="/js/admin-hub.js?v=4"></script>
+<script src="/js/admin-context.js?v=2"></script>
 
 <script>
 const TEACHER_TAB_ROUTES = {
@@ -2689,6 +2707,10 @@ function syncAdminShellChrome(tabId) {
     }
   }
 
+  if (window.AdminContext?.setVisible) {
+    AdminContext.setVisible(appShell && !onHub);
+  }
+
   const sidebarSub = document.getElementById("adminSidebarSubtitle");
   if (sidebarSub) {
     sidebarSub.textContent = teacherShell ? "LEHRKRAFT" : "ADMINISTRATION";
@@ -2796,6 +2818,7 @@ function showTab(id, ev, options = {}) {
   if (id === "competenciesTab" && window.TeacherCompetencies) TeacherCompetencies.init();
   if (id === "xpTab") loadXPInit();
   if (id === "classTab") loadClassesForManage();
+  if (window.AdminContext?.applySoon) AdminContext.applySoon();
   if (id === "teachersTab") loadTeachersAdmin();
   if (id === "missionTab") loadMissions();
   if (id === "bonusTab") loadBonuses();
@@ -2877,6 +2900,11 @@ async function loadXPInit() {
     sel.appendChild(opt);
   });
 
+  const ctxClass = window.AdminContext?.current?.()?.classId;
+  if (ctxClass && [...sel.options].some((opt) => String(opt.value) === String(ctxClass))) {
+    sel.value = ctxClass;
+  }
+
   loadXPStudents();
 }
 
@@ -2901,7 +2929,10 @@ async function loadXPStudents() {
   const tbody = document.querySelector("#xpStudentTable tbody");
   tbody.innerHTML = "";
 
-  students.forEach(s => {
+  students
+    .slice()
+    .sort((a, b) => window.AdminContext?.naturalName?.(a, b) || String(a.name).localeCompare(String(b.name), "de", { numeric: true }))
+    .forEach(s => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><input type="checkbox" value="${s.id}"></td>
@@ -3076,7 +3107,7 @@ const CLASS_FEATURE_MODULES = [
   { id: "materialschrank", label: "Materialschrank" },
   { id: "gruppenmodus", label: "Gruppenarbeit" },
   { id: "taktikDeck", label: "Taktik-Deck" },
-  { id: "missionen", label: "Missionen" },
+  { id: "missionen", label: "Quests / Spiel-Aufträge" },
   { id: "belohnungen", label: "Belohnungen" },
   { id: "charakter", label: "Charakter" },
   { id: "xp", label: "XP-Historie" }
@@ -3115,9 +3146,12 @@ async function loadClassesForManage() {
   });
 
   if (managedClassesCache.length > 0) {
+    const ctxClass = window.AdminContext?.current?.()?.classId;
     const keep = managedClassesCache.some((c) => String(c.id) === String(prev))
       ? prev
-      : managedClassesCache[0].id;
+      : ctxClass && managedClassesCache.some((c) => String(c.id) === String(ctxClass))
+        ? ctxClass
+        : managedClassesCache[0].id;
     sel.value = keep;
   }
   renderClassAccessLock();
@@ -3410,6 +3444,7 @@ async function renameClass() {
 async function deleteClass() {
   const id = document.getElementById("classManageSelect").value;
   if (!id) return;
+  if (!window.confirm("Klasse wirklich löschen? Das kann nicht rückgängig gemacht werden.")) return;
 
   await fetch(`/api/class/${id}`, { method:"DELETE" });
   loadClassesForManage();
@@ -3433,7 +3468,10 @@ async function loadClassStudents() {
   const tbody = document.querySelector("#classStudentTable tbody");
   tbody.innerHTML = "";
 
-  students.forEach(s => {
+  students
+    .slice()
+    .sort((a, b) => window.AdminContext?.naturalName?.(a, b) || String(a.name).localeCompare(String(b.name), "de", { numeric: true }))
+    .forEach(s => {
     const rankId = s.freedomRank || s.freedom_rank || "starter";
     const rank = window.FreedomRanks?.get(rankId) || { id: rankId, label: rankId, icon: "", symbol: "" };
     const tr = document.createElement("tr");
@@ -3610,6 +3648,7 @@ async function addStudent() {
 }
 
 async function deleteStudent(id) {
+  if (!window.confirm("Schüler:in wirklich löschen? Das kann nicht rückgängig gemacht werden.")) return;
   await fetch(`/api/student/${id}`, { method:"DELETE" });
   loadClassStudents();
   loadXPStudents();
@@ -3745,6 +3784,7 @@ async function loadMissions() {
 }
 
 async function deleteMission(id) {
+  if (!window.confirm("Quest / Spiel-Auftrag wirklich löschen? Das kann nicht rückgängig gemacht werden.")) return;
   await fetch(`/api/missions/${id}`, { method:"DELETE" });
   loadMissions();
   loadMissionsForXP();
@@ -4710,6 +4750,9 @@ async function bootAdminApp() {
 
     applyStaffNavPermissions(session);
     startAdminShell();
+    if (window.AdminContext?.init) {
+      await AdminContext.init();
+    }
     if (useTeacherToolShell()) {
       loadTeacherShellClassContext();
     }

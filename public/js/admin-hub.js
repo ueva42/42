@@ -155,10 +155,10 @@
       tiles: [
         {
           tab: "missionTab",
-          title: "Missionen",
-          desc: "Missionen anlegen und pflegen",
+          title: "Quests / Spiel-Aufträge",
+          desc: "Quests und Spiel-Aufträge anlegen und pflegen",
           accent: "green",
-          cta: "Missionen"
+          cta: "Quests"
         },
         {
           tab: "bonusTab",

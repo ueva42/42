@@ -3034,8 +3034,8 @@ window.SolHelpAttribution = (function () {
         ${renderDrawer()}
         ${renderHelpModal()}
         ${how}${dots}${chrome}
-        ${renderViewWheel()}
       </div>`;
+    if (!ck.beamer) window.TeacherSpielfeld?.afterRender?.();
   }
 
   const PAGE_VIEWS = [
@@ -3062,25 +3062,33 @@ window.SolHelpAttribution = (function () {
   }
 
   function renderTeacherViews() {
-    const view = ck.pageView || "jetzt";
-    if (view === "route") {
-      return `${renderRouteKpis()}${renderTeacherMapBoss()}${renderRight()}`;
-    }
-    if (view === "spiel") {
-      return `${renderGame()}<section class="ck-teacher-wall" aria-label="Anwesenheit heute">${renderAvatarWall({ teacherTooltips: true })}</section>`;
-    }
-    if (view === "verlauf") {
-      return `<section class="ck-bottom">${renderPulse()}${renderTimeline()}</section>
+    const jetzt = `${renderJetztKpis()}${renderTalks()}${renderFachlich()}
+      <section class="ck-grid">${renderLeft()}${renderCenter()}</section>`;
+    const route = `${renderRouteKpis()}${renderTeacherMapBoss()}${renderRight()}`;
+    const spiel = `${renderGame()}<section class="ck-teacher-wall" aria-label="Anwesenheit heute">${renderAvatarWall({ teacherTooltips: true })}</section>`;
+    const verlauf = `<section class="ck-bottom">${renderPulse()}${renderTimeline()}</section>
         <details class="ck-fold ck-fold--wide" open data-ck-more>
           <summary>Die letzten Stunden</summary>
           ${renderRecent()}
         </details>`;
-    }
-    if (view === "spalten") {
-      return `${renderLeft()}<section class="ck-grid">${renderCenter()}</section>`;
-    }
-    return `${renderJetztKpis()}${renderTalks()}${renderFachlich()}
-      <section class="ck-grid">${renderLeft()}${renderCenter()}</section>`;
+    const spalten = `${renderLeft()}<section class="ck-grid">${renderCenter()}</section>`;
+    const current = ck.pageView || "jetzt";
+    return [
+      ["jetzt", jetzt],
+      ["route", route],
+      ["spiel", spiel],
+      ["verlauf", verlauf],
+      ["spalten", spalten]
+    ]
+      .map(
+        ([id, html]) =>
+          `<div class="spielfeld-view${current === id ? " is-on" : ""}" data-view="${id}"${current === id ? "" : " hidden"}>${html}</div>`
+      )
+      .join("");
+  }
+
+  function setPageView(id) {
+    ck.pageView = id || "jetzt";
   }
 
   function renderRouteKpis() {
@@ -3883,5 +3891,5 @@ window.SolHelpAttribution = (function () {
     document.body.classList.remove("ck-wide", "ck-beamer", "ck--presentation", "ck-fake-fullscreen");
   }
 
-  window.TeacherCockpit = { show, hide };
+  window.TeacherCockpit = { show, hide, setPageView };
 })();

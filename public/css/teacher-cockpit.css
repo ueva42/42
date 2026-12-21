@@ -205,6 +205,9 @@ body.ck-beamer.ck-wide:fullscreen .ck-context--sticky,
   border-radius: 16px;
   border: 1px solid var(--ck-line);
   background: rgba(8, 12, 28, 0.72);
+  position: sticky;
+  top: 72px;
+  z-index: 24;
 }
 .ck-controls__left,
 .ck-controls__right,

@@ -132,7 +132,7 @@
     root.innerHTML = `
       <div class="panel">
         <h2>Wie-Ziele pro Fach</h2>
-        <p class="hint">Eigene Wie-Ziele ersetzen die Standardliste für dieses Fach vollständig. Einzelne Ziele kannst du mit „Löschen“ entfernen; alle weg = wieder Standard.</p>
+        <p class="hint">Eigene Wie-Ziele ersetzen die Standardliste für dieses Fach vollständig. Einzelne Ziele kannst du mit „Löschen“ entfernen; alle weg = wieder Standard. Dieselbe Liste sehen die Schüler:innen beim Tagesziel unter „Wie erreiche ich das?“.</p>
 
         <div class="tc-toolbar">
           <label>Fach:

@@ -89,7 +89,9 @@
   }
 
   function renderTable(students) {
-    const rows = Array.isArray(students) ? students : [];
+    const rows = (Array.isArray(students) ? students : []).slice().sort((a, b) =>
+      String(a?.name || "").localeCompare(String(b?.name || ""), "de", { numeric: true, sensitivity: "base" })
+    );
     if (!rows.length) {
       return `<p class="td-empty">Keine Schüler:innen in dieser Klasse.</p>`;
     }
@@ -108,6 +110,7 @@
               <th>Hinweis</th>
             </tr>
           </thead>
+          <caption class="td-muted" style="caption-side:bottom;text-align:left;padding-top:8px;">Ein Strich heißt: noch keine Daten. Das ist keine schlechte Leistung.</caption>
           <tbody>
             ${rows
               .map(
@@ -356,7 +359,11 @@
         }
 
         window.__tdClasses = classes;
-        state.classId = state.classId || classes[0].id;
+        const ctxClass = window.AdminContext?.current?.()?.classId;
+        state.classId =
+          state.classId ||
+          (ctxClass && classes.some((c) => String(c.id) === String(ctxClass)) ? ctxClass : null) ||
+          classes[0].id;
         await loadDashboard(null, generation);
         return;
       } catch (err) {

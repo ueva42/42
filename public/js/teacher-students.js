@@ -190,7 +190,10 @@
         return;
       }
       state.classes = data;
-      if (!state.classId || !state.classes.some((c) => sameId(c.id, state.classId))) {
+      const ctxClass = window.AdminContext?.current?.()?.classId;
+      if (ctxClass && state.classes.some((c) => sameId(c.id, ctxClass))) {
+        state.classId = ctxClass;
+      } else if (!state.classId || !state.classes.some((c) => sameId(c.id, state.classId))) {
         state.classId = state.classes[0]?.id || null;
       }
     } catch (err) {
@@ -224,7 +227,9 @@
         state.error = data?.message || "Laden fehlgeschlagen.";
         return;
       }
-      state.students = Array.isArray(data.students) ? data.students : [];
+      state.students = (Array.isArray(data.students) ? data.students : []).slice().sort((a, b) =>
+        String(a?.name || "").localeCompare(String(b?.name || ""), "de", { numeric: true, sensitivity: "base" })
+      );
       state.className = data.className || selectedClass()?.name || "";
     } catch (err) {
       console.error(err);

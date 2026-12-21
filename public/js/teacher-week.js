@@ -240,7 +240,11 @@
         return;
       }
 
-      state.classId = state.classId || window.__twClasses[0].id;
+      const ctxClass = window.AdminContext?.current?.()?.classId;
+      state.classId =
+        state.classId ||
+        (ctxClass && window.__twClasses.some((c) => String(c.id) === String(ctxClass)) ? ctxClass : null) ||
+        window.__twClasses[0].id;
       await loadWeek();
     } catch (err) {
       console.error(err);

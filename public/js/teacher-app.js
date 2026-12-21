@@ -16,6 +16,8 @@
     studentId: null,
     query: "",
     hintOnly: false,
+    hubPreview: "cockpit",
+    hubPreviewArmed: false,
     loading: false,
     toast: "",
     explain: "",
@@ -74,10 +76,13 @@
     if (p.includes("/schueler")) return "schueler";
     if (p.includes("/klasse")) return "klasse";
     if (p.includes("/heute")) return "cockpit";
-    return "cockpit";
+    if (p.includes("/cockpit")) return "cockpit";
+    if (p === "/teacher" || p === "/teacher/") return "start";
+    return "start";
   }
 
   function pathFor(tab) {
+    if (tab === "start") return "/teacher";
     if (tab === "heute") return "/teacher/cockpit";
     if (tab === "klasse") return "/teacher/klasse";
     if (tab === "schueler") return "/teacher/schuelerinnen";
@@ -157,8 +162,15 @@
     return path.includes("?") ? `${path}&${q}` : `${path}?${q}`;
   }
 
+  function naturalName(a, b) {
+    return String(a?.name || a || "").localeCompare(String(b?.name || b || ""), "de", {
+      numeric: true,
+      sensitivity: "base"
+    });
+  }
+
   function students() {
-    return (state.view?.students || []).filter((student) => !student.istTestkonto);
+    return (state.view?.students || []).filter((student) => !student.istTestkonto).sort(naturalName);
   }
 
   function filteredStudents() {
@@ -440,12 +452,13 @@
         </div>
         ${toolbar()}
       </div>
-      <div class="td-seg" role="group" aria-label="Klassenansicht">
-        <button type="button" data-klasse="muster" aria-pressed="${state.klasseMode === "muster" ? "true" : "false"}">Für die nächste Stunde</button>
-        <button type="button" data-klasse="stand" aria-pressed="${state.klasseMode === "stand" ? "true" : "false"}">Stand</button>
+      <div class="spielfeld-view" data-view="naechste">
+        ${renderMuster()}
+        ${renderTraining()}
       </div>
-      ${state.klasseMode === "stand" ? renderStand() : renderMuster()}
-      ${renderTraining()}`;
+      <div class="spielfeld-view" data-view="stand" hidden>
+        ${renderStand()}
+      </div>`;
   }
 
   function renderTraining() {
@@ -779,7 +792,7 @@
       .join("");
     const stats = student.helpStats || {};
     const groups = (student.helpGroups || []).join(", ") || "keinem Muster zugeordnet";
-    return `
+    const head = `
       ${toast()}
       <div class="td-profile-top">
         <div>
@@ -799,46 +812,63 @@
           <button type="button" class="td-btn td-btn-ghost" data-step="1" ${index < 0 || index >= list.length - 1 ? "disabled" : ""}>Weiter</button>
           <button type="button" class="td-btn td-btn-go" data-print>Bilanzgespräch vorbereiten</button>
         </div>
-      </div>
-      ${todayPlanCard(student)}
-      ${pathBars(student)}
-      <div id="printSheet">
-        ${hints || `<p class="td-muted">Im gewählten Zeitraum kein Hinweis mit genug Belegen.</p>`}
-        ${neutral}
-        ${student.note ? `<p class="td-print-only"><strong>Notiz:</strong> ${escapeHtml(student.note)}</p>` : ""}
-      </div>
-      <details class="td-fold">
+      </div>`;
+    student._profileBits = { head, hints, neutral, path, sicherLine, rows, stats, groups, week };
+    return `${head}${todayPlanCard(student)}${pathBars(student)}`;
+  }
+
+  function renderProfilHeute(student) {
+    renderProfil(student);
+    return `${student._profileBits.head}${todayPlanCard(student)}`;
+  }
+
+  function renderProfilLernstand(student) {
+    renderProfil(student);
+    const bits = student._profileBits;
+    return `${bits.head}${pathBars(student)}
+      <details class="td-fold" open>
         <summary><span class="td-kicker">Ziele setzen</span><strong>${
           student.levelcheckCount
             ? escapeHtml(prognosisLabel(student.prognosis))
             : "Bestätigter Stand noch nicht bestimmbar"
         }</strong></summary>
         <div class="td-fold-body">
-          <p>${escapeHtml(path)}</p>
-          <p>${sicherLine}</p>
+          <p>${escapeHtml(bits.path)}</p>
+          <p>${bits.sicherLine}</p>
         </div>
       </details>
-      <details class="td-fold">
-        <summary><span class="td-kicker">Selbsteinschätzung</span><strong>Levelcheck pro Unterthema fehlt</strong></summary>
+      <details class="td-fold" open>
+        <summary><span class="td-kicker">Selbsteinschätzung</span><strong>Levelcheck pro Unterthema</strong></summary>
         <div class="td-fold-body">
           <table class="td-mini">
             <thead><tr><th>Unterthema</th><th>selbst</th><th>Levelcheck</th><th>Einordnung</th></tr></thead>
-            <tbody>${rows}</tbody>
+            <tbody>${bits.rows}</tbody>
           </table>
         </div>
-      </details>
-      <details class="td-fold">
-        <summary><span class="td-kicker">Hilfe holen</span><strong>${escapeHtml(groups)}</strong></summary>
+      </details>`;
+  }
+
+  function renderProfilHinweise(student) {
+    renderProfil(student);
+    const bits = student._profileBits;
+    return `${bits.head}
+      <div id="printSheet">
+        ${bits.hints || `<p class="td-muted">Im gewählten Zeitraum kein Hinweis mit genug Belegen.</p>`}
+        ${bits.neutral}
+        ${student.note ? `<p class="td-print-only"><strong>Notiz:</strong> ${escapeHtml(student.note)}</p>` : ""}
+      </div>
+      <details class="td-fold" open>
+        <summary><span class="td-kicker">Hilfe holen</span><strong>${escapeHtml(bits.groups)}</strong></summary>
         <div class="td-fold-body">
-          <p>Hilfe-Signale im Zeitraum: ${stats.helpCount ?? "keine Angabe"}. Coach-Nachrichten: ${stats.coachCount ?? "keine Angabe"}. Gespeicherte Taktik: ${stats.tacticCount ?? "keine Angabe"}. Längste Zeit ohne Eintrag in der App während der Stunde: ${stats.stallMinutes == null ? "nicht messbar" : `${stats.stallMinutes} Minuten`}.</p>
+          <p>Hilfe-Signale im Zeitraum: ${bits.stats.helpCount ?? "keine Angabe"}. Coach-Nachrichten: ${bits.stats.coachCount ?? "keine Angabe"}. Gespeicherte Taktik: ${bits.stats.tacticCount ?? "keine Angabe"}. Längste Zeit ohne Eintrag in der App während der Stunde: ${bits.stats.stallMinutes == null ? "nicht messbar" : `${bits.stats.stallMinutes} Minuten`}.</p>
         </div>
       </details>
-      <details class="td-fold">
-        <summary><span class="td-kicker">Arbeitsweise</span><strong>${week ? "diese Woche" : "keine Wochendaten"}</strong></summary>
+      <details class="td-fold" open>
+        <summary><span class="td-kicker">Arbeitsweise</span><strong>${bits.week ? "diese Woche" : "keine Wochendaten"}</strong></summary>
         <div class="td-fold-body">
           ${
-            week
-              ? `<div class="td-week">${week}</div>
+            bits.week
+              ? `<div class="td-week">${bits.week}</div>
           <p class="td-muted">P = Tagesziel gesetzt, R = reflektiert. Leere Tage sind nicht als 0 gewertet.</p>`
               : `<p class="td-muted">Für diese Woche liegen noch keine Tageseinträge vor.</p>`
           }
@@ -856,8 +886,13 @@
 
   function renderSchueler() {
     const student = currentStudent();
-    if (student) return renderProfil(student);
-    return renderListe();
+    if (student) {
+      return `
+        <div class="spielfeld-view" data-view="heute">${renderProfilHeute(student)}</div>
+        <div class="spielfeld-view" data-view="lernstand" hidden>${renderProfilLernstand(student)}</div>
+        <div class="spielfeld-view" data-view="hinweise" hidden>${renderProfilHinweise(student)}</div>`;
+    }
+    return `<div class="spielfeld-view is-on" data-view="liste">${renderListe()}</div>`;
   }
 
   function renderSetupBanner() {
@@ -937,6 +972,179 @@
         </section>`
         )
         .join("")}`;
+  }
+
+  const TEACHER_SPHERES = [
+    {
+      id: "cockpit",
+      title: "Cockpit",
+      text: "Wer braucht dich jetzt, Gespräche und der Stand der Stunde.",
+      href: "/teacher/cockpit",
+      icon: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/>'
+    },
+    {
+      id: "klasse",
+      title: "Klasse",
+      text: "Muster für die nächste Stunde und der Lernstand der Klasse.",
+      href: "/teacher/klasse",
+      icon: '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/>'
+    },
+    {
+      id: "schueler",
+      title: "Schüler:innen",
+      text: "Liste mit Zielnote, heutigem Plan und Gesprächsimpuls.",
+      href: "/teacher/schuelerinnen",
+      icon: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 19c.3-2 1.6-3.4 3.6-4"/>'
+    },
+    {
+      id: "werkzeuge",
+      title: "Werkzeuge",
+      text: "Einrichten, Inhalte, Unterricht und Auswertung an einem Ort.",
+      href: "/teacher/werkzeuge",
+      icon: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4L16 11z"/>'
+    },
+    {
+      id: "beamer",
+      title: "Beamer",
+      text: "Klassenraum-Ansicht ohne Lehrkraft-Navigation.",
+      href: "/teacher/beamer",
+      icon: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'
+    },
+    {
+      id: "einstieg",
+      title: "Gemeinsamer Einstieg",
+      text: "Runde starten, Klassenstand und Tafel.",
+      href: "/teacher/einstieg",
+      icon: '<path d="M4 19V5h10l6 6v8z"/><path d="M14 5v6h6"/>'
+    }
+  ];
+
+  function needsTapPreview() {
+    return window.matchMedia?.("(hover: none), (pointer: coarse)")?.matches;
+  }
+
+  function sphereById(id) {
+    return TEACHER_SPHERES.find((item) => item.id === id) || TEACHER_SPHERES[0];
+  }
+
+  function renderStart() {
+    const className = currentClassName() || "keine Klasse";
+    const preview = sphereById(state.hubPreview);
+    const n = TEACHER_SPHERES.length;
+    const spheres = TEACHER_SPHERES.map((sphere, i) => {
+      const angle = -90 + (360 / n) * i;
+      return `<button type="button" class="hub-bub${state.hubPreview === sphere.id ? " is-sel" : ""}" style="--a:${angle}deg;--d:${i * 40}ms" data-hub-preview="${sphere.id}" data-hub-href="${hrefWithClass(sphere.href)}" aria-label="${escapeHtml(sphere.title)}">
+        <svg class="hub-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sphere.icon}</svg>
+        <span>${escapeHtml(sphere.title)}</span>
+      </button>`;
+    }).join("");
+    return `
+      <div class="hub-page hub-wheel-page teacher-hub">
+        <div class="hub-wheel-layout">
+          <section class="hub-wheel-left">
+            <div class="hub-wheel-panel hub-wheel-heute">
+              <span class="hub-wheel-kicker">Lehrkraft</span>
+              <h1 class="hub-wheel-hello">Klasse ${escapeHtml(className)}</h1>
+              <p class="hub-wheel-lead">Wähle einen Bereich. Die Klasse oben gilt für alle Seiten.</p>
+            </div>
+            <div class="hub-wheel-panel hub-wheel-preview" id="teacherHubPreview">
+              <span class="hub-wheel-kicker">Vorschau</span>
+              <h2>${escapeHtml(preview.title)}</h2>
+              <p>${escapeHtml(preview.text)}</p>
+              <a class="hub-hero-btn hub-hero-btn--primary hub-wheel-btn hub-wheel-btn--go" href="${hrefWithClass(preview.href)}">Öffnen →</a>
+            </div>
+          </section>
+          <div class="hub-orbit-wrap">
+            <div class="hub-orbit is-open" id="teacherHubOrbit">
+              <div class="hub-orbit-ring" aria-hidden="true"></div>
+              ${spheres}
+              <div class="hub-orb teacher-hub-orb" aria-hidden="true">
+                <div class="hub-orb-in">
+                  <strong>${escapeHtml(className)}</strong>
+                  <small>Klasse</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function setHubPreview(id) {
+    state.hubPreview = id || "cockpit";
+    const preview = sphereById(state.hubPreview);
+    const card = document.getElementById("teacherHubPreview");
+    if (card) {
+      card.querySelector("h2").textContent = preview.title;
+      card.querySelector("p").textContent = preview.text;
+      const link = card.querySelector("a");
+      if (link) link.setAttribute("href", hrefWithClass(preview.href));
+    }
+    document.querySelectorAll("#teacherHubOrbit .hub-bub").forEach((btn) => {
+      btn.classList.toggle("is-sel", btn.getAttribute("data-hub-preview") === state.hubPreview);
+    });
+  }
+
+  function syncTeacherShell() {
+    const hideWheels = state.tab === "start" || state.tab === "werkzeuge" || state.tab === "beamer" || state.tab === "autopilot";
+    document.body.classList.toggle("teacher-hub-on", state.tab === "start");
+    document.querySelector(".td-tabs")?.toggleAttribute("hidden", true);
+    const brand = document.querySelector(".td-brand");
+    if (brand) brand.setAttribute("href", hrefWithClass("/teacher"));
+    if (hideWheels) {
+      window.TeacherSpielfeld?.unmount?.();
+      return;
+    }
+    if (!window.TeacherSpielfeld) return;
+    const query = classQuery();
+    if (state.tab === "cockpit") {
+      window.TeacherSpielfeld.mount({
+        section: "cockpit",
+        classQuery: query,
+        defaultView: "jetzt",
+        views: [
+          { id: "jetzt", title: "Jetzt", icon: "jetzt" },
+          { id: "route", title: "Route", icon: "route" },
+          { id: "spiel", title: "Klassen-Spiel", icon: "spiel" },
+          { id: "verlauf", title: "Verlauf", icon: "verlauf" },
+          { id: "spalten", title: "Spalten", icon: "spalten" }
+        ],
+        onView(id) {
+          window.TeacherCockpit?.setPageView?.(id);
+        }
+      });
+      return;
+    }
+    if (state.tab === "klasse") {
+      window.TeacherSpielfeld.mount({
+        section: "klasse",
+        classQuery: query,
+        defaultView: "naechste",
+        views: [
+          { id: "naechste", title: "Nächste Stunde", icon: "naechste" },
+          { id: "stand", title: "Stand", icon: "stand" }
+        ],
+        onView(id) {
+          state.klasseMode = id === "stand" ? "stand" : "muster";
+        }
+      });
+      return;
+    }
+    if (state.tab === "schueler") {
+      const detail = !!state.studentId;
+      window.TeacherSpielfeld.mount({
+        section: "schueler",
+        classQuery: query,
+        defaultView: detail ? "heute" : "liste",
+        views: detail
+          ? [
+              { id: "heute", title: "Heute", icon: "heute" },
+              { id: "lernstand", title: "Lernstand", icon: "lernstand" },
+              { id: "hinweise", title: "Hinweise", icon: "hinweise" }
+            ]
+          : [{ id: "liste", title: "Liste", icon: "liste" }]
+      });
+    }
   }
 
   function showCockpit({ beamer = false, autopilot = null } = {}) {
@@ -1117,6 +1325,7 @@
   function render() {
     markTabs();
     if (state.tab === "beamer") {
+      window.TeacherSpielfeld?.unmount?.();
       startBeamerAutopilot();
       return;
     }
@@ -1127,14 +1336,23 @@
       window.TeacherCockpit?.hide();
       appEl.innerHTML = renderAutopilotSettings();
       loadAutopilotSettingsUi().catch(() => {});
+      syncTeacherShell();
+      return;
+    }
+    if (state.tab === "start") {
+      window.TeacherCockpit?.hide();
+      appEl.innerHTML = renderStart();
+      syncTeacherShell();
       return;
     }
     if (state.tab === "cockpit" && window.TeacherCockpit && state.classId) {
       showCockpit({ beamer: false });
+      syncTeacherShell();
+      window.TeacherSpielfeld?.afterRender?.();
       return;
     }
     window.TeacherCockpit?.hide();
-    if (state.loading && !state.view && state.tab !== "werkzeuge") {
+    if (state.loading && !state.view && state.tab !== "werkzeuge" && state.tab !== "start") {
       appEl.innerHTML = `<div class="td-panel td-empty"><strong>Lade die Klasse…</strong></div>`;
       return;
     }
@@ -1143,6 +1361,8 @@
     else if (state.tab === "cockpit") {
       appEl.innerHTML = `<div class="td-panel td-empty"><strong>${escapeHtml(state.view?.message || "Keine Klasse zugewiesen.")}</strong></div>`;
     } else appEl.innerHTML = renderWerkzeuge();
+    syncTeacherShell();
+    window.TeacherSpielfeld?.afterRender?.();
   }
 
   async function loadView() {
@@ -1295,6 +1515,17 @@
       render();
       return;
     }
+    const hubBub = event.target.closest("[data-hub-preview]");
+    if (hubBub) {
+      const id = hubBub.getAttribute("data-hub-preview");
+      if (needsTapPreview() && !(state.hubPreviewArmed && state.hubPreview === id)) {
+        state.hubPreviewArmed = true;
+        setHubPreview(id);
+        return;
+      }
+      window.location.href = hubBub.getAttribute("data-hub-href") || hrefWithClass("/teacher/cockpit");
+      return;
+    }
     const names = event.target.closest("[data-show-names]");
     if (names) {
       const box = document.getElementById(`names-${names.getAttribute("data-show-names")}`);
@@ -1405,6 +1636,12 @@
       }
     });
   }
+
+  appEl.addEventListener("mouseover", (event) => {
+    const hubBub = event.target.closest("[data-hub-preview]");
+    if (!hubBub || needsTapPreview()) return;
+    setHubPreview(hubBub.getAttribute("data-hub-preview"));
+  });
 
   appEl.addEventListener("change", (event) => {
     if (event.target.id === "unitSelect") {

@@ -417,7 +417,11 @@
         return;
       }
 
-      state.classId = state.classId || window.__ttClasses[0].id;
+      const ctxClass = window.AdminContext?.current?.()?.classId;
+      state.classId =
+        state.classId ||
+        (ctxClass && window.__ttClasses.some((c) => String(c.id) === String(ctxClass)) ? ctxClass : null) ||
+        window.__ttClasses[0].id;
       await loadTimetable();
     } catch (err) {
       console.error(err);
