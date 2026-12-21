@@ -26,7 +26,7 @@
   const WEEK_ASK_TOTAL = 7;
 
   function todayIso() {
-    return new Date().toISOString().slice(0, 10);
+    return window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function mondayOfWeek(dateIso) {
@@ -34,13 +34,13 @@
     const jsDay = d.getDay();
     const diff = jsDay === 0 ? -6 : 1 - jsDay;
     d.setDate(d.getDate() + diff);
-    return d.toISOString().slice(0, 10);
+    return window.LogbuchDate?.berlinIsoDate?.(d) || d.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function addWeeks(dateIso, delta) {
     const d = new Date(`${dateIso}T12:00:00`);
     d.setDate(d.getDate() + delta * 7);
-    return mondayOfWeek(d.toISOString().slice(0, 10));
+    return mondayOfWeek(window.LogbuchDate?.berlinIsoDate?.(d) || d.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" }));
   }
 
   function emptyWasters(items) {

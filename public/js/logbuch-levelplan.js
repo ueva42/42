@@ -768,6 +768,21 @@
   }
 
   function nextStepModel(thema) {
+    const shared = state.data?.nextStepsBySubject?.[state.selectedSubject || thema?.subject];
+    if (shared && (!shared.themaId || String(shared.themaId) === String(thema?.id))) {
+      if (shared.done) return null;
+      const goal = (thema.goals || []).find((entry) => String(entry.id) === String(shared.goalId)) || null;
+      const info = goal ? materialInfo(goal) : { url: "", note: "" };
+      return {
+        title: shared.goalText || goal?.text || "Nächstes Unterthema",
+        detail: shared.reason || shared.ichKann || "",
+        goalId: shared.goalId || goal?.id || "",
+        tierId: shared.tier || "",
+        tierLabel: shared.tierLabel || "",
+        url: info.url || shared.practiceUrl || "",
+        status: "offen"
+      };
+    }
     const items = Array.isArray(thema?.target?.workItems) ? thema.target.workItems : [];
     if (thema?.target?.targetGrade) {
       const item = items[0];
@@ -1237,9 +1252,7 @@
   }
 
   function todayIsoLocal() {
-    const date = new Date();
-    const z = (n) => String(n).padStart(2, "0");
-    return `${date.getFullYear()}-${z(date.getMonth() + 1)}-${z(date.getDate())}`;
+    return window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function topicLevelcheckPercent(thema) {

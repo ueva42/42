@@ -114,6 +114,8 @@
     blocks: [],
     homeworkOpen: 0,
     nextStep: null,
+    nextStepsBySubject: {},
+    hasGoalsBySubject: {},
     feedback: [],
     feedbackLabels: {},
     classGame: null,
@@ -124,8 +126,7 @@
   };
 
   function todayIso() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function visibleBlocks(blocks) {
@@ -152,12 +153,17 @@
       const subject = entry?.subject || slot.subject || "Stunde";
 
       if (!entry) {
+        const hasGoals = state.hasGoalsBySubject?.[subject];
+        if (hasGoals === false) continue;
         const params = new URLSearchParams({ date: date || todayIso() });
         if (slot.subject) params.set("subject", slot.subject);
         if (slot.timeslot) params.set("timeslot", slot.timeslot);
+        const rec = state.nextStepsBySubject?.[subject];
         return {
           label: "Tagesziel setzen",
-          hint: `${subject} – lege dein Tagesziel fest.`,
+          hint: rec?.reason
+            ? `${subject} – ${rec.reason}`
+            : `${subject} – lege dein Tagesziel fest.`,
           section: "plan",
           query: params
         };
@@ -178,10 +184,10 @@
 
       if (!entry.hasReflection) {
         return {
-          label: "Tagesabschluss machen",
-          hint: `${subject} – Reflexion abschließen.`,
-          section: "reflect",
-          query: new URLSearchParams({ entryId: entry.id })
+          label: "Weiterarbeiten",
+          hint: `${subject} – Training starten oder später abschließen.`,
+          section: "today",
+          query: null
         };
       }
     }
@@ -936,6 +942,8 @@
       state.dateLabel = data.dateLabel || "";
       state.className = data.className || "";
       state.blocks = data.blocks || [];
+      state.nextStepsBySubject = data.nextStepsBySubject || {};
+      state.hasGoalsBySubject = data.hasGoalsBySubject || {};
       const hwItems = data.homework?.items || [];
       state.homeworkOpen = hwItems.filter((h) => !h.done).length;
       state.nextStep = computeNextStep(state.blocks, state.todayDate);

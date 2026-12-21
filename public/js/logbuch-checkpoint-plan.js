@@ -54,7 +54,7 @@
   }
 
   function todayIso() {
-    return state.data?.today || new Date().toISOString().slice(0, 10);
+    return state.data?.today || window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function monthLabel(month) {

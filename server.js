@@ -159,6 +159,13 @@ import {
   onReflectSaved,
   onLevelConfirmed
 } from "./lib/cockpit-event-hooks.js";
+import { berlinIsoDate, berlinTodayIso, addBerlinDays, berlinWeekdayJs } from "./lib/berlin-date.js";
+import {
+  naechsterSchritt,
+  aktuellesThemaDerKlasse,
+  parseStrategien,
+  serializeStrategien
+} from "./lib/naechster-schritt.js";
 console.log("🚨 SERVER.JS – DIESE VERSION WIRD VERWENDET – MARKER A1");
 
 // -------------------------------------------------------
@@ -1638,12 +1645,11 @@ const LOG_STRATEGIES_ALL = [
 ];
 
 function localIsoDate(value) {
-  const d = value instanceof Date ? value : value ? new Date(value) : new Date();
-  if (Number.isNaN(d.getTime())) return null;
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  if (value == null || value === "") return berlinTodayIso();
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.slice(0, 10)) && String(value).length <= 10) {
+    return value.slice(0, 10);
+  }
+  return berlinIsoDate(value instanceof Date ? value : new Date(value));
 }
 
 function isoDateOrToday(value) {
@@ -1659,7 +1665,7 @@ function normalizeIsoDate(value) {
 }
 
 function todayIsoDate() {
-  return localIsoDate(new Date());
+  return berlinTodayIso();
 }
 
 /** Kalender-heute, für Demo-Schulen auf Werktag gemappt (Sa/So → Freitag). */
@@ -1805,7 +1811,8 @@ function listPlanCheckpointsForSubject(levelChecks, subject) {
     (c) =>
       c.subject === subject &&
       isPlanCheckpointType(c.checkpointType, c.checkpointTypeLabel) &&
-      isCheckpointSelectableAsDayGoal(c)
+      isCheckpointSelectableAsDayGoal(c) &&
+      c.checkpointDate >= today
   );
 
   return filtered.sort((a, b) => {
@@ -1843,17 +1850,37 @@ function serializePlanCheckpoint(cp) {
   };
 }
 
+function goalPlanGroup(check, today, currentTopicId) {
+  if (currentTopicId && String(check.id) === String(currentTopicId)) return "aktuell";
+  const cps = Array.isArray(check.checkpoints) ? check.checkpoints : [];
+  const upcomingKa = cps.some((cp) => {
+    const date = normalizeIsoDate(cp.checkpointDate);
+    const type = normalizeCheckpointType(cp.checkpointType);
+    return date && date >= today && (type === "klassenarbeit" || type === "test" || type === "projektabgabe");
+  });
+  if (upcomingKa) return "vorbereitung";
+  return "wiederholung";
+}
+
 function collectWhatGoalsForPlan(levelChecks, subject, selectedCheckpointId = null) {
   const checks = (levelChecks || []).filter((c) => c.subject === subject);
-  const allSubjectGoals = collectSubjectSubtopics(levelChecks, subject);
+  const today = todayIsoDate();
+  const currentTopic = aktuellesThemaDerKlasse(checks, today);
+  const allSubjectGoals = collectSubjectSubtopics(levelChecks, subject).map((opt) => {
+    const check = checks.find((c) => String(c.id) === String(opt.levelCheckId));
+    return {
+      ...opt,
+      planGroup: goalPlanGroup(check || {}, today, currentTopic?.id)
+    };
+  });
   const checkpoints = listPlanCheckpointsForSubject(levelChecks, subject);
 
-  if (!checkpoints.length) {
+  if (!allSubjectGoals.length) {
     return {
       checkpoint: null,
       checkpoints: [],
-      options: allSubjectGoals,
-      goalSource: allSubjectGoals.length ? "levelplan_fallback" : "none"
+      options: [],
+      goalSource: "none"
     };
   }
 
@@ -1866,36 +1893,100 @@ function collectWhatGoalsForPlan(levelChecks, subject, selectedCheckpointId = nu
     checkpoint = pickDefaultPlanCheckpoint(checkpoints);
   }
 
-  const topic =
-    checks.find((c) => c.id === checkpoint.levelCheckId) ||
-    checks.find((c) => c.id === checkpoint.id) ||
-    null;
-  const linked = Array.isArray(checkpoint.linkedSubtopicIds)
-    ? checkpoint.linkedSubtopicIds.map((id) => String(id))
-    : [];
-  let options = [];
-
-  if (linked.length) {
-    options = linked
-      .map((id) => {
-        const found = findGoalInChecks(checks, id);
-        return found ? mapPlanGoalOption(found.goal, found.check) : null;
-      })
-      .filter(Boolean);
-  } else if ((topic?.goals || []).length) {
-    options = topic.goals.map((g) => mapPlanGoalOption(g, topic));
-  }
-
   return {
-    checkpoint: {
-      ...checkpoint,
-      id: checkpoint.id,
-      name: checkpoint.name,
-      levelCheckId: checkpoint.levelCheckId
-    },
+    checkpoint: checkpoint
+      ? {
+          ...checkpoint,
+          id: checkpoint.id,
+          name: checkpoint.name,
+          levelCheckId: checkpoint.levelCheckId
+        }
+      : currentTopic
+        ? {
+            id: currentTopic.id,
+            name: currentTopic.name,
+            levelCheckId: currentTopic.id
+          }
+        : null,
     checkpoints,
-    options,
-    goalSource: options.length ? "checkpoint" : "checkpoint_empty"
+    options: allSubjectGoals,
+    goalSource: checkpoints.length ? "checkpoint" : "levelplan_fallback",
+    currentTopicId: currentTopic?.id || null
+  };
+}
+
+function subjectHasLearningGoals(levelChecks, subject) {
+  return collectSubjectSubtopics(levelChecks, subject).length > 0;
+}
+
+function topicWithStudentMarks(check, targetGrade) {
+  return {
+    ...check,
+    targetGrade: targetGrade || check?.target?.targetGrade || null
+  };
+}
+
+function buildNextStepForSubject(checks, targetsByCheck, subject, today) {
+  const subjectChecks = (checks || []).filter(
+    (c) => String(c.subject) === String(subject) && (c.goals || []).length
+  );
+  if (!subjectChecks.length) return null;
+  const thema = aktuellesThemaDerKlasse(subjectChecks, today);
+  if (!thema) return null;
+  const targetGrade =
+    targetsByCheck?.[thema.id]?.targetGradeKey ||
+    thema.target?.targetGrade ||
+    null;
+  return naechsterSchritt({ targetGrade, gradeRules: TARGET_GRADE_RULES }, topicWithStudentMarks(thema, targetGrade));
+}
+
+function buildNextStepsBySubject(checks, targetsByCheck, today) {
+  const subjects = [...new Set((checks || []).map((c) => c.subject).filter(Boolean))];
+  const out = {};
+  for (const subject of subjects) {
+    const step = buildNextStepForSubject(checks, targetsByCheck, subject, today);
+    if (step) out[subject] = step;
+  }
+  return out;
+}
+
+async function addTopicStrategiesToAllowed(allowed, classId, schoolId, studentId, subject) {
+  if (!classId || !subject || !Array.isArray(allowed)) return allowed;
+  try {
+    const checks = await getLevelChecksForClass(classId, schoolId, studentId);
+    for (const check of checks || []) {
+      if (String(check.subject) !== String(subject)) continue;
+      for (const goal of check.goals || []) {
+        for (const s of parseStrategien(goal.strategien)) {
+          if (s && !allowed.includes(s)) allowed.push(s);
+        }
+      }
+    }
+  } catch (_) {}
+  return allowed;
+}
+
+async function lastWorkedGoalForSubject(studentId, subject) {
+  if (!studentId || !subject) return null;
+  const r = await pool.query(
+    `
+    SELECT what_goal_id, what_goal_text, selected_level, date
+    FROM log_entries
+    WHERE user_id = $1
+      AND subject = $2
+      AND what_goal_id IS NOT NULL
+    ORDER BY date DESC, created_at DESC
+    LIMIT 1
+  `,
+    [studentId, subject]
+  );
+  const row = r.rows[0];
+  if (!row) return null;
+  return {
+    goalId: row.what_goal_id ? String(row.what_goal_id) : null,
+    goalText: row.what_goal_text || null,
+    selectedLevel: row.selected_level || null,
+    date: normalizeIsoDate(row.date)
   };
 }
 
@@ -1934,7 +2025,8 @@ function mapPlanGoalOption(goal, check) {
     materialType,
     materialLabel,
     materialNote,
-    material: buildGoalMaterialPayload(materialType, materialLabel, materialNote, practiceUrl)
+    material: buildGoalMaterialPayload(materialType, materialLabel, materialNote, practiceUrl),
+    strategien: parseStrategien(goal.strategien)
   };
 }
 
@@ -1978,7 +2070,10 @@ function buildPlanSentence(whatGoalText, howGoalText) {
   const what = String(whatGoalText || "").trim();
   const how = howGoalForSentence(howGoalText);
   if (!what || !how) return null;
-  return `Heute übe ich ${what}, indem ich ${how}.`;
+  const howSentence = how.charAt(0).toUpperCase() + how.slice(1);
+  const howClean = howSentence.replace(/\.$/, "");
+  const whatClean = what.replace(/\.$/, "");
+  return `Heute übe ich ${whatClean}. Ich ${howClean.replace(/^Ich\s+/i, "")}.`;
 }
 
 function isAllowedHowGoal(goal, allowedGoals) {
@@ -2176,9 +2271,8 @@ function formatGermanDate(isoDate) {
 
 function weekdayFromIsoDate(dateStr) {
   const iso = normalizeIsoDate(dateStr) || String(dateStr || "").slice(0, 10);
-  const d = new Date(`${iso}T12:00:00`);
-  if (Number.isNaN(d.getTime())) return null;
-  const jsDay = d.getDay();
+  const jsDay = berlinWeekdayJs(iso);
+  if (jsDay == null) return null;
   // JS: 0 = Sonntag … 6 = Samstag. Stundenplan: Mo=1 … Sa=6, So=7
   // (0 wäre in `if (weekday)` fälschlich „kein Tag“).
   if (jsDay === 0) return 7;
@@ -2670,15 +2764,13 @@ function hasThreeJaStreak(reflectionRows) {
 }
 
 function addDaysIso(dateStr, days) {
-  const d = new Date(`${dateStr}T12:00:00`);
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return addBerlinDays(dateStr, days);
 }
 
 function nextSchoolDayIso(dateStr) {
   let next = addDaysIso(dateStr, 1);
   for (let i = 0; i < 8; i++) {
-    const day = new Date(`${next}T12:00:00`).getDay();
+    const day = berlinWeekdayJs(next);
     if (day >= 1 && day <= 5) return next;
     next = addDaysIso(next, 1);
   }
@@ -2688,7 +2780,7 @@ function nextSchoolDayIso(dateStr) {
 function isWeekdayIso(dateStr) {
   const iso = normalizeIsoDate(dateStr);
   if (!iso) return false;
-  const day = new Date(`${iso}T12:00:00`).getDay();
+  const day = berlinWeekdayJs(iso);
   return day >= 1 && day <= 5;
 }
 
@@ -2832,11 +2924,9 @@ async function fetchHomeworkForDate(studentId, date, asOfDate = todayIsoDate()) 
 }
 
 function mondayOfWeek(dateStr) {
-  const d = new Date(`${dateStr}T12:00:00`);
-  const jsDay = d.getDay();
+  const jsDay = berlinWeekdayJs(dateStr);
   const diff = jsDay === 0 ? -6 : 1 - jsDay;
-  d.setDate(d.getDate() + diff);
-  return d.toISOString().slice(0, 10);
+  return addBerlinDays(dateStr, diff);
 }
 
 function fridayOfWeek(weekStart) {
@@ -4332,6 +4422,7 @@ async function migrate() {
   await ensureColumn("level_check_goals", "active", "BOOLEAN DEFAULT true");
   await ensureColumn("level_check_goals", "updated_at", "TIMESTAMP DEFAULT NOW()");
   await ensureColumn("level_check_goals", "training_wz", "TEXT NULL");
+  await ensureColumn("level_check_goals", "strategien", "TEXT");
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS level_check_marks (
@@ -5259,9 +5350,6 @@ app.post("/api/demo/login", async (req, res) => {
       });
     }
 
-    if (role === "student") {
-      await prepareDemoStudentSession(pool, user.id);
-    }
     loginUserSession(req, res, user, { isDemo: true });
   } catch (err) {
     console.error("❌ /api/demo/login:", err);
@@ -6772,9 +6860,10 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
           const status = session ? String(session.status || "") : null;
           const kind = session?.session_kind === "work" ? "work" : "roster";
           // Gruppe fertig = Mitglieder stehen (Rollen kommen in Mein Tag)
+          const iAmMember = members.some((m) => m.isMe);
           const ready =
             !!session &&
-            members.some((m) => m.isMe) &&
+            iAmMember &&
             (status === "standing" ||
               status === "closed" ||
               (kind === "work" && status !== "setup") ||
@@ -6783,7 +6872,9 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
               // Genug angenommene Mitglieder reichen – Rollen werden hier in Mein Tag vergeben
               (status === "setup" &&
                 kind === "roster" &&
-                members.length >= (Number(gmEnabled.rows[0].min_members) || 2)));
+                members.length >= (Number(gmEnabled.rows[0].min_members) || 2)) ||
+              // Schon in einer Gruppe: nicht erneut „Gruppe bilden“
+              iAmMember);
           let availableRoles = [];
           try {
             const roleDefs = await pool.query(
@@ -6929,6 +7020,22 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
       console.error("⚠️ Stadtkarte in plan-context:", cityErr.message || cityErr);
     }
 
+    let nextStep = null;
+    let lastWorked = null;
+    if (classId && activeSubject) {
+      try {
+        const checksForStep = await getLevelChecksForClass(classId, schoolId, planningUserId);
+        const targetsForStep = await fetchTargetGradesByCheck(
+          planningUserId,
+          checksForStep.map((c) => c.id)
+        );
+        nextStep = buildNextStepForSubject(checksForStep, targetsForStep, activeSubject, date);
+        lastWorked = await lastWorkedGoalForSubject(planningUserId, activeSubject);
+      } catch (stepErr) {
+        console.error("⚠️ naechsterSchritt in plan-context:", stepErr);
+      }
+    }
+
     res.json({
       date,
       weekday,
@@ -6959,7 +7066,10 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
       practice: isPractice,
       entryKind: isPractice ? "practice" : "lesson",
       actorUserId: studentId,
-      planningUserId
+      planningUserId,
+      hasLearningGoals: (whatGoalOptions || []).some((g) => g.source !== "group_role"),
+      nextStep,
+      lastWorked
     });
   } catch (err) {
     console.error("❌ /api/student/log/plan-context:", err);
@@ -7075,6 +7185,13 @@ app.post("/api/student/log/plan", isStudent, async (req, res) => {
           if (t && !allowedHowGoals.includes(t)) allowedHowGoals.push(t);
         }
       } catch (_) {}
+      await addTopicStrategiesToAllowed(
+        allowedHowGoals,
+        classId,
+        classSchoolId || schoolId,
+        studentId,
+        subject
+      );
     }
     if (howGoals.length && !areAllowedHowGoals(howGoals, allowedHowGoals)) {
       return res.json({
@@ -7141,7 +7258,7 @@ app.post("/api/student/log/plan", isStudent, async (req, res) => {
       if (!validWhatGoalOptions.length) {
         return res.json({
           success: false,
-          message: "Kein kommender Nachweis gefunden. Bitte Lehrkraft informieren."
+          message: "Für dieses Fach sind noch keine Ziele angelegt."
         });
       }
       return res.json({
@@ -7210,8 +7327,8 @@ app.post("/api/student/log/plan", isStudent, async (req, res) => {
     }
 
     const strategyList = normalizeStrategiesInput(strategy);
-    if (!areAllowedStrategies(strategyList)) {
-      return res.json({ success: false, message: "Bitte 1–3 gültige Kontroll-Strategien wählen." });
+    if (strategyList.length && !areAllowedStrategies(strategyList)) {
+      return res.json({ success: false, message: "Bitte gültige Kontroll-Strategien wählen." });
     }
     const normalizedStrategy = joinMultiSelectValue(strategyList);
 
@@ -7528,6 +7645,16 @@ app.patch("/api/student/log/plan/:entryId", isStudent, async (req, res) => {
     const targetCtx = await getStudentClassContext(studentId);
     const effectiveSchoolId = targetCtx.schoolId || classSchoolId || schoolId;
     const allowedHowGoals = await getLessonGoalsForSubject(effectiveSchoolId, subject);
+    const ownerClassIdForHow = targetCtx.classId || classId;
+    if (ownerClassIdForHow) {
+      await addTopicStrategiesToAllowed(
+        allowedHowGoals,
+        ownerClassIdForHow,
+        effectiveSchoolId,
+        studentId,
+        subject
+      );
+    }
     if (howGoals.length && !areAllowedHowGoals(howGoals, allowedHowGoals)) {
       return res.json({
         success: false,
@@ -7585,7 +7712,7 @@ app.patch("/api/student/log/plan/:entryId", isStudent, async (req, res) => {
       if (!validWhatGoalOptions.length) {
         return res.json({
           success: false,
-          message: "Kein kommender Nachweis gefunden. Bitte Lehrkraft informieren."
+          message: "Für dieses Fach sind noch keine Ziele angelegt."
         });
       }
       return res.json({
@@ -7646,8 +7773,8 @@ app.patch("/api/student/log/plan/:entryId", isStudent, async (req, res) => {
     }
 
     const strategyList = normalizeStrategiesInput(strategy);
-    if (!areAllowedStrategies(strategyList)) {
-      return res.json({ success: false, message: "Bitte 1–3 gültige Kontroll-Strategien wählen." });
+    if (strategyList.length && !areAllowedStrategies(strategyList)) {
+      return res.json({ success: false, message: "Bitte gültige Kontroll-Strategien wählen." });
     }
     const normalizedStrategy = joinMultiSelectValue(strategyList);
 
@@ -7829,10 +7956,7 @@ app.get("/api/student/log/week", isStudent, async (req, res) => {
 
     const weekdayShort = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
     const rows = entriesRes.rows.map((row) => {
-      const dateIso =
-        row.date instanceof Date
-          ? row.date.toISOString().slice(0, 10)
-          : String(row.date).slice(0, 10);
+      const dateIso = normalizeIsoDate(row.date) || String(row.date).slice(0, 10);
       const d = new Date(`${dateIso}T12:00:00`);
       const whatGoal = row.what_goal_text || row.goal || "–";
       const levelLabel = row.selected_level
@@ -8029,14 +8153,10 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
     if (!date) return res.status(400).json({ error: "Ungültiges Datum" });
 
     const weekday = weekdayFromIsoDate(date);
-    const d = new Date(`${date}T12:00:00`);
     const weekdayLabels = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-    const weekdayLabel = weekdayLabels[d.getDay()];
-    const dateLabel = d.toLocaleDateString("de-DE", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric"
-    });
+    const weekdayLabel = weekdayLabels[berlinWeekdayJs(date) ?? 0];
+    const [yy, mm, dd] = String(date).split("-");
+    const dateLabel = `${dd}.${mm}.${yy}`;
 
     const isDemo = await isDemoSchoolId(pool, req.session.user.school_id);
     const demoToday = isDemo ? demoEffectiveIsoDate(todayIsoDate()) : todayIsoDate();
@@ -8092,7 +8212,7 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
 
       return {
         id: row.id,
-        date: row.date,
+        date: normalizeIsoDate(row.date) || row.date,
         timeslot: row.timeslot,
         subject: row.subject,
         entry_kind: entryKind,
@@ -8145,20 +8265,18 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
     const practiceEntries = entries.filter((e) => e.isPractice);
 
     const findEntryForSlot = (slot) => {
+      const sameSubject = (e) =>
+        normalizeSubjectKey(e.subject) === normalizeSubjectKey(slot.subject);
       const exact = lessonEntries.find(
         (e) =>
-          e.subject === slot.subject &&
+          sameSubject(e) &&
           e.timeslot &&
           slot.timeslot &&
           e.timeslot === slot.timeslot
       );
       if (exact) return exact;
 
-      const bySubject = lessonEntries.find(
-        (e) =>
-          e.subject === slot.subject &&
-          (!e.timeslot || !slot.timeslot || e.timeslot === slot.timeslot)
-      );
+      const bySubject = lessonEntries.find((e) => sameSubject(e));
       return bySubject || null;
     };
 
@@ -8248,6 +8366,8 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
       : [];
 
     let targetHintsBySubject = {};
+    let nextStepsBySubject = {};
+    let hasGoalsBySubject = {};
     if (classId) {
       try {
         const checks = await getLevelChecksForClass(classId, schoolId, studentId);
@@ -8256,6 +8376,10 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
         targetHintsBySubject = buildSubjectTargetHints(
           attachTargetProgressToChecks(checks, targetsByCheck)
         );
+        nextStepsBySubject = buildNextStepsBySubject(checks, targetsByCheck, date);
+        for (const subject of LOG_SUBJECTS) {
+          hasGoalsBySubject[subject] = subjectHasLearningGoals(checks, subject);
+        }
       } catch (hintErr) {
         console.error("⚠️ target hints in /today:", hintErr);
       }
@@ -8369,13 +8493,14 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
               (status === "standing" ||
                 (kind === "work" && status !== "setup") ||
                 (status === "setup" && step !== "members") ||
-                enoughAccepted);
+                enoughAccepted ||
+                iAmAccepted);
             groupModeBySubject[key].activeSessionId = row.id;
             groupModeBySubject[key].status = status;
             groupModeBySubject[key].sessionKind = kind;
             groupModeBySubject[key].ready = ready;
             groupModeBySubject[key].needsSetup = !ready;
-            if (ready) {
+            if (ready || iAmAccepted) {
               const mems = await pool.query(
                 `
                 SELECT
@@ -8466,7 +8591,9 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
       homeworkClassmates,
       nextSchoolDay: nextSchoolDayIso(date),
       groupModeBySubject,
-      targetHintsBySubject
+      targetHintsBySubject,
+      nextStepsBySubject,
+      hasGoalsBySubject
     });
   } catch (err) {
     console.error("❌ /api/student/log/today:", err);
@@ -9578,7 +9705,8 @@ async function getLevelChecksForClass(classId, schoolId, studentId = null) {
       material_label,
       material_note,
       active,
-      training_wz
+      training_wz,
+      strategien
     FROM level_check_goals
     WHERE level_check_id = ANY($1::uuid[])
       AND COALESCE(active, true) = true
@@ -9631,6 +9759,7 @@ async function getLevelChecksForClass(classId, schoolId, studentId = null) {
       streetLegendGoalText: g.street_legend_goal_text || null,
       practicePercent: practiceByGoal[g.id] ?? null,
       trainingWz: g.training_wz ? String(g.training_wz).trim() : null,
+      strategien: parseStrategien(g.strategien),
       ...mapGoalMaterialFields(g),
       mark: buildGoalMarkFromRows(marksByGoal[g.id])
     });
@@ -10121,7 +10250,12 @@ app.get("/api/student/levelplan", isStudent, async (req, res) => {
       scheduledLevelchecks,
       levelcheckPassPercent: LEVELCHECK_PASS_PERCENT,
       levelcheckAufgaben: DEFAULT_AUFGABEN,
-      levelcheckSchwelle: DEFAULT_SCHWELLE
+      levelcheckSchwelle: DEFAULT_SCHWELLE,
+      nextStepsBySubject: buildNextStepsBySubject(
+        checksWithTargets,
+        targetsByCheck,
+        await effectiveTodayForStudent(studentId)
+      )
     });
   } catch (err) {
     console.error("❌ /api/student/levelplan:", err);
@@ -10294,7 +10428,12 @@ app.get("/api/student/zielsetzung", isStudent, async (req, res) => {
       feedbackOptions: buildZielsetzungFeedbackOptions(),
       xpValues: ZIELSETZUNG_XP,
       levelcheckPassPercent: LEVELCHECK_PASS_PERCENT,
-      gradedCheckpointTypes: [...GRADED_CHECKPOINT_TYPES]
+      gradedCheckpointTypes: [...GRADED_CHECKPOINT_TYPES],
+      nextStepsBySubject: buildNextStepsBySubject(
+        checks,
+        targetsByCheck,
+        await effectiveTodayForStudent(studentId)
+      )
     });
   } catch (err) {
     console.error("❌ /api/student/zielsetzung:", err);
@@ -12706,7 +12845,7 @@ async function getLevelChecksForCatalog(catalogId, schoolId) {
       id, level_check_id, goal_text, sort_order,
       rookie_goal_text, operator_goal_text, street_legend_goal_text,
       practice_url, material_type, material_label, material_note, active,
-      training_wz
+      training_wz, strategien
     FROM level_check_goals
     WHERE level_check_id = ANY($1::uuid[])
       AND COALESCE(active, true) = true
@@ -12726,6 +12865,7 @@ async function getLevelChecksForCatalog(catalogId, schoolId) {
       operatorGoalText: g.operator_goal_text || null,
       streetLegendGoalText: g.street_legend_goal_text || null,
       trainingWz: g.training_wz ? String(g.training_wz).trim() : null,
+      strategien: parseStrategien(g.strategien),
       ...mapGoalMaterialFields(g),
       mark: null
     });
@@ -13417,7 +13557,8 @@ function readLevelplanGoalBody(body) {
   const streetLegend = String(body?.streetLegendGoalText || "").trim().slice(0, 500);
   const hasTrainingWz = body != null && Object.prototype.hasOwnProperty.call(body, "trainingWz");
   const trainingWz = hasTrainingWz ? String(body.trainingWz || "").trim().slice(0, 40) : "";
-  return { text, rookie, operator, streetLegend, trainingWz };
+  const strategien = serializeStrategien(body?.strategien);
+  return { text, rookie, operator, streetLegend, trainingWz, strategien };
 }
 
 app.post("/api/teacher/level-plan-catalogs/:id/topics", isTeacher, async (req, res) => {
@@ -13523,8 +13664,8 @@ app.post(
         `INSERT INTO level_check_goals (
            school_id, level_check_id, goal_text, sort_order,
            rookie_goal_text, operator_goal_text, street_legend_goal_text,
-           training_wz, active, updated_at
-         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,NOW()) RETURNING id`,
+           training_wz, strategien, active, updated_at
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true,NOW()) RETURNING id`,
         [
           schoolId,
           topic.id,
@@ -13533,7 +13674,8 @@ app.post(
           g.rookie,
           g.operator,
           g.streetLegend,
-          trainingWz
+          trainingWz,
+          g.strategien
         ]
       );
       res.json({ success: true, goalId: ins.rows[0].id, message: "Unterthema hinzugefügt." });
@@ -13596,9 +13738,9 @@ app.patch(
       await pool.query(
         `UPDATE level_check_goals
          SET goal_text = $1, rookie_goal_text = $2, operator_goal_text = $3,
-             street_legend_goal_text = $4, training_wz = $5, updated_at = NOW()
-         WHERE id = $6`,
-        [g.text, g.rookie, g.operator, g.streetLegend, trainingWz, cur.rows[0].id]
+             street_legend_goal_text = $4, training_wz = $5, strategien = $6, updated_at = NOW()
+         WHERE id = $7`,
+        [g.text, g.rookie, g.operator, g.streetLegend, trainingWz, g.strategien, cur.rows[0].id]
       );
       res.json({
         success: true,
@@ -14782,10 +14924,7 @@ app.get("/api/teacher/student-week", isTeacher, async (req, res) => {
 
     const weekdayShort = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
     const rows = entriesRes.rows.map((row) => {
-      const dateIso =
-        row.date instanceof Date
-          ? row.date.toISOString().slice(0, 10)
-          : String(row.date).slice(0, 10);
+      const dateIso = normalizeIsoDate(row.date) || String(row.date).slice(0, 10);
       const d = new Date(`${dateIso}T12:00:00`);
       let achieved = "○";
       if (row.goal_achieved === "ja") achieved = "✓";
@@ -15086,10 +15225,7 @@ app.get("/api/teacher/week", isTeacher, async (req, res) => {
       );
 
       for (const row of actRes.rows) {
-        const dateIso =
-          row.date instanceof Date
-            ? row.date.toISOString().slice(0, 10)
-            : String(row.date).slice(0, 10);
+        const dateIso = normalizeIsoDate(row.date) || String(row.date).slice(0, 10);
         const key = `${row.user_id}_${dateIso}`;
         activityMap[key] = {
           entryCount: Number(row.entry_count),

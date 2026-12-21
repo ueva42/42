@@ -52,8 +52,8 @@
     { value: "operator", label: "Operator" },
     { value: "street_legend", label: "Street Legend" }
   ];
-  /** Ask-Wizard: Unterthema → Was-Ziel → Arbeite → Kontrolle → Plan B → Selbstcheck */
-  const PLAN_ASK_STEPS = 6;
+  /** Ask-Wizard: Was möchte ich können? → Wie erreiche ich das? → Wie sicher bin ich? */
+  const PLAN_ASK_STEPS = 3;
 
   const state = {
     date: null,
@@ -93,6 +93,12 @@
     planBAcknowledged: false,
     suggestion: null,
     suggestionApplied: false,
+    nextStep: null,
+    lastWorked: null,
+    hasLearningGoals: true,
+    pathChoice: null,
+    selfSelectOpen: false,
+    otherChoiceHint: "",
     afterSaveOpen: false,
     savedCityMap: null,
     groupContext: null,
@@ -572,16 +578,28 @@
   function startGoalTiles() {
     const seen = new Set();
     const tiles = [];
-    // Nur API-Fach-Ziele (bzw. Defaults wenn keine eigenen). Keine globale
-    // Mathe-Standardliste mehr dazumischen – sonst verdecken sie Physik-Ziele.
-    const source =
-      Array.isArray(state.howGoals) && state.howGoals.length
+    const topic = topicStrategiesForSelection();
+    const source = topic.length
+      ? topic
+      : Array.isArray(state.howGoals) && state.howGoals.length
         ? state.howGoals
         : HOW_GOAL_OPTIONS;
 
     for (const text of source) {
+      if (topic.length) {
+        if (seen.has(text)) continue;
+        seen.add(text);
+        tiles.push({
+          value: text,
+          title: text,
+          desc: "Strategie für dieses Thema",
+          icon: "◆",
+          accent: "#f2c400",
+          cat: "starten"
+        });
+        continue;
+      }
       const known = HOW_GOAL_TILE_META[text];
-      // Bekannte Arbeit-/Kontroll-Defaults gehören in andere Schritte
       if (known && known.cat !== "starten") continue;
       const tile = howGoalTile(text);
       if (tile.cat !== "starten") continue;
@@ -613,11 +631,7 @@
   }
 
   function todayIso() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function socialFormOptions() {
@@ -971,9 +985,23 @@
     return orderedPreferred.length ? [...orderedPreferred, ...rest] : all;
   }
 
+  function topicStrategiesForSelection() {
+    const goal = pickedWhatGoal();
+    const fromGoal = Array.isArray(goal?.strategien) ? goal.strategien : [];
+    if (fromGoal.length) return fromGoal;
+    const rec = state.nextStep?.strategien;
+    if (Array.isArray(rec) && rec.length && String(state.nextStep?.goalId) === String(state.whatGoalId)) {
+      return rec;
+    }
+    return [];
+  }
+
   function refreshHowGoals() {
-    state.howGoals = howGoalsForLevel(state.selectedLevel, state.howGoalsBase);
-    state.startGoals = state.startGoals.filter((g) => isAllowedStartGoal(g));
+    const topic = topicStrategiesForSelection();
+    state.howGoals = topic.length
+      ? topic
+      : howGoalsForLevel(state.selectedLevel, state.howGoalsBase);
+    state.startGoals = state.startGoals.filter((g) => isAllowedStartGoal(g) || topic.includes(g));
     state.howGoalText = joinMulti(state.startGoals);
   }
 
@@ -1279,12 +1307,16 @@
     return state.workGoals.length >= 1 && state.workGoals.length <= 3;
   }
 
+  function strategyStepComplete() {
+    return state.startGoals.length >= 1;
+  }
+
   function controlStepComplete() {
-    return state.controlGoals.length >= 1 && state.controlGoals.length <= 3;
+    return true;
   }
 
   function planBStepComplete() {
-    return !!state.planBAcknowledged;
+    return true;
   }
 
   function confidenceStepComplete() {
@@ -1296,7 +1328,7 @@
   }
 
   function step2Complete() {
-    return workStepComplete() && controlStepComplete();
+    return strategyStepComplete() && workStepComplete();
   }
 
   function step3Complete() {
@@ -1304,29 +1336,15 @@
   }
 
   function syncActiveStep() {
-    if (state.activeStep >= 2 && !whatStepComplete()) {
+    if (state.activeStep >= 2 && !step1Complete()) {
       state.activeStep = 1;
       return;
     }
-    if (state.activeStep >= 3 && !wasZielStepComplete()) {
+    if (state.activeStep >= 3 && !step2Complete()) {
       state.activeStep = 2;
       return;
     }
-    if (state.activeStep >= 4 && !workStepComplete()) {
-      state.activeStep = 3;
-      return;
-    }
-    if (state.activeStep >= 5 && !controlStepComplete()) {
-      state.activeStep = 4;
-      return;
-    }
-    if (state.activeStep >= 6 && !planBStepComplete()) {
-      state.activeStep = 5;
-      return;
-    }
-    // Auto: nach Unterthema zum Was-Ziel; Mehrfachauswahl braucht „Weiter“
-    if (state.activeStep === 1 && whatStepComplete()) state.activeStep = 2;
-    else if (state.activeStep === 6 && confidenceStepComplete()) state.activeStep = 7;
+    if (state.activeStep === 3 && confidenceStepComplete()) state.activeStep = 4;
   }
 
   function openStep(step) {
@@ -1549,7 +1567,6 @@
         <p class="way-to-goal__intro">Wähle aus, <strong>wie</strong> du heute arbeiten willst.</p>
         ${renderStartSection(ui)}
         ${renderWorkSection(ui)}
-        ${renderControlSection(ui)}
         ${renderPlanBSection(ui)}
       </div>`;
   }
@@ -1557,14 +1574,19 @@
   function renderStartSection(ui) {
     const V = window.LogbuchVisuals;
     if (!V) return "";
+    const topic = topicStrategiesForSelection();
     return `
       <section class="way-section way-section--start way-section--embedded">
         <header class="way-section__head">
-          <h4 class="way-section__title">Ich starte so</h4>
-          <p class="way-section__hint">1 bis 3 Auswahlen</p>
+          <h4 class="way-section__title">Lernstrategie fürs Thema</h4>
+          <p class="way-section__hint">eine Auswahl</p>
         </header>
-        <p class="way-to-goal__intro">Wähle aus, wie du heute starten willst.</p>
-        ${V.strategyTileGrid(startGoalTiles(), state.startGoals, "data-start-goal", { multi: true, max: 3 })}
+        <p class="way-to-goal__intro">${
+          topic.length
+            ? "Wähle eine Strategie, die zu diesem Unterthema passt."
+            : "Für dieses Thema sind noch keine eigenen Strategien hinterlegt. Wähle eine allgemeine Strategie."
+        }</p>
+        ${V.strategyTileGrid(startGoalTiles(), state.startGoals, "data-start-goal", { multi: false })}
       </section>`;
   }
 
@@ -1574,11 +1596,11 @@
     return `
       <section class="way-section way-section--work way-section--embedded">
         <header class="way-section__head">
-          <h4 class="way-section__title">Ich arbeite so</h4>
-          <p class="way-section__hint">1 bis 3 Karten</p>
+          <h4 class="way-section__title">Arbeitsweise</h4>
+          <p class="way-section__hint">eine Auswahl</p>
         </header>
-        <p class="way-to-goal__intro">Wie willst du während der Stunde arbeiten?</p>
-        ${V.strategyTileGrid(arbeitGoalTiles(), state.workGoals, "data-work-goal", { multi: true, max: 3 })}
+        <p class="way-to-goal__intro">Wie willst du während der Stunde arbeiten, zum Beispiel „Kein Handy“?</p>
+        ${V.strategyTileGrid(arbeitGoalTiles(), state.workGoals, "data-work-goal", { multi: false })}
       </section>`;
   }
 
@@ -1710,7 +1732,7 @@
     const V = window.LogbuchVisuals;
     if (!V) return "";
     return ui.fieldWrap(
-      ui.fieldLabel("Wie sicher fühlst du dich vorher?", { optional: true }),
+      ui.fieldLabel("Wie sicher fühlst du dich vorher?", { required: true }),
       V.confidenceSelector(
         [
           { value: 1, label: "Unsicher", icon: "◎", accent: "#f472b6" },
@@ -2088,7 +2110,7 @@
   function renderGroupContextBanner(ui) {
     const gc = state.groupContext;
     if (!gc?.enabled) return "";
-    if (gc.needsSetup || !gc.hasGroup) {
+    if (!gc.hasGroup) {
       const params = new URLSearchParams({ subject: state.subject || gc.subject || "" });
       if (state.date) params.set("date", state.date);
       return `<div class="logbuch-msg logbuch-msg-info">
@@ -2261,25 +2283,74 @@
       </div>`;
   }
 
+  function recommendedGoal() {
+    const step = state.nextStep;
+    if (!step?.goalId) return null;
+    return (state.whatGoalOptions || []).find((g) => String(g.id) === String(step.goalId)) || null;
+  }
+
+  function lastWorkedGoal() {
+    const last = state.lastWorked;
+    if (!last?.goalId) return null;
+    return (state.whatGoalOptions || []).find((g) => String(g.id) === String(last.goalId)) || null;
+  }
+
+  function groupedSelfSelectHtml(ui) {
+    const groups = [
+      { id: "aktuell", label: "Aktuelles Thema" },
+      { id: "vorbereitung", label: "Vorbereitung Klassenarbeit" },
+      { id: "wiederholung", label: "Wiederholung" }
+    ];
+    const opts = state.whatGoalOptions || [];
+    return groups
+      .map((group) => {
+        const items = opts.filter((g) => (g.planGroup || "aktuell") === group.id);
+        if (!items.length) return "";
+        const tiles = items.map((g) => ({
+          value: g.id,
+          label: g.levelCheckName ? `${g.levelCheckName} · ${g.text}` : g.text
+        }));
+        return `
+          <p class="way-to-goal__intro">${ui.escapeHtml(group.label)}</p>
+          ${quickOptList(ui, tiles, "data-what-goal", (it) => String(it.value) === String(state.whatGoalId))}`;
+      })
+      .join("");
+  }
+
   function renderWhatGoalTiles(ui) {
     const opts = whatGoalSelectOptions();
     if (!opts.length) return whatGoalMessage(ui);
-    const V = window.LogbuchVisuals;
-    const tiles = opts.map((o, i) => ({
-      value: o.value,
-      title: o.label,
-      desc: "Unterthema wählen",
-      icon: "◆",
-      accent: ["#f2c400", "#f2c400", "#f2c400", "#34d399"][i % 4]
-    }));
-    if (V?.strategyTileGrid) {
-      return `
-        <p class="way-to-goal__intro">Wähle dein Unterthema für heute.</p>
-        ${V.strategyTileGrid(tiles, state.whatGoalId, "data-what-goal", { multi: false })}`;
-    }
-    return quickOptList(ui, opts, "data-what-goal", (it) =>
-      String(it.value) === String(state.whatGoalId)
-    );
+    const rec = recommendedGoal();
+    const last = lastWorkedGoal();
+    const recActive = rec && String(state.whatGoalId) === String(rec.id);
+    const lastActive = last && String(state.whatGoalId) === String(last.id);
+    const showList = state.selfSelectOpen || state.pathChoice === "selbst";
+    return `
+      <p class="way-to-goal__intro">Was möchtest du heute können?</p>
+      <div class="pq-list">
+        ${
+          rec
+            ? `<button type="button" class="pq-opt${recActive ? " is-active" : ""}" data-plan-path="empfohlen" data-what-goal="${ui.escapeHtml(String(rec.id))}">
+                <span class="pq-opt__mark" aria-hidden="true">✓</span>
+                <span><strong>Empfohlen:</strong> ${ui.escapeHtml(rec.text)}<br><small>${ui.escapeHtml(state.nextStep?.reason || "")}</small></span>
+              </button>`
+            : ""
+        }
+        ${
+          last
+            ? `<button type="button" class="pq-opt${lastActive ? " is-active" : ""}" data-plan-path="weiter" data-what-goal="${ui.escapeHtml(String(last.id))}">
+                <span class="pq-opt__mark" aria-hidden="true">✓</span>
+                <span><strong>Weitermachen:</strong> ${ui.escapeHtml(last.text)}</span>
+              </button>`
+            : ""
+        }
+        <button type="button" class="pq-opt${showList ? " is-active" : ""}" data-plan-path="selbst">
+          <span class="pq-opt__mark" aria-hidden="true">✓</span>
+          <span><strong>Selbst auswählen</strong></span>
+        </button>
+      </div>
+      ${state.otherChoiceHint ? `<p class="logbuch-msg logbuch-msg-info">${ui.escapeHtml(state.otherChoiceHint)}</p>` : ""}
+      ${showList ? groupedSelfSelectHtml(ui) : ""}`;
   }
 
   function renderRoleGoalTiles(ui) {
@@ -2355,7 +2426,9 @@
     if (!state.hasClass) {
       return ui.msg("Dir ist noch keine Klasse zugeordnet.");
     }
-    return ui.msg("Für dieses Fach wurden noch keine Ziele aus dem Levelplan importiert.");
+    return `
+      <div class="logbuch-msg logbuch-msg-info">Für dieses Fach sind noch keine Ziele angelegt.</div>
+      <button type="button" class="today-app-btn today-app-btn--ghost" id="planBackBtn">Zurück</button>`;
   }
 
   function restoreRoleGoalSelection(entry) {
@@ -2950,6 +3023,18 @@
       return;
     }
 
+    if (state.subject && !state.whatGoalOptions.length && !state.practice) {
+      teardownPlanNextModal();
+      root.innerHTML = `
+        <div class="plan-app">
+          ${renderPlanHero(ui, dateLabel)}
+          <div class="logbuch-msg logbuch-msg-info">Für dieses Fach sind noch keine Ziele angelegt.</div>
+          <button type="button" class="today-app-btn" id="planBackBtn">Zurück</button>
+        </div>`;
+      bindStaticHandlers(root);
+      return;
+    }
+
     if (state.handoffNotice) {
       root.innerHTML = `
         <div class="plan-app plan-app--ask">
@@ -2998,7 +3083,8 @@
     const sWork = workStepComplete();
     const sControl = controlStepComplete();
     const sPlanB = planBStepComplete();
-    const missionReady = sWhat && sWas && sWork && sControl && sPlanB;
+    const sStrategy = strategyStepComplete();
+    const missionReady = sWhat && sWas && sStrategy && sWork;
 
     const sharedGroup = isSharedGroupDevice() && state.groupContext?.hasGroup && !state.groupContext?.needsSetup;
     const handoffForTopic = sharedGroup ? currentHandoffMember() : null;
@@ -3023,13 +3109,13 @@
           )}
         </div>
         ${
-          sWhat
-            ? continueRow("planTopicContinue", "Weiter zum Was-Ziel", true)
+          sWhat && sWas
+            ? continueRow("planWasContinue", "Weiter", true)
             : ""
         }
       </div>`;
 
-    if (state.activeStep === 2 && whatStepComplete()) {
+    if (state.activeStep === 1 && whatStepComplete()) {
       if (roleGoalRequired()) {
         ensureSilentLevel();
       } else {
@@ -3080,30 +3166,19 @@
       </div>`;
     })();
 
-    const workBody = `<div class="goal-step-card__stack">${renderWorkSection(ui)}${continueRow(
-      "planWorkContinue",
-      "Weiter",
-      sWork
-    )}</div>`;
-    const controlBody = `<div class="goal-step-card__stack">${renderControlSection(ui)}${continueRow(
-      "planControlContinue",
-      "Weiter",
-      sControl
-    )}</div>`;
+    const strategyBody = `<div class="goal-step-card__stack">${renderStartSection(ui)}</div>`;
+    const workBody = `<div class="goal-step-card__stack">${renderWorkSection(ui)}</div>`;
     const planBBody = `<div class="goal-step-card__stack">${renderPlanBSection(ui)}${continueRow(
       "planPlanBContinue",
-      state.planBStrategies.length
-        ? state.planBStrategies.length === 1
-          ? "Weiter mit Plan B"
-          : `Weiter mit ${state.planBStrategies.length} Plan-B-Karten`
-        : "Ohne Plan B weiter",
-      true
+      step2Complete() ? "Weiter" : "Zuerst Strategie und Arbeitsweise wählen",
+      step2Complete()
     )}</div>`;
     const confidenceBody = `<div class="goal-step-card__stack">
       ${renderConfidenceCards(ui)}
       ${continueRow(
         "planStep3Continue",
-        state.confidenceBefore != null ? "Weiter zur Mission" : "Ohne Angabe weiter"
+        "Weiter zur Mission",
+        state.confidenceBefore != null
       )}
     </div>`;
 
@@ -3111,62 +3186,33 @@
       ? ""
       : state.handoffNotice
         ? renderHandoffPopup(ui)
-        : state.activeStep >= 7
+        : state.activeStep >= 4
         ? renderMissionPopup(ui, missionReady)
         : state.activeStep === 1
           ? renderStepPopup({
               step: 1,
-              title: "Unterthema wählen",
+              title: "Was möchte ich heute können?",
               hint: state.groupContext?.hasGroup
                 ? isSharedGroupDevice()
-                  ? "Person → Rolle → Unterthema."
-                  : "Rolle, dann Unterthema."
-                : "Unterthema für diese Stunde wählen.",
-              body: whatBody,
+                  ? "Person → Rolle → Unterthema und Ich-kann-Satz."
+                  : "Rolle, dann Unterthema und Ich-kann-Satz."
+                : "Unterthema und Ich-kann-Satz für heute.",
+              body: `${whatBody}${sWhat ? wasZielBody : ""}`,
               showBack: false
             })
           : state.activeStep === 2
             ? renderStepPopup({
                 step: 2,
-                title: roleGoalRequired() ? "Was-Ziel zur Rolle" : "Was-Ziel",
-                hint: roleGoalRequired()
-                  ? "Was willst du in deiner Rolle heute schaffen?"
-                  : "Wähle dein Was-Ziel.",
-                body: wasZielBody
+                title: "Wie erreiche ich das?",
+                hint: "Eine Lernstrategie und eine Arbeitsweise. Plan B ist freiwillig.",
+                body: `${strategyBody}${workBody}${planBBody}`
               })
-            : state.activeStep === 3
-              ? renderStepPopup({
-                  step: 3,
-                  title: "Ich arbeite so",
-                  hint: "1 bis 3 Karten – so bleibst du dran.",
-                  body: workBody
-                })
-              : state.activeStep === 4
-                ? renderStepPopup({
-                    step: 4,
-                    title: "Ich kontrolliere so",
-                    hint:
-                      subjectKey() === "physik"
-                        ? "1 bis 3 Karten – Vermutung, Versuch, Ergebnis."
-                        : "1 bis 3 Karten – so merkst du, ob du’s kannst.",
-                    body: controlBody
-                  })
-                : state.activeStep === 5
-                  ? renderStepPopup({
-                      step: 5,
-                      title: "Plan B, wenn ich hänge",
-                      hint:
-                        subjectKey() === "physik"
-                          ? "Optional – Hilfekarten, Partner oder neu ansetzen."
-                          : "Optional – falls du feststeckst.",
-                      body: planBBody
-                    })
-                  : renderStepPopup({
-                      step: 6,
-                      title: "Selbstcheck",
-                      hint: "Optional – wie sicher fühlst du dich?",
-                      body: confidenceBody
-                    });
+            : renderStepPopup({
+                step: 3,
+                title: "Wie sicher bin ich gerade?",
+                hint: "Wähle eine Stufe von 1 bis 5.",
+                body: confidenceBody
+              });
 
     root.innerHTML = `
       <div class="plan-app plan-app--ask">
@@ -3263,7 +3309,8 @@
     });
 
     bindChoiceChips(root, "[data-start-goal]", (btn) => {
-      toggleMulti(state.startGoals, btn.dataset.startGoal, 3);
+      const goal = btn.dataset.startGoal;
+      state.startGoals = goal ? [goal] : [];
       syncStartGoalFromHowGoal();
       syncRankedTiles(root, "[data-start-goal]", "startGoal", state.startGoals);
       afterChoiceChange(root);
@@ -3297,12 +3344,7 @@
       btn.addEventListener("click", () => {
         const goal = btn.dataset.workGoal;
         if (!goal) return;
-        const idx = state.workGoals.indexOf(goal);
-        if (idx >= 0) {
-          state.workGoals.splice(idx, 1);
-        } else if (state.workGoals.length < 3) {
-          state.workGoals.push(goal);
-        }
+        state.workGoals = state.workGoals[0] === goal ? [] : [goal];
         syncRankedTiles(root, "[data-work-goal]", "workGoal", state.workGoals);
         afterChoiceChange(root);
       });
@@ -3519,10 +3561,8 @@
       btn.addEventListener("click", () => {
         const step = Number(btn.dataset.planOpen);
         if (!step) return;
-        if (step >= 2 && !whatStepComplete() && state.activeStep !== step) return;
-        if (step >= 3 && !wasZielStepComplete() && state.activeStep !== step) return;
-        if (step >= 4 && !workStepComplete() && state.activeStep !== step) return;
-        if (step >= 5 && !controlStepComplete() && state.activeStep !== step) return;
+        if (step >= 2 && !step1Complete() && state.activeStep !== step) return;
+        if (step >= 3 && !step2Complete() && state.activeStep !== step) return;
         openStep(step);
       });
     });
@@ -3543,13 +3583,28 @@
     });
     scope.querySelector("#planWasContinue")?.addEventListener("click", () => {
       if (roleGoalRequired()) ensureSilentLevel();
-      if (!wasZielStepComplete()) return;
-      state.activeStep = 3;
+      if (!step1Complete()) return;
+      state.activeStep = 2;
+      render();
+    });
+    scope.querySelector("[data-plan-path='selbst']")?.addEventListener("click", () => {
+      state.pathChoice = "selbst";
+      state.selfSelectOpen = true;
       render();
     });
     bindChoiceChips(scope, "[data-what-goal]", (btn) => {
       const id = btn.getAttribute("data-what-goal");
-      if (!id || String(id) === String(state.whatGoalId)) return;
+      if (!id) return;
+      const recId = state.nextStep?.goalId;
+      state.pathChoice = btn.getAttribute("data-plan-path") || state.pathChoice || "selbst";
+      state.otherChoiceHint =
+        recId && String(id) !== String(recId)
+          ? "Du kannst auch etwas anderes wählen. Die Empfehlung bleibt nur ein Hinweis."
+          : "";
+      if (String(id) === String(state.whatGoalId)) {
+        render();
+        return;
+      }
       state.whatGoalId = id;
       state.selectedLevel = null;
       state.levelGoalText = "";
@@ -3559,10 +3614,15 @@
       state.controlGoals = [];
       state.planBAcknowledged = false;
       syncLevelGoalText();
+      if (state.nextStep?.tier && String(state.nextStep.goalId) === String(id)) {
+        state.selectedLevel = state.nextStep.tier;
+        syncLevelGoalText();
+      }
       if (roleGoalRequired() && state.roleWasGoalOptions.length === 1) {
         state.roleGoalId = state.roleWasGoalOptions[0].id;
         ensureSilentLevel();
       }
+      refreshHowGoals();
       syncActiveStep();
       render();
     });
@@ -3581,27 +3641,23 @@
       refreshHowGoals();
       state.startGoals = [];
       state.howGoalText = null;
-      if (wasZielStepComplete()) state.activeStep = 3;
+      if (step1Complete()) state.activeStep = 1;
       render();
     });
     scope.querySelector("#planWorkContinue")?.addEventListener("click", () => {
-      if (!workStepComplete()) return;
-      state.activeStep = 4;
-      render();
-    });
-    scope.querySelector("#planControlContinue")?.addEventListener("click", () => {
-      if (!controlStepComplete()) return;
-      state.activeStep = 5;
+      if (!step2Complete()) return;
+      state.activeStep = 3;
       render();
     });
     scope.querySelector("#planPlanBContinue")?.addEventListener("click", () => {
       state.planBAcknowledged = true;
-      state.activeStep = 6;
+      if (!step2Complete()) return;
+      state.activeStep = 3;
       render();
     });
     scope.querySelector("#planStep3Continue")?.addEventListener("click", () => {
-      if (state.confidenceBefore == null) state.step3Skipped = true;
-      state.activeStep = 7;
+      if (state.confidenceBefore == null) return;
+      state.activeStep = 4;
       render();
     });
 
@@ -3670,12 +3726,16 @@
       fail("Bitte wähle ein Was-Ziel.", 2);
       return;
     }
-    if (state.workGoals.length < 1) {
-      fail("Bitte wähle, wie du arbeitest (1–3 Karten unter „Ich arbeite so“).", 3);
+    if (!state.startGoals.length) {
+      fail("Bitte wähle eine Lernstrategie.", 2);
       return;
     }
-    if (!state.controlGoals.length) {
-      fail("Bitte wähle, wie du kontrollierst (1–3 Karten unter „Ich kontrolliere so“).", 4);
+    if (state.workGoals.length < 1) {
+      fail("Bitte wähle eine Arbeitsweise, zum Beispiel „Kein Handy“.", 2);
+      return;
+    }
+    if (state.confidenceBefore == null) {
+      fail("Bitte wähle, wie sicher du gerade bist.", 3);
       return;
     }
     if (!state.planBAcknowledged) {
@@ -3786,12 +3846,6 @@
       }
       state.handoffNotice = null;
       state.savedCityMap = data.cityMap || null;
-      const cityMap = resolveCityMap(state.savedCityMap);
-      if (cityMap) {
-        state.afterSaveOpen = true;
-        render();
-        return;
-      }
       state.afterSaveOpen = false;
       goToTodayFromPlan();
     } catch (err) {
@@ -3882,6 +3936,9 @@
       state.selectedCheckpointId ||
       (state.checkpoints.length === 1 ? state.checkpoints[0].id : null);
     state.goalSource = data.goalSource || "none";
+    state.nextStep = data.nextStep || null;
+    state.lastWorked = data.lastWorked || null;
+    state.hasLearningGoals = data.hasLearningGoals !== false;
     state.practice = !!(data.practice || state.practice);
     state.subjectLocked = state.practice ? false : !!data.subjectLocked;
     if (data.planningUserId) {

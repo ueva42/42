@@ -156,9 +156,10 @@
 
   function formatDate(dateStr) {
     const iso =
-      dateStr instanceof Date
-        ? dateStr.toISOString().slice(0, 10)
-        : String(dateStr).slice(0, 10);
+      window.LogbuchDate?.isoDateOnly?.(dateStr) ||
+      (dateStr instanceof Date
+        ? dateStr.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" })
+        : String(dateStr).slice(0, 10));
     return new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", {
       weekday: "long",
       day: "2-digit",
@@ -851,7 +852,10 @@
     const visuals = V();
     const e = state.entry;
     const dateIso =
-      e.date instanceof Date ? e.date.toISOString().slice(0, 10) : String(e.date).slice(0, 10);
+      window.LogbuchDate?.isoDateOnly?.(e.date) ||
+      (e.date instanceof Date
+        ? e.date.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" })
+        : String(e.date).slice(0, 10));
 
     const tileGrid = (tiles, active, attr) =>
       visuals

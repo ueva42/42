@@ -276,7 +276,12 @@
 
   function isoDatePart(dateStr) {
     if (!dateStr) return null;
-    if (dateStr instanceof Date) return dateStr.toISOString().slice(0, 10);
+    if (dateStr instanceof Date) {
+      return (
+        window.LogbuchDate?.isoDateOnly?.(dateStr) ||
+        dateStr.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" })
+      );
+    }
     const match = String(dateStr).match(/^(\d{4}-\d{2}-\d{2})/);
     return match ? match[1] : null;
   }

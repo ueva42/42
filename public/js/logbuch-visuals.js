@@ -379,14 +379,13 @@ window.LogbuchVisuals = {
 
   aggregateXpByDay(xpLog, days = 7) {
     const out = [];
-    const now = new Date();
+    const today = window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
     for (let i = days - 1; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      const key = d.toISOString().slice(0, 10);
+      const key = window.LogbuchDate?.addBerlinDays?.(today, -i) || today;
+      const d = new Date(`${key}T12:00:00`);
       const short = d.toLocaleDateString("de-DE", { weekday: "short" }).slice(0, 2);
       const sum = (xpLog || [])
-        .filter((e) => String(e.created_at).slice(0, 10) === key)
+        .filter((e) => (window.LogbuchDate?.isoDateOnly?.(e.created_at) || String(e.created_at).slice(0, 10)) === key)
         .reduce((a, e) => a + Number(e.amount || 0), 0);
       out.push({ label: short, value: sum, date: key });
     }

@@ -15716,27 +15716,28 @@ button.today-city-map {
 <script src="/js/freedom-ranks.js?v=3"></script>
 <script src="/js/student-feature-modules.js?v=2"></script>
 <script src="/js/logbuch-constants.js?v=12"></script>
+<script src="/js/logbuch-date.js?v=1"></script>
 <script src="/js/logbuch-strategies.js?v=3"></script>
 <script src="/js/logbuch-ui.js?v=2"></script>
 <script src="/js/logbuch-coach.js?v=10"></script>
-<script src="/js/logbuch-hub.js?v=62"></script>
-<script src="/js/logbuch-visuals.js?v=25"></script>
+<script src="/js/logbuch-hub.js?v=63"></script>
+<script src="/js/logbuch-visuals.js?v=26"></script>
 <script src="/js/logbuch-reminders.js?v=6"></script>
 <script src="/js/logbuch-group-invites.js?v=4"></script>
 <script src="/js/logbuch-swipe.js"></script>
 <script src="/js/spielfeld.js?v=4"></script>
 <script src="/js/student-router.js?v=17"></script>
-<script src="/js/logbuch-plan.js?v=65"></script>
-<script src="/js/logbuch-check.js?v=17"></script>
-<script src="/js/logbuch-reflect.js?v=15"></script>
-<script src="/js/logbuch-today.js?v=60"></script>
+<script src="/js/logbuch-plan.js?v=67"></script>
+<script src="/js/logbuch-check.js?v=18"></script>
+<script src="/js/logbuch-reflect.js?v=16"></script>
+<script src="/js/logbuch-today.js?v=61"></script>
 <script src="/js/logbuch-ueben.js?v=9"></script>
 <script src="/js/logbuch-week.js?v=13"></script>
 <script type="module" src="/js/levelplan-route.js?v=3"></script>
-<script src="/js/logbuch-levelplan.js?v=52"></script>
-<script src="/js/logbuch-start-briefing.js?v=3"></script>
+<script src="/js/logbuch-levelplan.js?v=53"></script>
+<script src="/js/logbuch-start-briefing.js?v=4"></script>
 <script src="/js/logbuch-taktik-deck.js?v=7"></script>
-<script src="/js/logbuch-zielsetzung.js?v=40"></script>
+<script src="/js/logbuch-zielsetzung.js?v=41"></script>
 <script src="/js/logbuch-checkpoint-plan.js?v=16"></script>
 <script src="/js/logbuch-materialschrank.js?v=9"></script>
 <script src="/js/logbuch-homework.js?v=6"></script>
@@ -16060,7 +16061,7 @@ function updateStudentProfile(u, levels, character, traits, featureModules, eins
     regelregalUrl: String(u.regelregalUrl || "").trim(),
     regelregalLabel: String(u.regelregalLabel || "").trim() || "Regelregal",
     todayXp: (__latestXpLog || [])
-      .filter((e) => String(e.created_at).slice(0, 10) === new Date().toISOString().slice(0, 10))
+      .filter((e) => (window.LogbuchDate?.isoDateOnly?.(e.created_at) || String(e.created_at).slice(0, 10)) === (window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" })))
       .reduce((sum, e) => sum + Number(e.amount || 0), 0)
   };
   window.StudentFeatureModules?.setModules?.(window.__studentProfile.featureModules);
@@ -16112,7 +16113,16 @@ window.loadMe = async function loadMe() {
     console.error("loadMe: no user payload");
     return;
   }
+  window.__studentUserId = u.id;
   window.__hasSeenStartBriefing = !!data.hasSeenStartBriefing;
+  try {
+    if (u.id && localStorage.getItem(`sol.startBriefingSeen.${u.id}`) === "1") {
+      window.__hasSeenStartBriefing = true;
+    }
+    if (data.hasSeenStartBriefing && u.id) {
+      localStorage.setItem(`sol.startBriefingSeen.${u.id}`, "1");
+    }
+  } catch (_) {}
   u.regelregalUrl = data.regelregalUrl;
   u.regelregalLabel = data.regelregalLabel;
 

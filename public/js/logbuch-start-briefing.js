@@ -227,6 +227,10 @@
       const data = await res.json();
       if (data.success) {
         window.__hasSeenStartBriefing = true;
+        try {
+          const uid = window.__studentProfile?.id || window.__studentUserId || "";
+          if (uid) localStorage.setItem(`sol.startBriefingSeen.${uid}`, "1");
+        } catch (_) {}
       }
     } catch (err) {
       console.error(err);
@@ -253,6 +257,13 @@
 
   function openAuto() {
     if (window.__hasSeenStartBriefing) return;
+    try {
+      const uid = window.__studentProfile?.id || window.__studentUserId || "";
+      if (uid && localStorage.getItem(`sol.startBriefingSeen.${uid}`) === "1") {
+        window.__hasSeenStartBriefing = true;
+        return;
+      }
+    } catch (_) {}
     const charOverlay = document.getElementById("characterOverlay");
     if (charOverlay?.style.display === "flex") return;
     open({ review: false });

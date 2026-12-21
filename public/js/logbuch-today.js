@@ -19,13 +19,11 @@
   }
 
   function todayIso() {
-    return new Date().toISOString().slice(0, 10);
+    return window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function addSchoolDays(dateIso, delta) {
-    const d = new Date(`${dateIso}T12:00:00`);
-    d.setDate(d.getDate() + delta);
-    return d.toISOString().slice(0, 10);
+    return window.LogbuchDate?.addBerlinDays?.(dateIso, delta) || dateIso;
   }
 
   function isEditableDate(dateIso) {
@@ -211,7 +209,12 @@
     for (const block of blockList) {
       const subject = block.entry?.subject || block.slot?.subject || "deiner Stunde";
       const gm = groupModeForSubject(subject);
-      if (gm && !gm.ready) {
+      const inExistingGroup = !!(
+        gm?.activeSessionId ||
+        (gm?.memberNames || []).length ||
+        (gm?.members || []).length
+      );
+      if (gm && !gm.ready && !inExistingGroup) {
         return `Als Nächstes: In ${subject} zuerst die Gruppe bilden.`;
       }
       const shared = gm && String(gm.deviceMode || "shared") !== "personal";
@@ -519,7 +522,31 @@
     const pendingPlan = members.filter((m) => !m.hasPlan && !m.absent);
     const groupPrefix = names ? `Gruppe: ${names}` : "Gruppenarbeit";
 
-    // Gruppe noch nicht fertig → zuerst Gruppenmodus
+    const inExistingGroup = !!(
+      gm?.activeSessionId ||
+      (gm?.memberNames || []).length ||
+      (gm?.members || []).length
+    );
+
+    // Schon in einer Gruppe: Gruppe zeigen, nicht erneut zur Bildung auffordern
+    if (!ready && inExistingGroup) {
+      const params = new URLSearchParams({ date: state.date || "" });
+      if (subject) params.set("subject", subject);
+      if (slot?.timeslot) params.set("timeslot", slot.timeslot);
+      return renderSubjectTile({
+        subject,
+        time,
+        hint: names
+          ? `Gruppe: ${names}`
+          : "Deine Gruppe steht.",
+        cta: editable ? (entry ? "Ansehen" : "Tagesziel setzen") : "",
+        nav: editable ? "plan" : "",
+        query: params.toString(),
+        group: true
+      });
+    }
+
+    // Noch keine Gruppe → Gruppenmodus
     if (!ready) {
       const params = new URLSearchParams({ subject });
       if (state.date) params.set("date", state.date);
@@ -528,10 +555,8 @@
       return renderSubjectTile({
         subject,
         time,
-        hint: gm?.activeSessionId
-          ? "Gruppe noch nicht fertig."
-          : "Zuerst Gruppe bilden.",
-        cta: editable ? (gm?.activeSessionId ? "Gruppe fertigmachen" : "Gruppe bilden") : "",
+        hint: "Zuerst Gruppe bilden.",
+        cta: editable ? "Gruppe bilden" : "",
         nav: editable ? "gruppenmodus" : "",
         query: params.toString(),
         group: true
@@ -668,8 +693,8 @@
           subject,
           time,
           hint,
-          cta: "Tagesabschluss",
-          nav: "reflect",
+          cta: "Ziel ansehen",
+          nav: "plan",
           query: new URLSearchParams({ entryId: entry.id }).toString(),
           group: true
         });
@@ -726,13 +751,25 @@
           done: false
         });
       }
+      const hasGoals = state.data?.hasGoalsBySubject?.[subject];
       const params = new URLSearchParams({ date: state.date });
       if (slot?.subject) params.set("subject", slot.subject);
       if (slot?.timeslot) params.set("timeslot", slot.timeslot);
+      if (hasGoals === false) {
+        return renderSubjectTile({
+          subject,
+          time,
+          hint: "Für dieses Fach sind noch keine Ziele angelegt.",
+          cta: "Öffnen",
+          nav: "plan",
+          query: params.toString()
+        });
+      }
+      const rec = state.data?.nextStepsBySubject?.[subject];
       return renderSubjectTile({
         subject,
         time,
-        hint: "Tagesziel setzen und loslegen.",
+        hint: rec?.reason || "Tagesziel setzen und loslegen.",
         cta: "Tagesziel setzen",
         nav: "plan",
         query: params.toString()
@@ -784,9 +821,9 @@
         subject,
         time,
         hint: goalHint(entry),
-        cta: "Tagesabschluss",
-        nav: "reflect",
-        query: new URLSearchParams({ entryId: entry.id }).toString()
+        cta: "Ziel ansehen",
+        nav: "plan",
+        query: params.toString()
       });
     }
 
@@ -932,17 +969,46 @@
     return `<button type="button" class="today-app-btn today-city-map" disabled>${label}</button><p class="today-block-muted">Zielnote setzen</p>`;
   }
 
+  function trainingUrlForEntry(entry) {
+    if (entry?.cityMap?.url) return entry.cityMap.url;
+    const rec = state.data?.nextStepsBySubject?.[entry?.subject];
+    if (rec?.practiceUrl) return rec.practiceUrl;
+    return "https://streetsoflogic.de/trainingscenter/";
+  }
+
+  function renderWorkCard(entry, editable) {
+    if (!entry || entry.hasReflection) return "";
+    const ui = UI();
+    const goal = entry.level_goal_text || entry.what_goal_text || entry.goal || "Dein Tagesziel";
+    const strategy = entry.how_goal_text || entry.plan_b_strategy_text || "Strategie wie geplant";
+    const url = trainingUrlForEntry(entry);
+    const reflectQ = new URLSearchParams({ entryId: entry.id }).toString();
+    return `
+      <article class="today-work-card student-card">
+        <p class="today-overview-hero__eyebrow">Arbeitskarte</p>
+        <h3>${ui.escapeHtml(goal)}</h3>
+        <p>Strategie: ${ui.escapeHtml(strategy)}</p>
+        <a class="today-app-btn" href="${ui.escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>
+        ${
+          editable
+            ? `<button type="button" class="today-app-btn today-app-btn--ghost" data-nav="reflect" data-query="${ui.escapeHtml(reflectQ)}">Fertig für heute? Tagesabschluss</button>`
+            : ""
+        }
+      </article>`;
+  }
+
   function renderLesson(block, editable) {
     const tile = renderBlock(block, editable);
     const map = renderCityMap(block.entry);
+    const work = renderWorkCard(block.entry, editable);
     let card = "";
     if (state.coachEnabled) {
       const entry = block.entry;
       const subject = entry?.subject || block.slot?.subject;
       if (entry && isMathSubject(subject)) card = renderDailyGoalBody(UI(), entry);
     }
-    if (!map && !card) return tile;
-    return `<div class="today-block-stack">${tile}${map}${card}</div>`;
+    if (!map && !card && !work) return tile;
+    return `<div class="today-block-stack">${tile}${work}${map}${card}</div>`;
   }
 
   function bindHandlers(root) {

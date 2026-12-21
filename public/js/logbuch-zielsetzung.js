@@ -304,7 +304,7 @@
 
   function isCheckpointPast(topic) {
     if (!topic?.checkpointDate) return false;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
     return topic.checkpointDate < today;
   }
 
@@ -433,7 +433,55 @@
   }
 
   function pickMinimumNext(topic) {
+    const shared = state.data?.nextStepsBySubject?.[state.selectedSubject || topic?.subject];
+    if (shared && (!shared.themaId || String(shared.themaId) === String(topic?.id))) {
+      if (shared.done) return null;
+      return {
+        goalId: shared.goalId,
+        goalText: shared.goalText,
+        taskText: shared.reason,
+        tier: shared.tier,
+        tierLabel: shared.tierLabel,
+        practiceUrl: shared.practiceUrl,
+        status: "offen"
+      };
+    }
     return (topic?.workItems || []).find(taskIsOpen) || null;
+  }
+
+  function renderWegZurNote(topic) {
+    if (!topic?.targetGrade) return "";
+    const shared = state.data?.nextStepsBySubject?.[state.selectedSubject || topic.subject];
+    const bars = shared?.progress || [];
+    const grade = formatGradeLabel(topic.targetGradeLabel || topic.targetGrade);
+    const rows = (bars.length ? bars : LEVEL_CHECK_TIER_ORDER.map((tier) => {
+      const info = (topic.tiers || []).find((t) => t.id === tier) || {};
+      return {
+        tier,
+        label: LEVEL_CHECK_TIER_LABELS[tier],
+        current: info.current ?? 0,
+        total: topic.totalGoals || 0,
+        required: info.recommended ?? 0,
+        voluntary: !(info.recommended > 0)
+      };
+    })).map((bar) => {
+      const pct = bar.total ? Math.round((Math.min(bar.current, bar.total) / bar.total) * 100) : 0;
+      const ziel = bar.voluntary ? "freiwillig" : `Ziel ${bar.required}`;
+      return `
+        <div class="zielpfad-bar">
+          <p>${escapeHtml(bar.label)} ${bar.current} von ${bar.total} sicher, ${escapeHtml(ziel)}</p>
+          <div class="hub-progress-track"><div class="hub-progress-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join("");
+    const next = pickMinimumNext(topic);
+    return `
+      <section class="zielpfad-block">
+        <article class="zielpfad-open-card">
+          <h3 class="zielpfad-open-card__title">Dein Weg zur Note ${escapeHtml(grade)}</h3>
+          ${rows}
+          ${next ? `<p>${escapeHtml(next.taskText || next.goalText || "")}</p>` : "<p>Ziel erreicht – stark gemacht!</p>"}
+        </article>
+      </section>`;
   }
 
   function actionButtonForItem(item, labelFallback) {
@@ -1488,6 +1536,7 @@
     return `
       ${renderSubjectToolbar()}
       ${renderZielpfadHero(topic)}
+      ${topic ? renderWegZurNote(topic) : ""}
       ${topic ? renderResultSection(topic) : ""}
       ${pastHtml}`;
   }

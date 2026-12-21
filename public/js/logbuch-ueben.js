@@ -13,7 +13,7 @@
   };
 
   function todayIso() {
-    return new Date().toISOString().slice(0, 10);
+    return window.LogbuchDate?.berlinTodayIso?.() || new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
   }
 
   function isEditableDate(dateIso) {
