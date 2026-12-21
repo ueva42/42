@@ -3132,7 +3132,7 @@ body.spielfeld-on .coach-fab {
 .spielfeld-it .spielfeld-i { width: 44%; height: 44%; }
 .spielfeld-it span {
   position: absolute;
-  top: calc(100% + 3px);
+  top: calc(100% + 5px);
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -3141,6 +3141,7 @@ body.spielfeld-on .coach-fab {
   border-radius: 999px;
   background: rgba(10, 12, 22, 0.8);
   color: #fff;
+  pointer-events: none;
 }
 .spielfeld-it:hover,
 .spielfeld-it:focus-visible {

@@ -109,14 +109,16 @@
   function layout(n, small) {
     const r1 = small ? 112 : 134;
     const r2 = small ? 200 : 240;
+    const rFew = small ? 184 : 228;
     const pos = [];
     const inner = n <= 4 ? n : n >= 9 ? 4 : 3;
     const outer = n - inner;
+    const innerR = n <= 4 ? rFew : r1;
     function arc(k, m, r) {
       const a = ((m === 1 ? 45 : 6 + k * (78 / (m - 1))) * Math.PI) / 180;
       return [Math.sin(a) * r, -Math.cos(a) * r];
     }
-    for (let k = 0; k < inner; k++) pos.push(arc(k, inner, r1));
+    for (let k = 0; k < inner; k++) pos.push(arc(k, inner, innerR));
     for (let k = 0; k < outer; k++) pos.push(arc(k, outer, r2));
     return pos;
   }
