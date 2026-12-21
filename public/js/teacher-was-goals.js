@@ -252,7 +252,7 @@
       return `
         <div class="tc-empty">
           <p>Für ${escapeHtml(state.subject)} wurde noch kein Levelplan importiert.</p>
-          <p class="hint">Nutze den Reiter „Levelplan importieren“.</p>
+          <p class="hint">Lege den Plan unter Werkzeuge → Levelplan an.</p>
         </div>`;
     }
 

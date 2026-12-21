@@ -118,15 +118,13 @@
           return;
         }
 
+        const wantedId = Number(ctx.getClassId?.()) || null;
         const focus = schedule.current || (manual ? null : schedule.focus);
-        if (focus?.classId && ctx.setClassId) {
-          const key = `${focus.classId}|${focus.levelCheckId || ""}|${schedule.phase || ""}`;
-          ctx.setClassId(focus.classId);
-          if (focus.levelCheckId && ctx.setLevelCheckId) ctx.setLevelCheckId(focus.levelCheckId);
-          if (key !== lastFocusKey) {
-            lastFocusKey = key;
-          }
+        if (wantedId && focus?.classId && Number(focus.classId) !== wantedId) {
+          ctx.onLive?.({ schedule, settings, phase: null });
+          return;
         }
+        if (focus?.levelCheckId && ctx.setLevelCheckId) ctx.setLevelCheckId(focus.levelCheckId);
         ctx.onLive?.({
           schedule,
           settings,

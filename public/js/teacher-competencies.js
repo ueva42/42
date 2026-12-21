@@ -469,7 +469,7 @@
   function renderCheckpointForm() {
     const topics = topicsForSubject();
     if (!topics.length) {
-      return `<p class="tc-empty">Für ${escapeHtml(state.subject)} noch keine Themen. Bitte zuerst unter „Levelplan importieren“ anlegen.</p>`;
+      return `<p class="tc-empty">Für ${escapeHtml(state.subject)} noch keine Themen. Bitte zuerst unter Werkzeuge → Levelplan anlegen.</p>`;
     }
 
     if (state.editCheckpointId && !checkpointById(state.editCheckpointId)) {

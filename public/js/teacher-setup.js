@@ -29,7 +29,7 @@
       flag: "hasLevelplan",
       title: "Levelplan hochladen",
       text: "Importiere Unterthemen – daraus entstehen die Was-Ziele.",
-      href: "/teacher/levelplan-import"
+      href: "/teacher/levelplan"
     },
     {
       id: "was",

@@ -31,7 +31,8 @@ body.ck-fake-fullscreen .ck--beamer {
 }
 
 body.ck-wide .td-main {
-  width: min(1440px, calc(100% - 24px));
+  width: min(1200px, calc(100% - 24px));
+  max-width: 1200px;
 }
 /* Navigation: sticky, deckender Hintergrund über dem Inhalt */
 body.ck-wide .td-top {
@@ -757,12 +758,23 @@ button.ck-kpi:hover { border-color: rgba(242, 196, 0, 0.45); }
 
 /* Beamer-Ansicht: Season-Spiel (Karten A/B/C) */
 .ck--beamer .ck-private { display: none !important; }
-body.ck-beamer .td-top {
-  opacity: 1;
-  background: #050816;
-  backdrop-filter: none;
+body.ck-beamer .td-top { display: none !important; }
+body.ck-beamer .td-main {
+  width: calc(100% - 16px);
+  max-width: none;
 }
-body.ck-beamer .td-main { width: min(1680px, calc(100% - 16px)); }
+body.ck-beamer .ck {
+  font-size: 2em;
+}
+body.ck-beamer .ck-num { font-size: 2.4em; }
+body.ck-beamer .ck-fill-t,
+body.ck-beamer .ck-lane-track__lab,
+body.ck-beamer .ck-av-name,
+body.ck-beamer .ck-city-legend span {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
 .ck--beamer {
   min-height: 0;
 }
@@ -1337,22 +1349,20 @@ body.ck-beamer .td-main { width: min(1680px, calc(100% - 16px)); }
 .ck-boss-art__kicker {
   font-family: Orbitron, system-ui, sans-serif;
   font-size: clamp(0.7rem, 1.1vw, 0.85rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.16em;
-  color: #ff2ea6;
-  text-shadow: 0 0 10px rgba(255, 46, 166, 0.65);
+  color: #e2e8f0;
+  text-shadow: none;
 }
 .ck-boss-art__name {
   font-family: Orbitron, system-ui, sans-serif;
   font-size: clamp(1.35rem, 2.6vw, 2.35rem);
-  font-weight: 900;
+  font-weight: 700;
+  font-style: italic;
   line-height: 1.05;
   letter-spacing: 0.02em;
-  color: #f8fafc;
-  text-shadow:
-    0 0 12px rgba(255, 46, 166, 0.75),
-    0 0 28px rgba(242, 196, 0, 0.35),
-    0 2px 0 rgba(2, 6, 23, 0.8);
+  color: #ffffff;
+  text-shadow: none;
 }
 .ck-boss-art--soon {
   opacity: 0.72;
@@ -1425,9 +1435,9 @@ body.ck-beamer .td-main { width: min(1680px, calc(100% - 16px)); }
   margin: 0 0 8px;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: rgba(244, 63, 94, 0.18);
-  border: 1px solid rgba(244, 63, 94, 0.45);
-  color: #fecdd3;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(224, 54, 138, 0.7);
+  color: #f8fafc;
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -2123,4 +2133,99 @@ body.ck-autopilot .td-main { padding: 0; max-width: none; }
   border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, 0.25);
   background: rgba(8, 16, 32, 0.5);
+}
+
+.ck-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.ck-switch i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.45);
+}
+.ck-switch.is-on i {
+  background: #f2c400;
+  box-shadow: 0 0 8px rgba(242, 196, 0, 0.7);
+}
+
+.ck-wheel {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 45;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+.ck-wheel-cap {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.ck-wheel-orb {
+  min-width: 72px;
+  min-height: 72px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 12, 28, 0.72);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+.ck-wheel-fan { display: none; gap: 6px; }
+.ck-wheel.is-open .ck-wheel-fan { display: grid; }
+.ck-wheel-it {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(8, 12, 28, 0.8);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.ck-wheel-it.is-on {
+  border-color: rgba(242, 196, 0, 0.55);
+  color: #fff;
+}
+
+.ck-talks { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.ck-talks th, .ck-talks td { padding: 8px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: left; }
+.ck-fach-list { display: grid; gap: 8px; }
+.ck-fach-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.88rem;
+}
+.ck-person--compact {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+}
+.ck-av--test { opacity: 0.38; filter: grayscale(1); }
+.ck-expired { color: #fbbf24; font-weight: 700; }
+.ck-kpis--beamer .ck-num { font-size: clamp(2.4rem, 5vw, 4.2rem); }
+
+.ck:not(.ck--beamer) .ck-panel,
+.ck:not(.ck--beamer) .ck-kpi {
+  box-shadow: none;
+}
+.ck:not(.ck--beamer) .ck-person,
+.ck:not(.ck--beamer) .ck-chip {
+  animation: none;
 }

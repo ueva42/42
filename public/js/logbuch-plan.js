@@ -579,33 +579,30 @@
     const seen = new Set();
     const tiles = [];
     const topic = topicStrategiesForSelection();
-    const source = topic.length
-      ? topic
-      : Array.isArray(state.howGoals) && state.howGoals.length
-        ? state.howGoals
-        : HOW_GOAL_OPTIONS;
+    const subjectGoals = Array.isArray(state.howGoalsBase) ? state.howGoalsBase.filter(Boolean) : [];
+    const customSubject =
+      subjectGoals.length > 0 &&
+      (subjectGoals.length !== HOW_GOAL_OPTIONS.length ||
+        subjectGoals.some((text, i) => text !== HOW_GOAL_OPTIONS[i]));
 
-    for (const text of source) {
-      if (topic.length) {
-        if (seen.has(text)) continue;
-        seen.add(text);
-        tiles.push({
-          value: text,
-          title: text,
-          desc: "Strategie für dieses Thema",
-          icon: "◆",
-          accent: "#f2c400",
-          cat: "starten"
-        });
-        continue;
-      }
+    function pushTile(text, desc) {
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      const tile = howGoalTile(text);
+      tiles.push(desc ? { ...tile, desc, cat: "starten" } : { ...tile, cat: tile.cat || "starten" });
+    }
+
+    if (customSubject) {
+      for (const text of subjectGoals) pushTile(text, "Wie-Ziel fürs Fach");
+    }
+    for (const text of topic) pushTile(text, "Strategie für dieses Thema");
+    const general = customSubject || topic.length ? HOW_GOAL_OPTIONS : subjectGoals.length ? subjectGoals : HOW_GOAL_OPTIONS;
+    for (const text of general) {
       const known = HOW_GOAL_TILE_META[text];
       if (known && known.cat !== "starten") continue;
       const tile = howGoalTile(text);
       if (tile.cat !== "starten") continue;
-      if (seen.has(tile.value)) continue;
-      seen.add(tile.value);
-      tiles.push(tile);
+      pushTile(text);
     }
 
     return tiles.length ? tiles : defaultStartGoalTexts().map(howGoalTile);
@@ -998,9 +995,8 @@
 
   function refreshHowGoals() {
     const topic = topicStrategiesForSelection();
-    state.howGoals = topic.length
-      ? topic
-      : howGoalsForLevel(state.selectedLevel, state.howGoalsBase);
+    const subject = howGoalsForLevel(state.selectedLevel, state.howGoalsBase);
+    state.howGoals = [...new Set([...(subject || []), ...topic])];
     state.startGoals = state.startGoals.filter((g) => isAllowedStartGoal(g) || topic.includes(g));
     state.howGoalText = joinMulti(state.startGoals);
   }
@@ -1578,13 +1574,13 @@
     return `
       <section class="way-section way-section--start way-section--embedded">
         <header class="way-section__head">
-          <h4 class="way-section__title">Lernstrategie fürs Thema</h4>
+          <h4 class="way-section__title">Wie erreiche ich das?</h4>
           <p class="way-section__hint">eine Auswahl</p>
         </header>
         <p class="way-to-goal__intro">${
           topic.length
-            ? "Wähle eine Strategie, die zu diesem Unterthema passt."
-            : "Für dieses Thema sind noch keine eigenen Strategien hinterlegt. Wähle eine allgemeine Strategie."
+            ? "Zuerst die Wie-Ziele fürs Fach, dann Strategien zum Unterthema. Allgemeine Karten nur als Ergänzung."
+            : "Wähle ein Wie-Ziel fürs Fach. Allgemeine Karten nur als Ergänzung."
         }</p>
         ${V.strategyTileGrid(startGoalTiles(), state.startGoals, "data-start-goal", { multi: false })}
       </section>`;

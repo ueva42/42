@@ -1436,8 +1436,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-  <link rel="stylesheet" href="/css/teacher-dashboard.css?v=7" />
-  <link rel="stylesheet" href="/css/teacher-cockpit.css?v=22" />
+  <link rel="stylesheet" href="/css/teacher-dashboard.css?v=9" />
+  <link rel="stylesheet" href="/css/teacher-cockpit.css?v=24" />
   <link rel="stylesheet" href="/css/glas-look.css?v=6" />
 </head>
 <body class="td-shell">
@@ -1450,20 +1450,25 @@
       <a href="/teacher/cockpit" data-tab="cockpit">Cockpit</a>
       <a href="/teacher/klasse" data-tab="klasse">Klasse</a>
       <a href="/teacher/schuelerinnen" data-tab="schueler">Schüler:innen</a>
-      <a href="/teacher/heute" data-tab="heute">Heute</a>
       <a href="/teacher/werkzeuge" data-tab="werkzeuge">Werkzeuge</a>
     </nav>
     <div class="td-top-right">
       <select id="classSelect" class="td-class-pill" aria-label="Klasse"></select>
-      <button type="button" class="td-logout" id="teacherLogoutBtn">Abmelden</button>
+      <div class="td-account">
+        <button type="button" class="td-logout" id="teacherAccountBtn" aria-expanded="false" aria-haspopup="true">Konto</button>
+        <div class="td-account-menu" id="teacherAccountMenu" hidden>
+          <button type="button" id="addAccountBtn">Weiteres Konto</button>
+          <button type="button" id="teacherLogoutBtn">Abmelden</button>
+        </div>
+      </div>
     </div>
   </header>
   <main class="td-main" id="app"></main>
-  <script src="/js/teacher-setup.js?v=3"></script>
-  <script src="/js/teacher-cockpit-map.js?v=8"></script>
+  <script src="/js/teacher-setup.js?v=4"></script>
+  <script src="/js/teacher-cockpit-map.js?v=9"></script>
   <script src="/js/teacher-cockpit-moments.js?v=1"></script>
-  <script src="/js/teacher-cockpit-autopilot.js?v=1"></script>
-  <script src="/js/teacher-cockpit.js?v=24"></script>
-  <script src="/js/teacher-app.js?v=28"></script>
+  <script src="/js/teacher-cockpit-autopilot.js?v=3"></script>
+  <script src="/js/teacher-cockpit.js?v=26"></script>
+  <script src="/js/teacher-app.js?v=30"></script>
 </body>
 </html>

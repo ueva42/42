@@ -1694,7 +1694,7 @@
       .tc-add-grid { grid-template-columns: 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="/css/admin-theme.css?v=8">
+  <link rel="stylesheet" href="/css/admin-theme.css?v=9">
   <link rel="stylesheet" href="/css/glas-look.css?v=6">
 </head>
 <body class="admin-app">
@@ -1948,6 +1948,7 @@
 
     <!-- LEVELPLAN -->
     <div id="levelplanTab" class="tab hidden">
+      <div id="levelplanImportTabRoot"></div>
       <div id="levelplanTabRoot"></div>
     </div>
 
@@ -1971,10 +1972,8 @@
       <div id="einstiegTabRoot"></div>
     </div>
 
-    <!-- LEVELPLAN IMPORT -->
-    <div id="levelplanImportTab" class="tab hidden">
-      <div id="levelplanImportTabRoot"></div>
-    </div>
+    <!-- LEVELPLAN IMPORT: liegt auf derselben Seite wie der Levelplan -->
+    <div id="levelplanImportTab" class="tab hidden"></div>
 
     <!-- NACHWEISE PLANEN -->
     <div id="competenciesTab" class="tab hidden">
@@ -2417,12 +2416,12 @@
 <script src="/js/teacher-timetable.js?v=7"></script>
 <script src="/js/teacher-lesson-goals.js?v=3"></script>
 <script src="/js/teacher-week.js"></script>
-<script src="/js/teacher-was-goals.js?v=7"></script>
-<script src="/js/teacher-einstieg.js?v=2"></script>
-<script src="/js/teacher-levelplan-import.js?v=12"></script>
-<script src="/js/teacher-levelplan.js?v=21"></script>
+<script src="/js/teacher-was-goals.js?v=8"></script>
+<script src="/js/teacher-einstieg.js?v=3"></script>
+<script src="/js/teacher-levelplan-import.js?v=13"></script>
+<script src="/js/teacher-levelplan.js?v=22"></script>
 <script src="/js/teacher-levelplan-zuordnung.js?v=8"></script>
-<script src="/js/teacher-competencies.js?v=29"></script>
+<script src="/js/teacher-competencies.js?v=30"></script>
 <script src="/js/teacher-termine.js?v=10"></script>
 <script src="/js/teacher-gruppenmodus.js?v=16"></script>
 <script src="/js/teacher-materialschrank.js?v=3"></script>
@@ -2468,7 +2467,7 @@ const ROUTE_TABS = {
   "/teacher/lesson-goals": "lessonGoalsTab",
   "/teacher/was-goals": "wasGoalsTab",
   "/teacher/einstieg": "einstiegTab",
-  "/teacher/levelplan-import": "levelplanImportTab",
+  "/teacher/levelplan-import": "levelplanTab",
   "/teacher/termine": "termineTab",
   "/teacher/gruppenmodus": "gruppenmodusTab",
   "/teacher/materialschrank": "materialschrankTab",
@@ -2502,7 +2501,7 @@ const HASH_TABS = {
   "lesson-goals": "lessonGoalsTab",
   "was-goals": "wasGoalsTab",
   einstieg: "einstiegTab",
-  "levelplan-import": "levelplanImportTab",
+  "levelplan-import": "levelplanTab",
   termine: "termineTab",
   gruppenmodus: "gruppenmodusTab",
   materialschrank: "materialschrankTab",
@@ -2783,7 +2782,10 @@ function showTab(id, ev, options = {}) {
   if (id === "wasGoalsTab" && window.TeacherWasGoals) TeacherWasGoals.init();
   if (id === "einstiegTab" && window.TeacherEinstieg) TeacherEinstieg.init();
   if (id === "levelplanImportTab" && window.TeacherLevelplanImport) TeacherLevelplanImport.init();
-  if (id === "levelplanTab" && window.TeacherLevelplan) TeacherLevelplan.init();
+  if (id === "levelplanTab" && window.TeacherLevelplan) {
+    TeacherLevelplan.init();
+    if (window.TeacherLevelplanImport) TeacherLevelplanImport.init();
+  }
   if (id === "levelplanZuordnungTab" && window.TeacherLevelplanZuordnung) TeacherLevelplanZuordnung.init();
   if (id === "teacherWeekTab" && window.TeacherWeek) TeacherWeek.init();
   if (id === "termineTab" && window.TeacherTermine) TeacherTermine.init();

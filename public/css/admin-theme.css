@@ -709,8 +709,13 @@ body.admin-app.admin-hub-shell.admin-on-hub .content-inner {
 }
 
 body.admin-app.teacher-tool-shell .content-inner {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
+}
+
+body.admin-app.teacher-tool-shell .logic-coach-root,
+body.admin-app.teacher-tool-shell .logic-coach-fab {
+  display: none !important;
 }
 
 body.admin-app.admin-hub-shell .page-header,

@@ -113,7 +113,8 @@ body.td-shell {
 }
 
 .td-main {
-  width: min(1180px, calc(100% - 24px));
+  width: min(1200px, calc(100% - 24px));
+  max-width: 1200px;
   margin: 16px auto 32px;
 }
 
@@ -821,6 +822,107 @@ body.td-setup-open {
   margin: 0;
   color: #e2e8f0;
   font-size: 0.92rem;
+}
+
+.td-account { position: relative; }
+.td-account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 180px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(8, 12, 28, 0.96);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  z-index: 40;
+  display: grid;
+  gap: 4px;
+}
+.td-account-menu[hidden] { display: none !important; }
+.td-account-menu button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #e2e8f0;
+  text-align: left;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.td-account-menu button:hover { background: rgba(242, 196, 0, 0.1); }
+
+.td-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+.td-list-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.td-mini-bar {
+  display: inline-block;
+  width: 56px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+.td-mini-bar i {
+  display: block;
+  height: 100%;
+  background: #f2c400;
+}
+.td-path { margin: 12px 0; }
+.td-path-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+  font-size: 0.9rem;
+}
+.td-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+.td-bar i { display: block; height: 100%; background: #f2c400; }
+.td-today-plan { margin: 12px 0; }
+.td-today-plan p { margin: 0 0 6px; }
+.td-tool-group { margin: 18px 0 8px; }
+.td-tool-group__title {
+  margin: 0 0 10px;
+  font-family: Orbitron, system-ui, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+.td-week { display: flex; flex-wrap: wrap; gap: 6px; }
+.td-day {
+  min-width: 42px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.12);
+  font-size: 0.78rem;
+  text-align: center;
+}
+.td-day.is-plan { background: rgba(242, 196, 0, 0.16); }
+.td-day.is-reflect { background: rgba(52, 211, 153, 0.16); }
+
+body.td-shell .logic-coach-root,
+body.td-shell .logic-coach-fab,
+body.teacher-tool-shell .logic-coach-root,
+body.teacher-tool-shell .logic-coach-fab {
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

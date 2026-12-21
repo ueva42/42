@@ -271,6 +271,14 @@
     if (clsRes.ok) {
       const data = await clsRes.json();
       state.classes = Array.isArray(data) ? data : data.classes || data.items || [];
+      const params = new URLSearchParams(location.search);
+      const wanted = String(params.get("klasse") || params.get("classId") || "").trim();
+      if (wanted) {
+        const hit =
+          state.classes.find((c) => String(c.id) === wanted) ||
+          state.classes.find((c) => String(c.name || "").trim().toLowerCase() === wanted.toLowerCase());
+        if (hit) state.classId = hit.id;
+      }
       if (!state.classId && state.classes[0]) state.classId = state.classes[0].id;
     }
     if (misRes.ok) {

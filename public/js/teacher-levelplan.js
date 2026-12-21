@@ -206,7 +206,7 @@
   function renderTopics() {
     const topics = topicsForSubject();
     if (!state.catalogId) {
-      return `<div class="tc-empty"><p>Noch kein Levelplan für Klassenstufe ${escapeHtml(state.gradeLevel)}.</p><p class="hint">Importiere einen Plan unter „Levelplan importieren“ – dabei „Neuer Levelplan“ wählen.</p></div>`;
+      return `<div class="tc-empty"><p>Noch kein Levelplan für Klassenstufe ${escapeHtml(state.gradeLevel)}.</p><p class="hint">Importiere einen Plan oben auf dieser Seite – dabei „Neuer Levelplan“ wählen.</p></div>`;
     }
 
     const topicHtml = topics
@@ -438,7 +438,7 @@
         <p class="hint">
           Hier siehst du <b>deine</b> Levelpläne. Du kannst sie bearbeiten, der Klasse zuweisen, löschen oder
           <b>mit Kolleg:innen teilen</b> – die können dann eine eigene Kopie anlegen.
-          Neue Pläne: unter <b>Levelplan importieren</b>.
+          Neue Pläne: oben auf dieser Seite importieren.
         </p>
 
         <div class="tc-toolbar">
@@ -471,7 +471,7 @@
             ? `<div class="tc-empty">
                 <p>Noch kein eigener Levelplan für Klasse ${escapeHtml(state.gradeLevel)}.</p>
                 <p style="margin-top:12px">
-                  <a class="action" href="/teacher/levelplan-import">Levelplan jetzt importieren →</a>
+                  <a class="action" href="#levelplanImportTabRoot">Levelplan jetzt importieren →</a>
                 </p>
               </div>`
             : ""

@@ -15,11 +15,13 @@
     view: null,
     studentId: null,
     query: "",
+    hintOnly: false,
     loading: false,
     toast: "",
     explain: "",
     training: null,
-    helpModal: null
+    helpModal: null,
+    cockpitStudent: null
   };
 
   const appEl = document.getElementById("app");
@@ -71,12 +73,12 @@
     }
     if (p.includes("/schueler")) return "schueler";
     if (p.includes("/klasse")) return "klasse";
-    if (p.includes("/heute")) return "heute";
+    if (p.includes("/heute")) return "cockpit";
     return "cockpit";
   }
 
   function pathFor(tab) {
-    if (tab === "heute") return "/teacher/heute";
+    if (tab === "heute") return "/teacher/cockpit";
     if (tab === "klasse") return "/teacher/klasse";
     if (tab === "schueler") return "/teacher/schuelerinnen";
     if (tab === "werkzeuge") return "/teacher/werkzeuge";
@@ -90,6 +92,8 @@
     if (state.levelCheckId) params.set("einheit", state.levelCheckId);
     if (state.range === "week") params.set("zeit", "woche");
     if (state.tab === "schueler" && state.studentId) params.set("id", String(state.studentId));
+    const klasseName = currentClassName();
+    if (klasseName) params.set("klasse", klasseName);
     const query = params.toString();
     const url = query ? `${pathFor(state.tab)}?${query}` : pathFor(state.tab);
     if (location.pathname + location.search === url) return;
@@ -102,6 +106,16 @@
       const on = link.dataset.tab === state.tab;
       if (on) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
+      const tab = link.dataset.tab;
+      const path =
+        tab === "klasse"
+          ? "/teacher/klasse"
+          : tab === "schueler"
+            ? "/teacher/schuelerinnen"
+            : tab === "werkzeuge"
+              ? "/teacher/werkzeuge"
+              : "/teacher/cockpit";
+      link.setAttribute("href", hrefWithClass(path));
     });
   }
 
@@ -116,13 +130,44 @@
     if (!list.length) classSelect.innerHTML = `<option value="">Keine Klasse</option>`;
   }
 
+  function resolveClassId(params) {
+    const raw = String(params.get("klasse") || params.get("classId") || "").trim();
+    if (!raw) return null;
+    const byId = (state.classes || []).find((c) => String(c.id) === raw);
+    if (byId) return Number(byId.id);
+    const byName = (state.classes || []).find(
+      (c) => String(c.name || "").trim().toLowerCase() === raw.toLowerCase()
+    );
+    return byName ? Number(byName.id) : null;
+  }
+
+  function currentClassName() {
+    const cls = (state.classes || []).find((c) => Number(c.id) === Number(state.classId));
+    return cls?.name || "";
+  }
+
+  function classQuery() {
+    const name = currentClassName();
+    return name ? `klasse=${encodeURIComponent(name)}` : "";
+  }
+
+  function hrefWithClass(path) {
+    const q = classQuery();
+    if (!q) return path;
+    return path.includes("?") ? `${path}&${q}` : `${path}?${q}`;
+  }
+
   function students() {
-    return state.view?.students || [];
+    return (state.view?.students || []).filter((student) => !student.istTestkonto);
   }
 
   function filteredStudents() {
     const q = state.query.trim().toLowerCase();
-    return students().filter((student) => !q || student.name.toLowerCase().includes(q));
+    return students().filter((student) => {
+      if (q && !student.name.toLowerCase().includes(q)) return false;
+      if (state.hintOnly && !(student.hints || []).length) return false;
+      return true;
+    });
   }
 
   function currentStudent() {
@@ -562,9 +607,9 @@
             ${seg("unknown", "td-b-unk", "offen")}
           </div>
           <div class="td-quotes">
-            <div><span class="td-muted">Tagesziele erfasst</span><strong>${quotes.entries}</strong><span class="td-muted">ohne Prozent, Fehltage sind nicht bekannt</span></div>
-            <div><span class="td-muted">geschafft</span><strong>${escapeHtml(achieved)}</strong><span class="td-muted">nur Abschlüsse mit klarer Antwort</span></div>
-            <div><span class="td-muted">reflektiert</span><strong>${escapeHtml(reflected)}</strong><span class="td-muted">von den Einträgen</span></div>
+            <div><span class="td-muted">Tagesziel gesetzt</span><strong>${quotes.setPct == null ? "keine Angabe" : `${quotes.setPct} %`}</strong><span class="td-muted">der Lerntage im Zeitraum</span></div>
+            <div><span class="td-muted">davon geschafft</span><strong>${quotes.achievedPct == null ? "keine Angabe" : `${quotes.achievedPct} %`}</strong><span class="td-muted">nur Tage mit klarem Abschluss</span></div>
+            <div><span class="td-muted">davon reflektiert</span><strong>${quotes.reflectedPct == null ? "keine Angabe" : `${quotes.reflectedPct} %`}</strong><span class="td-muted">der Tage mit Tagesziel</span></div>
           </div>
         </section>
       </div>`;
@@ -602,7 +647,11 @@
         return `
           <button type="button" class="td-row" data-open-student="${student.id}">
             <span>${escapeHtml(student.name)}</span>
-            <span class="td-badge ${n ? "" : "is-none"}">${n ? `${n} Hinweise` : "kein Hinweis"}</span>
+            <span class="td-list-meta">
+              <span class="td-muted">${student.targetGradeLabel ? `Note ${escapeHtml(student.targetGradeLabel)}` : "keine Zielnote"}</span>
+              ${standBar(student)}
+              <span class="td-badge ${n ? "" : "is-none"}">${n === 1 ? "1 Hinweis" : n ? `${n} Hinweise` : "kein Hinweis"}</span>
+            </span>
           </button>`;
       })
       .join("");
@@ -614,7 +663,52 @@
         </div>
         <input id="studentSearch" class="td-search" type="search" placeholder="Name suchen" value="${escapeHtml(state.query)}" aria-label="Suchen" />
       </div>
+      <label class="td-filter"><input type="checkbox" id="hintOnly" ${state.hintOnly ? "checked" : ""}/> nur mit Hinweis</label>
       <div class="td-list">${rows || `<p class="td-muted">Niemand passt zur Suche.</p>`}</div>`;
+  }
+
+  function standBar(student) {
+    const total = Number(student.totalGoals) || 0;
+    const sicher = student.sicher || {};
+    const n = (Number(sicher.rookie) || 0) + (Number(sicher.operator) || 0) + (Number(sicher.street_legend) || 0) + (Number(sicher.unterthema) || 0);
+    const pct = total ? Math.min(100, Math.round((n / Math.max(total, 1)) * 100)) : 0;
+    return `<span class="td-mini-bar" title="Stand"><i style="width:${pct}%"></i></span>`;
+  }
+
+  function pathBars(student) {
+    const { markTiers, stagesEnabled } = classLevels();
+    const total = Number(student.totalGoals) || 0;
+    const sicher = student.sicher || {};
+    const grade = student.targetGradeLabel || "";
+    const tiers = stagesEnabled ? markTiers : ["unterthema"];
+    const labels = { rookie: "Rookie", operator: "Operator", street_legend: "Street Legend", unterthema: "Unterthema" };
+    const rows = tiers
+      .map((tier) => {
+        const n = Number(sicher[tier]) || 0;
+        const pct = total ? Math.round((n / total) * 100) : 0;
+        return `<div class="td-path-row"><span>${labels[tier] || tier} ${n}/${total}</span><div class="td-bar"><i style="width:${pct}%"></i></div></div>`;
+      })
+      .join("");
+    return `<section class="td-panel td-path"><p class="td-kicker">Weg zur Note ${escapeHtml(grade || "–")}</p>${rows}</section>`;
+  }
+
+  function todayPlanCard(student) {
+    const plan = student.todayPlan || {};
+    if (!plan.hasGoal) {
+      return `<section class="td-panel td-today-plan"><p class="td-kicker">Heutiger Plan</p><p>Heute noch kein Tagesziel.</p><p class="td-muted">${escapeHtml(plan.impuls || "")}</p></section>`;
+    }
+    const conf = plan.confidence != null ? `${plan.confidence} von 5` : "keine Angabe";
+    return `<section class="td-panel td-today-plan">
+      <p class="td-kicker">Heutiger Plan</p>
+      <p><strong>Mission:</strong> ${escapeHtml(plan.mission || "–")}${plan.level ? ` · ${escapeHtml(plan.level)}` : ""}</p>
+      <p><strong>Ich-kann-Satz:</strong> ${escapeHtml(plan.ichKann || "–")}</p>
+      <p><strong>Strategie:</strong> ${escapeHtml(plan.strategy || "keine Angabe")}</p>
+      <p><strong>Arbeitsweise:</strong> ${escapeHtml(plan.workStyle || "keine Angabe")}</p>
+      <p><strong>Plan B:</strong> ${escapeHtml(plan.planB || "keiner")}</p>
+      <p><strong>Selbsteinschätzung:</strong> ${escapeHtml(conf)}</p>
+      <p><strong>Tagesabschluss:</strong> ${plan.reflected ? "ja" : "nein"}</p>
+      <p class="td-idea"><strong>Gesprächsimpuls:</strong> ${escapeHtml(plan.impuls || "")}</p>
+    </section>`;
   }
 
   function renderProfil(student) {
@@ -676,8 +770,10 @@
         <tr>
           <td data-label="Unterthema">${escapeHtml(stand.text)}</td>
           <td data-label="selbst">${levelChip(stand)}</td>
-          <td data-label="Levelcheck">nicht zuordenbar</td>
-          <td data-label="Einordnung">noch nicht einschätzbar</td>
+          <td data-label="Levelcheck">${escapeHtml(stand.levelcheck || "noch kein Ergebnis")}</td>
+          <td data-label="Einordnung">${
+            stand.status === "sicher" ? "sicher" : stand.status === "in_arbeit" ? "teilweise" : "noch nicht"
+          }</td>
         </tr>`
       )
       .join("");
@@ -689,7 +785,14 @@
         <div>
           <p class="td-kicker">${escapeHtml(state.view?.class?.name || "")} · ${escapeHtml(state.view?.levelCheck?.subject || "")}</p>
           <h1 class="td-title">${escapeHtml(student.name)}</h1>
-          <p class="td-lead">Zielnote ${escapeHtml(student.targetGradeLabel || "keine")} · ${escapeHtml(exam)} · ${student.levelcheckCount} bewertete Levelchecks</p>
+          <p class="td-lead">Zielnote ${escapeHtml(student.targetGradeLabel || "keine")} · Bestätigter Stand: ${
+            student.levelcheckCount
+              ? escapeHtml(student.prognosisReason || "noch nicht bestimmbar")
+              : "noch nicht bestimmbar"
+          } · bewertete Levelchecks ${student.levelcheckCount || 0}</p>
+          <p class="td-muted">Selbsteinschätzung: ${escapeHtml(student.selfSicher || "noch keine")} · Nächster Schritt: ${
+            student.levelcheckCount ? "Stand mit Levelcheck weiter prüfen" : "ersten Levelcheck machen"
+          }</p>
         </div>
         <div class="td-arrows">
           <button type="button" class="td-btn td-btn-ghost" data-step="-1" ${index <= 0 ? "disabled" : ""}>Zurück</button>
@@ -697,13 +800,19 @@
           <button type="button" class="td-btn td-btn-go" data-print>Bilanzgespräch vorbereiten</button>
         </div>
       </div>
+      ${todayPlanCard(student)}
+      ${pathBars(student)}
       <div id="printSheet">
         ${hints || `<p class="td-muted">Im gewählten Zeitraum kein Hinweis mit genug Belegen.</p>`}
         ${neutral}
         ${student.note ? `<p class="td-print-only"><strong>Notiz:</strong> ${escapeHtml(student.note)}</p>` : ""}
       </div>
       <details class="td-fold">
-        <summary><span class="td-kicker">Ziele setzen</span><strong>${escapeHtml(prognosisLabel(student.prognosis))}${student.standGradeLabel ? ` · Stand Note ${escapeHtml(student.standGradeLabel)}` : ""}</strong></summary>
+        <summary><span class="td-kicker">Ziele setzen</span><strong>${
+          student.levelcheckCount
+            ? escapeHtml(prognosisLabel(student.prognosis))
+            : "Bestätigter Stand noch nicht bestimmbar"
+        }</strong></summary>
         <div class="td-fold-body">
           <p>${escapeHtml(path)}</p>
           <p>${sicherLine}</p>
@@ -721,14 +830,18 @@
       <details class="td-fold">
         <summary><span class="td-kicker">Hilfe holen</span><strong>${escapeHtml(groups)}</strong></summary>
         <div class="td-fold-body">
-          <p>Hilfe-Signale im Zeitraum: ${stats.helpCount ?? "keine Angabe"}. Coach-Nachrichten: ${stats.coachCount ?? "keine Angabe"}. Gespeicherte Taktik: ${stats.tacticCount ?? "keine Angabe"}. Längster messbarer Stillstand: ${stats.stallMinutes == null ? "nicht messbar" : `${stats.stallMinutes} Minuten`}.</p>
+          <p>Hilfe-Signale im Zeitraum: ${stats.helpCount ?? "keine Angabe"}. Coach-Nachrichten: ${stats.coachCount ?? "keine Angabe"}. Gespeicherte Taktik: ${stats.tacticCount ?? "keine Angabe"}. Längste Zeit ohne Eintrag in der App während der Stunde: ${stats.stallMinutes == null ? "nicht messbar" : `${stats.stallMinutes} Minuten`}.</p>
         </div>
       </details>
       <details class="td-fold">
-        <summary><span class="td-kicker">Arbeitsweise</span><strong>P = Tagesziel, R = Reflexion</strong></summary>
+        <summary><span class="td-kicker">Arbeitsweise</span><strong>${week ? "diese Woche" : "keine Wochendaten"}</strong></summary>
         <div class="td-fold-body">
-          <div class="td-week">${week}</div>
-          <p class="td-muted">Leere Tage sind nicht als 0 gewertet. Es ist nur sichtbar, wo ein Eintrag vorliegt.</p>
+          ${
+            week
+              ? `<div class="td-week">${week}</div>
+          <p class="td-muted">P = Tagesziel gesetzt, R = reflektiert. Leere Tage sind nicht als 0 gewertet.</p>`
+              : `<p class="td-muted">Für diese Woche liegen noch keine Tageseinträge vor.</p>`
+          }
         </div>
       </details>
       <section class="td-panel" style="margin-top:12px">
@@ -757,82 +870,73 @@
   }
 
   function renderWerkzeuge() {
-    const tools = [
-      [
-        "/teacher/levelplan-import",
-        "Levelplan importieren",
-        "Eigenen Plan hochladen (Text einfügen) – der wichtigste Schritt für Was-Ziele",
-        "Wichtig",
-        true
-      ],
-      [
-        "/teacher/students",
-        "Schüler:innen anlegen",
-        "Konten und Einmalpasswörter für deine Klasse",
-        "Start"
-      ],
-      [
-        "/teacher/levelplan",
-        "Levelplan bearbeiten",
-        "Eigene Pläne ansehen, ergänzen und der Klasse zuweisen"
-      ],
-      ["/teacher/timetable", "Stundenplan", "Stunden der Klasse pflegen"],
-      [
-        "/teacher/app-module",
-        "App-Module",
-        "Welche Bereiche Schüler:innen in der App sehen"
-      ],
-      [
-        "/teacher/materialschrank",
-        "Materialschrank",
-        "Links und Übungen für die Klasse als Kacheln anlegen"
-      ],
-      ["/teacher/was-goals", "Was-Ziele", "Unterthemen und Material prüfen"],
-      [
-        "/teacher/einstieg",
-        "Gemeinsamer Einstieg",
-        "Runde starten, Klassenstand und Tafel – ohne Beamer-Spiegelung",
-        "Unterricht",
-        true
-      ],
-      ["/teacher/lesson-goals", "Wie-Ziele", "Wie arbeite ich daran? – pro Fach"],
-      ["/teacher/autopilot", "Autopilot", "Beamer läuft von allein: Phasen, Ziehung, Side Quest", "Cockpit", true],
-      ["/teacher/beamer", "Beamer", "Ganztags-Beamer ohne Navigation", "Cockpit", true],
-      ["/teacher/termine", "Termine", "Klassenarbeiten, Tests, Levelchecks"],
-      ["/teacher/levelchecks", "Levelchecks", "Nachweise und Bewertungen"],
-      ["/teacher/gruppenmodus", "Gruppenmodus", "Rollen und Gruppen"],
-      ["/teacher/week", "Wochenübersicht", "Aktivität über die Woche, ohne Wertung"]
+    const groups = [
+      {
+        title: "Einrichten",
+        tools: [
+          { setup: true, title: "Ersteinrichtung", desc: "Klasse, Schüler:innen, Stundenplan, Levelplan, Ziele, Material, Termin." },
+          { href: "/teacher/students", title: "Schüler:innen anlegen", desc: "Konten und Einmalpasswörter für deine Klasse" },
+          { href: "/teacher/timetable", title: "Stundenplan", desc: "Stunden der Klasse pflegen" },
+          { href: "/teacher/app-module", title: "App-Module", desc: "Welche Bereiche Schüler:innen in der App sehen" }
+        ]
+      },
+      {
+        title: "Inhalte",
+        tools: [
+          { href: "/teacher/levelplan", title: "Levelplan", desc: "Plan importieren, ansehen, ergänzen und der Klasse zuweisen" },
+          { href: "/teacher/was-goals", title: "Was-Ziele", desc: "Was-Ziele = Ich-kann-Sätze je Unterthema" },
+          { href: "/teacher/lesson-goals", title: "Wie-Ziele", desc: "Wie-Ziele = Lernstrategien fürs Fach" },
+          { href: "/teacher/materialschrank", title: "Materialschrank", desc: "Links und Übungen für die Klasse als Kacheln anlegen" }
+        ]
+      },
+      {
+        title: "Unterricht",
+        tools: [
+          { href: hrefWithClass("/teacher/einstieg"), title: "Gemeinsamer Einstieg", desc: "Runde starten, Klassenstand und Tafel – ohne Beamer-Spiegelung" },
+          { href: hrefWithClass("/teacher/beamer"), title: "Beamer", desc: "Klassenraum-Ansicht ohne Lehrkraft-Navigation" },
+          { href: hrefWithClass("/teacher/autopilot"), title: "Autopilot", desc: "Beamer läuft von allein: Phasen, Ziehung, Side Quest" },
+          { href: "/teacher/gruppenmodus", title: "Gruppenmodus", desc: "Rollen und Gruppen" }
+        ]
+      },
+      {
+        title: "Auswertung",
+        tools: [
+          { href: "/teacher/termine", title: "Termine", desc: "Klassenarbeiten, Tests, Levelchecks" },
+          { href: "/teacher/levelchecks", title: "Levelchecks", desc: "Nachweise und Bewertungen" },
+          { href: "/teacher/week", title: "Wochenübersicht", desc: "Aktivität über die Woche, ohne Wertung" }
+        ]
+      }
     ];
     return `
       ${renderSetupBanner()}
       <p class="td-kicker">Lernbegleitung</p>
       <h1 class="td-title">Werkzeuge</h1>
-      <p class="td-lead">Oben die wichtigsten Schritte – Levelplan importieren ist direkt erreichbar.</p>
-      <div class="td-tool-grid">
-        ${tools
-          .map(
-            ([href, title, desc, kicker = "Werkzeug", featured = false]) => `
-            <a class="td-tool${featured ? " td-tool--featured" : ""}" href="${href}">
-              <p class="td-kicker">${kicker}</p>
-              <h3>${title}</h3>
-              <p>${desc}</p>
-              <span>Öffnen →</span>
-            </a>`
-          )
-          .join("")}
-        <button type="button" class="td-tool" id="teacherSetupOpenBtn">
-          <p class="td-kicker">Start</p>
-          <h3>Ersteinrichtung</h3>
-          <p>Klasse, Schüler:innen, Stundenplan, Levelplan, Ziele, Material, Termin.</p>
-          <span>Öffnen →</span>
-        </button>
-        <button type="button" class="td-tool" id="addAccountBtn">
-          <p class="td-kicker">Session</p>
-          <h3>Weiteres Konto</h3>
-          <p>Zum Beispiel die Verwaltung in einem neuen Tab. Diese Anmeldung bleibt.</p>
-          <span>Neuer Tab →</span>
-        </button>
-      </div>`;
+      <p class="td-lead">Zuerst einrichten, dann Inhalte, Unterricht und Auswertung.</p>
+      ${groups
+        .map(
+          (group) => `
+        <section class="td-tool-group">
+          <h2 class="td-tool-group__title">${escapeHtml(group.title)}</h2>
+          <div class="td-tool-grid">
+            ${group.tools
+              .map((tool) =>
+                tool.setup
+                  ? `<button type="button" class="td-tool" id="teacherSetupOpenBtn">
+                      <h3>${escapeHtml(tool.title)}</h3>
+                      <p>${escapeHtml(tool.desc)}</p>
+                      <span>Öffnen →</span>
+                    </button>`
+                  : `<a class="td-tool" href="${tool.href}">
+                      <h3>${escapeHtml(tool.title)}</h3>
+                      <p>${escapeHtml(tool.desc)}</p>
+                      <span>Öffnen →</span>
+                    </a>`
+              )
+              .join("")}
+          </div>
+        </section>`
+        )
+        .join("")}`;
   }
 
   function showCockpit({ beamer = false, autopilot = null } = {}) {
@@ -861,7 +965,7 @@
     return `<div class="td-panel ck-autopilot-settings" id="ckAutopilotRoot">
       <p class="td-kicker">Pro Klasse</p>
       <h2>Autopilot</h2>
-      <p class="td-muted">Einmal einrichten – Beamer läuft den Tag allein. <a href="/teacher/beamer">Beamer öffnen →</a></p>
+      <p class="td-muted">Einmal einrichten – Beamer läuft den Tag allein. <a href="${hrefWithClass("/teacher/beamer")}">Beamer öffnen →</a></p>
       <p class="td-muted">Lade Einstellungen…</p>
     </div>`;
   }
@@ -878,7 +982,7 @@
       root.innerHTML = `
         <p class="td-kicker">Pro Klasse</p>
         <h2>Autopilot</h2>
-        <p class="td-muted">Beamer-Link: <a href="/teacher/beamer">/teacher/beamer</a></p>
+        <p class="td-muted">Beamer-Link: <a href="${hrefWithClass("/teacher/beamer")}">${escapeHtml(hrefWithClass("/teacher/beamer"))}</a></p>
         <form id="ckAutopilotForm" class="ck-auto-form">
           <label><input type="checkbox" name="enabled" ${s.enabled ? "checked" : ""}/> Autopilot an</label>
           <label><input type="checkbox" name="phasesOn" ${s.phasesOn ? "checked" : ""}/> Phasen an</label>
@@ -995,7 +1099,6 @@
       },
       onLive({ schedule, settings, phase }) {
         const focus = schedule?.current || schedule?.focus;
-        if (focus?.classId) state.classId = Number(focus.classId);
         if (focus?.levelCheckId) state.levelCheckId = focus.levelCheckId;
         fillClasses();
         showCockpit({
@@ -1035,8 +1138,7 @@
       appEl.innerHTML = `<div class="td-panel td-empty"><strong>Lade die Klasse…</strong></div>`;
       return;
     }
-    if (state.tab === "heute") appEl.innerHTML = renderHeute();
-    else if (state.tab === "klasse") appEl.innerHTML = renderKlasse();
+    if (state.tab === "klasse") appEl.innerHTML = renderKlasse();
     else if (state.tab === "schueler") appEl.innerHTML = renderSchueler();
     else if (state.tab === "cockpit") {
       appEl.innerHTML = `<div class="td-panel td-empty"><strong>${escapeHtml(state.view?.message || "Keine Klasse zugewiesen.")}</strong></div>`;
@@ -1119,6 +1221,7 @@
     state.classId = Number(classSelect.value) || null;
     state.levelCheckId = null;
     state.studentId = null;
+    syncUrl(true);
     loadView().catch((err) => {
       state.toast = err.message || "Fehler";
       render();
@@ -1127,6 +1230,24 @@
 
   document.getElementById("teacherLogoutBtn")?.addEventListener("click", () => {
     doLogout().catch(() => {});
+  });
+  document.getElementById("teacherAccountBtn")?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const menu = document.getElementById("teacherAccountMenu");
+    const btn = document.getElementById("teacherAccountBtn");
+    if (!menu || !btn) return;
+    const open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", () => {
+    const menu = document.getElementById("teacherAccountMenu");
+    const btn = document.getElementById("teacherAccountBtn");
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  });
+  document.getElementById("addAccountBtn")?.addEventListener("click", () => {
+    window.SolAuth?.addAccount?.();
   });
 
   window.addEventListener("teacher-setup-finished", () => {
@@ -1294,6 +1415,11 @@
   });
 
   appEl.addEventListener("input", (event) => {
+    if (event.target.id === "hintOnly") {
+      state.hintOnly = !!event.target.checked;
+      render();
+      return;
+    }
     if (event.target.id === "studentSearch") {
       state.query = event.target.value || "";
       const list = document.querySelector(".td-list");
@@ -1314,6 +1440,13 @@
     state.range = params.get("zeit") === "woche" ? "week" : "unit";
     state.levelCheckId = params.get("einheit") || state.levelCheckId;
     state.studentId = Number(params.get("id")) || null;
+    const nextClass = resolveClassId(params);
+    if (nextClass && Number(nextClass) !== Number(state.classId)) {
+      state.classId = nextClass;
+      fillClasses();
+      loadView().catch(() => render());
+      return;
+    }
     render();
   });
 
@@ -1340,9 +1473,10 @@
     state.range = params.get("zeit") === "woche" ? "week" : "unit";
     state.levelCheckId = params.get("einheit") || null;
     state.studentId = Number(params.get("id")) || null;
-    state.classId = state.classes[0]?.id || null;
+    state.classId = resolveClassId(params) || state.classes[0]?.id || null;
     fillClasses();
     markTabs();
+    syncUrl(true);
     await loadView();
     if (window.TeacherSetup?.maybeAutoOpen) {
       await window.TeacherSetup.maybeAutoOpen({

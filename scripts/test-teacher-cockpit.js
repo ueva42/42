@@ -367,6 +367,9 @@ const pool = {
       return { rows: [{ id: 1, name: "9b", active_levels: db.activeLevels }] };
     }
     if (s.includes("LEFT JOIN levels l")) return { rows: db.students };
+    if (s.includes("role IN ('teacher', 'admin')") || s.includes("role IN ('teacher','admin')")) {
+      return { rows: [] };
+    }
     if (s.includes("UNION")) return { rows: db.reflected.map((id) => ({ id })) };
     if (s.includes("FROM level_check_marks") && s.includes("GROUP BY user_id")) {
       const day = String(params[params.length - 1]).slice(0, 10);
