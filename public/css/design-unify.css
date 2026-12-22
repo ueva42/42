@@ -625,3 +625,26 @@ body.student-app .tz-ask__pill {
     bottom: 76px;
   }
 }
+
+@media (max-width: 720px) {
+  body.student-app .spielfeld-tile--profil .zielpfad-ring-card .grade-goal-ring {
+    width: 72px !important;
+  }
+
+  body.student-app #zielsetzung-section .spielfeld-tile--profil .grade-goal-ring__inside strong,
+  body.student-app #levelplan-section .spielfeld-tile--profil .grade-goal-ring__inside strong {
+    font-size: 14px !important;
+  }
+
+  body.student-app #zielsetzung-section .spielfeld-tile--profil .zielpfad-ring-card__text > strong,
+  body.student-app #zielsetzung-section .spielfeld-tile--profil .g-tier-name,
+  body.student-app #levelplan-section .spielfeld-tile--profil .zielpfad-ring-card__text > strong,
+  body.student-app #levelplan-section .spielfeld-tile--profil .g-tier-name {
+    font-size: 12px !important;
+    letter-spacing: 0 !important;
+  }
+
+  body.student-app .spielfeld-tile--profil .zielpfad-ring-card__text > span {
+    display: none !important;
+  }
+}

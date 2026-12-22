@@ -1789,6 +1789,7 @@ body.student-app {
 
 /* ---------- Ziele ---------- */
 #zielsetzung-section .grade-goal-ring,
+#levelplan-section .grade-goal-ring,
 #zielsetzung-section .circular-progress {
   box-shadow: none !important;
   background: conic-gradient(
@@ -1797,6 +1798,7 @@ body.student-app {
   ) !important;
 }
 #zielsetzung-section .grade-goal-ring__inside strong,
+#levelplan-section .grade-goal-ring__inside strong,
 #zielsetzung-section .circular-progress__inner strong {
   font-family: var(--f-display) !important;
   font-style: italic !important;
@@ -1805,7 +1807,8 @@ body.student-app {
 #zielsetzung-section .zielpfad-next-card {
   border-color: var(--g-line) !important;
 }
-#zielsetzung-section .zielpfad-ring-card {
+#zielsetzung-section .zielpfad-ring-card,
+#levelplan-section .zielpfad-ring-card {
   background: var(--g-glass) !important;
   background-image: none !important;
   border: 1px solid var(--g-line) !important;
@@ -1813,26 +1816,32 @@ body.student-app {
   border-radius: var(--g-r) !important;
   box-shadow: var(--g-shadow) !important;
 }
-#zielsetzung-section .grade-goal-ring {
+#zielsetzung-section .grade-goal-ring,
+#levelplan-section .grade-goal-ring {
   box-shadow: none !important;
   background: conic-gradient(
     var(--accent, var(--rk)) calc(var(--progress, 0) * 1%),
     rgba(255, 255, 255, 0.10) 0
   ) !important;
 }
-#zielsetzung-section .grade-goal-ring::before {
+#zielsetzung-section .grade-goal-ring::before,
+#levelplan-section .grade-goal-ring::before {
   background: rgba(8, 10, 18, 0.72) !important;
   border-color: var(--g-line) !important;
 }
-#zielsetzung-section .grade-goal-ring__grade {
+#zielsetzung-section .grade-goal-ring__grade,
+#levelplan-section .grade-goal-ring__grade {
   display: none !important;
 }
-#zielsetzung-section .grade-goal-ring__inside strong {
+#zielsetzung-section .grade-goal-ring__inside strong,
+#levelplan-section .grade-goal-ring__inside strong {
   font: 700 italic 26px var(--f-display) !important;
   color: #fff !important;
 }
 #zielsetzung-section .zielpfad-ring-card__text > strong,
-#zielsetzung-section .g-tier-name {
+#levelplan-section .zielpfad-ring-card__text > strong,
+#zielsetzung-section .g-tier-name,
+#levelplan-section .zielpfad-ring-card .g-tier-name {
   font: 700 italic 21px var(--f-display) !important;
   color: #fff !important;
   text-transform: uppercase !important;
@@ -1999,6 +2008,13 @@ body.student-app {
 #levelplan-section .lp-pensum__fill {
   background: var(--lp-c, var(--rk)) !important;
   box-shadow: none !important;
+}
+#levelplan-section .lp-pensum--rings {
+  display: grid !important;
+  gap: 16px;
+}
+#levelplan-section .lp-pensum--rings .zielpfad-ring-grid {
+  width: 100%;
 }
 #levelplan-section .lp-mdot {
   width: 8px !important;

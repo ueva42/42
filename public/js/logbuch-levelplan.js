@@ -1777,41 +1777,66 @@
       </section>`;
   }
 
-  function renderPensum(thema, progress) {
+  function pensumTierStats(thema, progress) {
     const total = (thema?.goals || []).length;
     const rules = progress.hasTarget
       ? window.LOGBUCH?.getGradeRequirements?.(progress.targetGrade)
       : null;
-    const bars = markTiers()
-      .map((tier) => {
-        const sicher = tierCounts(thema, tier.id).sicher;
-        const ratio = rules ? Number(rules[tier.id]) || 0 : 1;
-        const needed = progress.hasTarget ? Math.ceil(total * ratio) : total;
-        const free = progress.hasTarget && needed <= 0;
-        const fill = !free && needed > 0 ? Math.min(100, Math.round((sicher / needed) * 100)) : 0;
-        const count = free
-          ? "nicht nötig"
-          : needed < total
-            ? `${sicher} / ${total} · ${needed} nötig`
-            : `${sicher} / ${total}`;
-        const color = TIER_ACCENT[tier.id] || "var(--rk)";
+    return markTiers().map((tier) => {
+      const sicher = tierCounts(thema, tier.id).sicher;
+      const ratio = rules ? Number(rules[tier.id]) || 0 : 1;
+      const needed = progress.hasTarget ? Math.ceil(total * ratio) : total;
+      const free = progress.hasTarget && needed <= 0;
+      const fill = !free && needed > 0 ? Math.min(100, Math.round((sicher / needed) * 100)) : 0;
+      const center = free ? "frei" : `${sicher}/${needed || total}`;
+      const hint = free
+        ? "freiwillig"
+        : needed < total
+          ? `${needed} nötig · ${sicher} von ${total}`
+          : `${sicher} von ${total} sicher`;
+      return {
+        id: tier.id,
+        label: tier.label,
+        color: TIER_ACCENT[tier.id] || "var(--rk)",
+        free,
+        fill,
+        center,
+        hint
+      };
+    });
+  }
+
+  function renderPensumRings(thema, progress) {
+    const cards = pensumTierStats(thema, progress)
+      .map((stat) => {
+        const pillClass = stat.free ? "g-pill g-pill--free" : "g-pill g-pill--need";
         return `
-          <div class="lp-pensum__card" style="--lp-c:${color}">
-            <span class="lp-pensum__name">${escapeHtml(tier.label)}</span>
-            <span class="lp-pensum__count">${escapeHtml(count)}</span>
-            <div class="lp-pensum__track" aria-hidden="true"><span class="lp-pensum__fill" style="width:${fill}%"></span></div>
-          </div>`;
+          <article class="zielpfad-ring-card ${stat.free ? "is-voluntary" : ""}" style="--grade-accent:${stat.color}">
+            <div class="grade-goal-ring" style="--progress:${stat.fill}; --accent:${stat.color}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${stat.fill}" aria-label="${escapeHtml(stat.label)}">
+              <div class="grade-goal-ring__inside">
+                <strong>${escapeHtml(stat.center)}</strong>
+              </div>
+            </div>
+            <div class="zielpfad-ring-card__text">
+              <strong class="g-tier-name">${escapeHtml(stat.label)}</strong>
+              <span class="${pillClass}">${escapeHtml(stat.hint)}</span>
+            </div>
+          </article>`;
       })
       .join("");
+    return `<div class="zielpfad-ring-grid">${cards}</div>`;
+  }
+
+  function renderPensum(thema, progress) {
     const title = progress.hasTarget ? `Pensum Note ${progress.targetGradeLabel}` : "Pensum";
     const change = progress.hasTarget ? "Ziel ändern" : "Ziel setzen";
     return `
-      <section class="lp-pensum" aria-labelledby="lp-pensum-title">
+      <section class="lp-pensum lp-pensum--rings" aria-labelledby="lp-pensum-title">
         <div class="lp-pensum__head">
           <h2 id="lp-pensum-title" class="lp-kicker g-kicker">${escapeHtml(title)}</h2>
           <button type="button" class="lp-pensum__change" data-lp-ziel>${change}</button>
         </div>
-        <div class="lp-pensum__cards">${bars}</div>
+        ${renderPensumRings(thema, progress)}
       </section>`;
   }
 
@@ -1926,29 +1951,6 @@
       </header>`;
   }
 
-  function overviewPensumFields(thema, progress) {
-    const total = (thema?.goals || []).length;
-    const rules = progress.hasTarget
-      ? window.LOGBUCH?.getGradeRequirements?.(progress.targetGrade)
-      : null;
-    return markTiers()
-      .map((tier) => {
-        const sicher = tierCounts(thema, tier.id).sicher;
-        const ratio = rules ? Number(rules[tier.id]) || 0 : 1;
-        const needed = progress.hasTarget ? Math.ceil(total * ratio) : total;
-        const free = progress.hasTarget && needed <= 0;
-        const count = free
-          ? "freiwillig"
-          : needed < total
-            ? `${sicher} / ${total} · ${needed} nötig`
-            : `${sicher} / ${total}`;
-        const cls = tier.id === "operator" ? "op" : tier.id === "street_legend" ? "sl" : "rk";
-        const name = tier.id === "street_legend" ? "Legend" : tier.label;
-        return `<div class="${cls}"><b>${escapeHtml(name)}</b><span>${escapeHtml(count)}</span></div>`;
-      })
-      .join("");
-  }
-
   function logbuchSicherCount(thema) {
     const goals = thema?.goals || [];
     const tiers = markTiers();
@@ -2010,12 +2012,13 @@
           ${routeLead ? `<p>${escapeHtml(routeLead)}</p>` : `<p>Dein Weg durch die Missionen.</p>`}
           <button type="button" class="spielfeld-link" data-spielfeld-go="route">Route ansehen</button>
         </div>
-        <div class="g-panel spielfeld-tile">
+        <div class="g-panel spielfeld-tile spielfeld-tile--profil">
           <h3>${escapeHtml(pensumTitle)}</h3>
-          <div class="spielfeld-lv">${overviewPensumFields(thema, progress)}</div>
+          <p>${progress.hasTarget ? "Die Kreise zeigen, wie weit du bei deiner Zielnote bist." : "Lege zuerst eine Zielnote fest."}</p>
+          ${renderPensumRings(thema, progress)}
           <button type="button" class="spielfeld-link" data-spielfeld-go="pensum">Pensum ansehen</button>
         </div>
-        <div class="g-panel spielfeld-tile">
+        <div class="g-panel spielfeld-tile spielfeld-tile--wide">
           <h3>Logbuch</h3>
           <p>${log.sicher} von ${log.total} Stufen sicher</p>
           <span class="spielfeld-meter" aria-hidden="true"><span style="width:${logPct}%"></span></span>

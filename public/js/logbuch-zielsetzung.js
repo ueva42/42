@@ -472,19 +472,47 @@
     })).map((bar) => {
       const pct = bar.total ? Math.round((Math.min(bar.current, bar.total) / bar.total) * 100) : 0;
       const ziel = bar.voluntary ? "freiwillig" : `Ziel ${bar.required}`;
+      const accent = TIER_ACCENTS[bar.tier] || "var(--rk)";
       return `
-        <div class="zielpfad-bar">
+        <div class="zielpfad-weg-row" style="--grade-accent:${accent}">
           <p>${escapeHtml(bar.label)} ${bar.current} von ${bar.total} sicher, ${escapeHtml(ziel)}</p>
-          <div class="hub-progress-track"><div class="hub-progress-fill" style="width:${pct}%"></div></div>
+          <div class="zielpfad-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${escapeHtml(bar.label)}">
+            <div class="zielpfad-bar__fill" style="width:${pct}%"></div>
+          </div>
         </div>`;
     }).join("");
     const next = pickMinimumNext(topic);
+    const nextGoal = next
+      ? [next.tierLabel, next.goalText].filter(Boolean).join(" · ") || "Nächster Schritt"
+      : "";
+    const nextBtn = next
+      ? resolvePracticeUrl(next.practiceUrl)
+        ? `<button type="button" class="spielfeld-go" data-zs-practice-url="${escapeHtml(resolvePracticeUrl(next.practiceUrl))}">Für mein Ziel weiterarbeiten</button>`
+        : `<button type="button" class="spielfeld-go" data-zs-goto-levelplan>Für mein Ziel weiterarbeiten</button>`
+      : `<button type="button" class="spielfeld-go" data-zs-goto-levelplan>Zum Lernstand</button>`;
+    const nextHtml = next
+      ? `
+          <div class="zielpfad-weg-next">
+            <p class="zielpfad-weg-next__label">Als Nächstes</p>
+            <p class="zielpfad-weg-next__goal">${escapeHtml(nextGoal)}</p>
+            ${next.taskText ? `<p class="zielpfad-open-card__text">${escapeHtml(next.taskText)}</p>` : ""}
+            <div class="zielpfad-actions">${nextBtn}</div>
+          </div>`
+      : `
+          <div class="zielpfad-weg-next">
+            <p class="zielpfad-open-card__text">${
+              topic.onTrack
+                ? "Ziel erreicht – stark gemacht!"
+                : "Markiere deinen Fortschritt im Mein Lernstand."
+            }</p>
+            <div class="zielpfad-actions">${nextBtn}</div>
+          </div>`;
     return `
       <section class="zielpfad-block">
         <article class="zielpfad-open-card">
           <h3 class="zielpfad-open-card__title">Dein Weg zur Note ${escapeHtml(grade)}</h3>
-          ${rows}
-          ${next ? `<p>${escapeHtml(next.taskText || next.goalText || "")}</p>` : "<p>Ziel erreicht – stark gemacht!</p>"}
+          <div class="zielpfad-weg-bars">${rows}</div>
+          ${nextHtml}
         </article>
       </section>`;
   }
@@ -897,7 +925,19 @@
         </section>`;
     }
 
-    const tierAccents = TIER_ACCENTS;
+    return `
+      <section class="zielpfad-block">
+        <h3 class="zielpfad-block__title g-kicker">Dein Zielprofil</h3>
+        <p class="zielpfad-block__sub">Die Kreise zeigen die Vorgabe für Zielnote ${escapeHtml(formatGradeLabel(topic.targetGrade))}.</p>
+        ${renderZielprofilRings(topic)}
+      </section>`;
+  }
+
+  function renderZielprofilRings(topic) {
+    if (!topic?.targetGrade) return "";
+    const profile = getGradeRequirements(topic.targetGrade);
+    if (!profile) return "";
+
     let anyBeyond = false;
     const cards = LEVEL_CHECK_TIER_ORDER.map((tier) => {
       const p = levelProgressForTarget(topic, tier);
@@ -909,8 +949,8 @@
       const pillText = p.isVoluntaryTier ? "Freiwillig" : `Für dein Ziel: ${p.pctRequired} %`;
 
       return `
-        <article class="zielpfad-ring-card ${p.isVoluntaryTier ? "is-voluntary" : ""}" style="--grade-accent:${tierAccents[tier]}">
-          <div class="grade-goal-ring" style="--progress:${ringPct}; --accent:${tierAccents[tier]}">
+        <article class="zielpfad-ring-card ${p.isVoluntaryTier ? "is-voluntary" : ""}" style="--grade-accent:${TIER_ACCENTS[tier]}">
+          <div class="grade-goal-ring" style="--progress:${ringPct}; --accent:${TIER_ACCENTS[tier]}">
             <div class="grade-goal-ring__inside">
               <strong>${escapeHtml(centerValue)}</strong>
             </div>
@@ -922,13 +962,8 @@
         </article>`;
     }).join("");
 
-    return `
-      <section class="zielpfad-block">
-        <h3 class="zielpfad-block__title g-kicker">Dein Zielprofil</h3>
-        <p class="zielpfad-block__sub">Die Kreise zeigen die Vorgabe für Zielnote ${escapeHtml(formatGradeLabel(topic.targetGrade))}.</p>
-        ${anyBeyond ? `<p class="zielpfad-beyond-hint">Stark – du gehst schon über dein Ziel hinaus!</p>` : ""}
-        <div class="zielpfad-ring-grid">${cards}</div>
-      </section>`;
+    return `${anyBeyond ? `<p class="zielpfad-beyond-hint">Stark – du gehst schon über dein Ziel hinaus!</p>` : ""}
+      <div class="zielpfad-ring-grid">${cards}</div>`;
   }
 
   function renderTargetGradeModal() {
@@ -1457,18 +1492,6 @@
     return { sicher, total };
   }
 
-  function overviewProfilFields(topic) {
-    return LEVEL_CHECK_TIER_ORDER.map((tier) => {
-      const p = topic?.targetGrade ? levelProgressForTarget(topic, tier) : null;
-      const cls = tier === "operator" ? "op" : tier === "street_legend" ? "sl" : "rk";
-      const name = LEVEL_CHECK_TIER_LABELS[tier] || tier;
-      const short = tier === "street_legend" ? "Legend" : name;
-      let count = "–";
-      if (p) count = p.isVoluntaryTier ? "freiwillig" : `${p.pctRequired} %`;
-      return `<div class="${cls}"><b>${escapeHtml(short)}</b><span>${escapeHtml(count)}</span></div>`;
-    }).join("");
-  }
-
   /**
    * Kacheln der Übersicht. Nur vorhandene Ziele-Daten.
    * Texte, Zahlen und Links hier ändern.
@@ -1495,12 +1518,11 @@
       : `<button type="button" class="spielfeld-go" data-spielfeld-go="naechster-schritt">Für mein Ziel weiterarbeiten</button>`;
     const log = topic ? lernzieleSicherCount(topic) : { sicher: 0, total: 0 };
     const profilLead = hasTarget
-      ? LEVEL_CHECK_TIER_ORDER.map((tier) => {
-          const p = levelProgressForTarget(topic, tier);
-          const name = LEVEL_CHECK_TIER_LABELS[tier] || tier;
-          return p.isVoluntaryTier ? `${name} frei` : `${name} ${p.pctRequired} %`;
-        }).join(" · ")
+      ? `Die Kreise zeigen die Vorgabe für Zielnote ${gradeLabel}.`
       : "Lege zuerst eine Zielnote fest.";
+    const profilBody = hasTarget
+      ? renderZielprofilRings(topic) || `<p>${escapeHtml(profilLead)}</p>`
+      : "";
     return `
       <div class="spielfeld-grid">
         <div class="g-panel spielfeld-tile">
@@ -1509,19 +1531,20 @@
           <p>${hasTarget ? "Für Klassenarbeit oder Test." : "Noch keine Zielnote gesetzt."}</p>
           <button type="button" class="spielfeld-link" data-spielfeld-go="zielnote">Zielnote ändern</button>
         </div>
-        <div class="g-panel spielfeld-tile">
-          <span class="g-kicker">Zielprofil</span>
-          <div class="spielfeld-lv">${overviewProfilFields(topic)}</div>
-          <p>${escapeHtml(profilLead)}</p>
-          <button type="button" class="spielfeld-link" data-spielfeld-go="zielprofil">Zielprofil ansehen</button>
-        </div>
         <div class="g-panel spielfeld-tile hot">
           <span class="g-kicker">Nächster Schritt</span>
           <h3>${escapeHtml(next?.goalText || "Nächster Schritt")}</h3>
           <p>${escapeHtml(nextText)}</p>
           <div>${nextBtn}</div>
         </div>
-        <div class="g-panel spielfeld-tile">
+        <div class="g-panel spielfeld-tile spielfeld-tile--profil">
+          <span class="g-kicker">Zielprofil</span>
+          <h3>Zielprofil</h3>
+          <p>${escapeHtml(profilLead)}</p>
+          ${profilBody}
+          <button type="button" class="spielfeld-link" data-spielfeld-go="zielprofil">Zielprofil ansehen</button>
+        </div>
+        <div class="g-panel spielfeld-tile spielfeld-tile--wide">
           <span class="g-kicker">Lernziele</span>
           <div class="spielfeld-big">${log.sicher}<small> von ${log.total} Stufen sicher</small></div>
           <p>Alle Missionen für deine Zielnote.</p>

@@ -31,7 +31,7 @@
   <title>Streets of Logic – XP Edition</title>
 
   <link rel="stylesheet" href="/css/design-tokens.css?v=1">
-  <link rel="stylesheet" href="/css/glas-look.css?v=19">
+  <link rel="stylesheet" href="/css/glas-look.css?v=20">
 
   <style>
 /* ============================================
@@ -3816,7 +3816,7 @@ body.student-app {
 
 .zielpfad-hero-panel__grades {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -4000,6 +4000,19 @@ body.student-app {
   gap: 12px;
 }
 
+.spielfeld-tile--profil,
+.spielfeld-tile--wide {
+  grid-column: 1 / -1;
+}
+
+.spielfeld-tile--profil .zielpfad-ring-grid {
+  margin: 4px 0 16px;
+}
+
+.spielfeld-tile--profil h3 {
+  margin-top: 0;
+}
+
 .zielpfad-ring-card {
   display: flex;
   flex-direction: column;
@@ -4075,6 +4088,32 @@ body.student-app {
   .zielpfad-ring-grid {
     grid-template-columns: 1fr;
   }
+
+  .spielfeld-tile--profil .zielpfad-ring-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .spielfeld-tile--profil .zielpfad-ring-card {
+    padding: 12px 6px 14px;
+    gap: 8px;
+  }
+
+  .spielfeld-tile--profil .zielpfad-ring-card .grade-goal-ring {
+    width: 72px;
+  }
+
+  .spielfeld-tile--profil .grade-goal-ring__inside strong {
+    font-size: 14px;
+  }
+
+  .spielfeld-tile--profil .zielpfad-ring-card__text > strong {
+    font-size: 12px;
+  }
+
+  .spielfeld-tile--profil .zielpfad-ring-card__text > span {
+    font-size: 12px;
+  }
 }
 
 .zielpfad-hero__grades {
@@ -4141,6 +4180,37 @@ body.student-app {
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.zielpfad-weg-bars {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.zielpfad-weg-row p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.zielpfad-weg-next {
+  display: grid;
+  gap: 10px;
+}
+
+.zielpfad-weg-next__label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.zielpfad-weg-next__goal {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #f8fafc;
 }
 
 .zielpfad-bar__fill {
@@ -15296,8 +15366,8 @@ button.today-city-map {
   #levelplan-section .lp-pensum { order: 3; margin-right: 0; }
 }
   </style>
-  <link rel="stylesheet" href="/css/glas-look.css?v=19">
-  <link rel="stylesheet" href="/css/design-unify.css?v=7">
+  <link rel="stylesheet" href="/css/glas-look.css?v=20">
+  <link rel="stylesheet" href="/css/design-unify.css?v=10">
 </head>
 
 <body class="student-app">
@@ -15802,10 +15872,10 @@ button.today-city-map {
 <script src="/js/logbuch-ueben.js?v=9"></script>
 <script src="/js/logbuch-week.js?v=13"></script>
 <script type="module" src="/js/levelplan-route.js?v=3"></script>
-<script src="/js/logbuch-levelplan.js?v=57"></script>
+<script src="/js/logbuch-levelplan.js?v=58"></script>
 <script src="/js/logbuch-start-briefing.js?v=5"></script>
 <script src="/js/logbuch-taktik-deck.js?v=7"></script>
-<script src="/js/logbuch-zielsetzung.js?v=43"></script>
+<script src="/js/logbuch-zielsetzung.js?v=45"></script>
 <script src="/js/logbuch-checkpoint-plan.js?v=16"></script>
 <script src="/js/logbuch-materialschrank.js?v=9"></script>
 <script src="/js/logbuch-homework.js?v=8"></script>
