@@ -70,6 +70,7 @@
     const p = String(path || "");
     if (p.includes("/beamer")) return "beamer";
     if (p.includes("/autopilot")) return "autopilot";
+    if (p.includes("/testmodus")) return "testmodus";
     if (p.includes("/werkzeuge") || p.includes("/lernbegleitung") || p.includes("/verlauf") || p.includes("/profil")) {
       return "werkzeuge";
     }
@@ -89,6 +90,7 @@
     if (tab === "werkzeuge") return "/teacher/werkzeuge";
     if (tab === "beamer") return "/teacher/beamer";
     if (tab === "autopilot") return "/teacher/autopilot";
+    if (tab === "testmodus") return "/teacher/testmodus";
     return "/teacher/cockpit";
   }
 
@@ -954,6 +956,7 @@
           { href: hrefWithClass("/teacher/einstieg"), title: "Gemeinsamer Einstieg", desc: "Runde starten, Klassenstand und Tafel – ohne Beamer-Spiegelung" },
           { href: hrefWithClass("/teacher/beamer"), title: "Beamer", desc: "Klassenraum-Ansicht ohne Lehrkraft-Navigation" },
           { href: hrefWithClass("/teacher/autopilot"), title: "Autopilot", desc: "Beamer läuft von allein: Phasen, Ziehung, Side Quest" },
+          { href: hrefWithClass("/teacher/testmodus"), title: "Testmodus", desc: "Zeitraffer für Testklassen: Stunde und Tag vorspulen" },
           { href: hrefWithClass("/teacher/gruppenmodus"), title: "Gruppenmodus", desc: "Rollen und Gruppen" }
         ]
       },
@@ -1110,7 +1113,7 @@
   }
 
   function syncTeacherShell() {
-    const hideWheels = state.tab === "start" || state.tab === "werkzeuge" || state.tab === "beamer" || state.tab === "autopilot";
+    const hideWheels = state.tab === "start" || state.tab === "werkzeuge" || state.tab === "beamer" || state.tab === "autopilot" || state.tab === "testmodus";
     document.body.classList.toggle("teacher-hub-on", state.tab === "start");
     document.querySelector(".td-tabs")?.toggleAttribute("hidden", true);
     const brand = document.querySelector(".td-brand");
@@ -1191,6 +1194,91 @@
         state.levelCheckId = view?.levelCheck?.id || state.levelCheckId;
       }
     });
+  }
+
+  function renderTestClock() {
+    return `<div class="td-panel ck-autopilot-settings" id="ckTestClockRoot">
+      <p class="td-kicker">Nur Testklassen</p>
+      <h2>Testmodus</h2>
+      <p class="td-muted">Lade Testuhr…</p>
+    </div>`;
+  }
+
+  async function loadTestClockUi() {
+    const root = document.getElementById("ckTestClockRoot");
+    if (!root || !state.classId) return;
+    try {
+      const data = await api(`/api/teacher/test-clock?classId=${encodeURIComponent(state.classId)}`);
+      window.TestClockBanner?.paint?.(data);
+      if (!data.allowed) {
+        root.innerHTML = `
+          <p class="td-kicker">Nur Testklassen</p>
+          <h2>Testmodus</h2>
+          <p>Diese Klasse hat keine Testkonten. Der Zeitraffer bleibt aus, damit echte Klassen die echte Uhr behalten.</p>`;
+        return;
+      }
+      root.innerHTML = `
+        <p class="td-kicker">Nur Testklassen</p>
+        <h2>Testmodus</h2>
+        <p class="td-muted">Schüler:innen und Cockpit sehen dann diesen Tag und diese Uhrzeit. Die echte Klasse bleibt unberührt.</p>
+        <p><strong>Jetzt:</strong> ${escapeHtml(
+          data.enabled
+            ? `${String(data.date || "").split("-").reverse().join(".")} · ${data.time}`
+            : "echte Uhr"
+        )}${data.running ? ` · Zeitraffer ${escapeHtml(String(data.speed || 10))}×` : ""}</p>
+        <form id="ckTestClockForm" class="ck-auto-form">
+          <label>Datum <input type="date" name="date" value="${escapeHtml(data.date || "")}"/></label>
+          <label>Uhrzeit <input type="time" name="time" value="${escapeHtml(data.time || "")}"/></label>
+          <label>Tempo
+            <select name="speed">
+              ${[1, 5, 10, 20]
+                .map(
+                  (n) =>
+                    `<option value="${n}" ${Number(data.speed) === n ? "selected" : ""}>${n}×</option>`
+                )
+                .join("")}
+            </select>
+          </label>
+          <button type="submit" class="td-btn">Uhrzeit setzen</button>
+        </form>
+        <div class="ck-auto-sim" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+          <button type="button" class="td-btn" data-clock-action="nextLesson">Nächste Stunde</button>
+          <button type="button" class="td-btn" data-clock-action="nextMath">Nächste Mathestunde</button>
+          <button type="button" class="td-btn" data-clock-action="${data.running ? "stop" : "start"}">${
+            data.running ? "Zeitraffer anhalten" : "Zeitraffer starten"
+          }</button>
+          <button type="button" class="td-btn td-btn-ghost" data-clock-action="off">Echte Uhr</button>
+        </div>`;
+      const post = async (body) => {
+        const next = await api("/api/teacher/test-clock", {
+          method: "POST",
+          body: JSON.stringify({ classId: state.classId, ...body })
+        });
+        window.TestClockBanner?.paint?.(next);
+        state.toast = next.enabled
+          ? `Testmodus: ${next.date} · ${next.time}`
+          : "Wieder echte Uhr.";
+        await loadTestClockUi();
+      };
+      root.querySelector("#ckTestClockForm")?.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        await post({
+          action: "set",
+          date: fd.get("date"),
+          time: fd.get("time"),
+          speed: Number(fd.get("speed"))
+        });
+      });
+      root.querySelectorAll("[data-clock-action]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const speed = Number(root.querySelector("[name=speed]")?.value) || data.speed || 10;
+          await post({ action: btn.getAttribute("data-clock-action"), speed });
+        });
+      });
+    } catch (err) {
+      root.innerHTML = `<p class="td-toast">${escapeHtml(err.message || "Fehler")}</p>`;
+    }
   }
 
   function renderAutopilotSettings() {
@@ -1363,6 +1451,13 @@
       syncTeacherShell();
       return;
     }
+    if (state.tab === "testmodus") {
+      window.TeacherCockpit?.hide();
+      appEl.innerHTML = renderTestClock();
+      loadTestClockUi().catch(() => {});
+      syncTeacherShell();
+      return;
+    }
     if (state.tab === "start") {
       window.TeacherCockpit?.hide();
       appEl.innerHTML = renderStart();
@@ -1466,6 +1561,11 @@
     state.levelCheckId = null;
     state.studentId = null;
     syncUrl(true);
+    if (state.classId) {
+      window.TestClockBanner?.start?.(
+        `/api/teacher/test-clock?classId=${encodeURIComponent(state.classId)}`
+      );
+    }
     loadView().catch((err) => {
       state.toast = err.message || "Fehler";
       render();
@@ -1740,6 +1840,11 @@
     fillClasses();
     markTabs();
     syncUrl(true);
+    if (state.classId) {
+      window.TestClockBanner?.start?.(
+        `/api/teacher/test-clock?classId=${encodeURIComponent(state.classId)}`
+      );
+    }
     await loadView();
     if (window.TeacherSetup?.maybeAutoOpen) {
       await window.TeacherSetup.maybeAutoOpen({

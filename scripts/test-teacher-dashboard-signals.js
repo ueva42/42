@@ -291,4 +291,26 @@ assert.equal(outsideLesson.live.visit.length, 0);
 assert.equal(outsideLesson.live.help.length, 0);
 assert.equal(outsideLesson.todayPlan.level, "Rookie");
 
+const simulatedLesson = analyzeStudent(
+  base({
+    now: new Date("2026-10-30T16:40:00Z"),
+    lessonNow: liveNow,
+    entries: [
+      {
+        id: "today",
+        date: TODAY,
+        createdAt: "2026-10-30T10:20:00Z",
+        whatGoalId: "g0",
+        selectedLevel: "rookie",
+        goal: "Heute",
+        confidenceBefore: 2,
+        reflection: null,
+        check: null
+      }
+    ]
+  })
+);
+assert.ok(simulatedLesson.live.lesson, "Testuhr erkennt die laufende Stunde");
+assert.ok(simulatedLesson.live.visit.some((item) => item.id === "confidence"));
+
 console.log("teacher-dashboard-signals ok");

@@ -164,6 +164,14 @@ import {
 } from "./lib/cockpit-event-hooks.js";
 import { berlinIsoDate, berlinTodayIso, addBerlinDays, berlinWeekdayJs } from "./lib/berlin-date.js";
 import {
+  migrateTestClockTable,
+  resolveClassClock,
+  resolveStudentClock,
+  classAllowsTestClock,
+  applyTestClockAction,
+  publicClockPayload
+} from "./lib/test-clock.js";
+import {
   naechsterSchritt,
   aktuellesThemaDerKlasse,
   parseStrategien,
@@ -1700,11 +1708,32 @@ async function schoolTodayIsoDate(schoolId) {
 
 async function effectiveTodayForStudent(studentId) {
   if (!studentId) return todayIsoDate();
+  const clock = await resolveStudentClock(pool, studentId);
+  if (clock.enabled) return clock.date;
   const r = await pool.query(`SELECT school_id FROM users WHERE id = $1 LIMIT 1`, [studentId]);
   return schoolTodayIsoDate(r.rows[0]?.school_id);
 }
 
 async function resolveSchoolDate(req, value) {
+  if (!value && req.session?.user?.role === "student" && req.session.user.id) {
+    const clock = await resolveStudentClock(pool, req.session.user.id);
+    if (clock.enabled) return clock.date;
+  }
+  if (
+    !value &&
+    (req.session?.user?.role === "teacher" || req.session?.user?.role === "admin")
+  ) {
+    const classId = Number(req.query?.classId || req.body?.classId);
+    if (classId) {
+      const clock = await resolveClassClock(pool, classId);
+      if (clock.enabled) return clock.date;
+    }
+    const studentId = Number(req.params?.studentId);
+    if (studentId) {
+      const clock = await resolveStudentClock(pool, studentId);
+      if (clock.enabled) return clock.date;
+    }
+  }
   const date = isoDateOrToday(value);
   if (!date) return null;
   const schoolId = req.session?.user?.school_id;
@@ -3839,6 +3868,7 @@ async function migrate() {
   await ensureColumn("users", "school_id", "INTEGER");
   await ensureColumn("users", "is_active", "BOOLEAN NOT NULL DEFAULT TRUE");
   await ensureColumn("users", "is_test_account", "BOOLEAN NOT NULL DEFAULT FALSE");
+  await migrateTestClockTable(pool);
   await pool.query(`
     UPDATE users
     SET is_test_account = TRUE
@@ -6264,6 +6294,63 @@ registerTeacherCockpitRoutes(app, {
   publicImageUrl
 });
 
+app.get("/api/student/test-clock", isStudent, async (req, res) => {
+  try {
+    const clock = await resolveStudentClock(pool, req.session.user.id);
+    res.json({ success: true, ...publicClockPayload(clock) });
+  } catch (err) {
+    console.error("❌ GET /api/student/test-clock:", err);
+    res.status(500).json({ success: false, message: "Serverfehler" });
+  }
+});
+
+app.get("/api/teacher/test-clock", isTeacher, async (req, res) => {
+  try {
+    const user = req.session.user;
+    const classId = Number(req.query.classId);
+    if (!classId || !(await teacherCanAccessClass(pool, user, classId))) {
+      return res.status(403).json({ success: false, message: "Kein Zugriff auf diese Klasse." });
+    }
+    const allowed = await classAllowsTestClock(pool, classId);
+    const clock = await resolveClassClock(pool, classId);
+    res.json({
+      success: true,
+      allowed,
+      ...publicClockPayload(clock, { allowed })
+    });
+  } catch (err) {
+    console.error("❌ GET /api/teacher/test-clock:", err);
+    res.status(500).json({ success: false, message: "Serverfehler" });
+  }
+});
+
+app.post("/api/teacher/test-clock", isTeacher, async (req, res) => {
+  try {
+    const user = req.session.user;
+    const classId = Number(req.body?.classId);
+    if (!classId || !(await teacherCanAccessClass(pool, user, classId))) {
+      return res.status(403).json({ success: false, message: "Kein Zugriff auf diese Klasse." });
+    }
+    if (!(await classAllowsTestClock(pool, classId))) {
+      return res.status(400).json({
+        success: false,
+        message: "Testmodus gibt es nur für Klassen mit Testkonten."
+      });
+    }
+    const clock = await applyTestClockAction(pool, {
+      classId,
+      schoolId: user.school_id,
+      userId: user.id,
+      body: req.body || {}
+    });
+    res.json({ success: true, allowed: true, ...publicClockPayload(clock, { allowed: true }) });
+  } catch (err) {
+    const status = err.status || 500;
+    if (status >= 500) console.error("❌ POST /api/teacher/test-clock:", err);
+    res.status(status).json({ success: false, message: err.message || "Serverfehler" });
+  }
+});
+
 registerCoachRoutes(app, { pool, isStudent });
 
 registerTrainingRoutes(app, {
@@ -6503,7 +6590,8 @@ app.get("/api/student/me", isStudent, async (req, res) => {
     featureModuleCatalog: featureModuleCatalog(),
     hasSeenStartBriefing: !!user.has_seen_start_briefing,
     regelregalUrl: regelregal.url,
-    regelregalLabel: regelregal.label
+    regelregalLabel: regelregal.label,
+    testClock: publicClockPayload(await resolveStudentClock(pool, id))
   });
 });
 
@@ -8269,7 +8357,12 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
     const dateLabel = `${dd}.${mm}.${yy}`;
 
     const isDemo = await isDemoSchoolId(pool, req.session.user.school_id);
-    const demoToday = isDemo ? demoEffectiveIsoDate(todayIsoDate()) : todayIsoDate();
+    const studentClock = await resolveStudentClock(pool, studentId);
+    const demoToday = studentClock.enabled
+      ? studentClock.date
+      : isDemo
+        ? demoEffectiveIsoDate(todayIsoDate())
+        : todayIsoDate();
 
     const { classId, className, schoolId } = await getStudentClassContext(studentId);
 
@@ -8718,7 +8811,8 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
       groupModeBySubject,
       targetHintsBySubject,
       nextStepsBySubject,
-      hasGoalsBySubject
+      hasGoalsBySubject,
+      testClock: publicClockPayload(studentClock)
     });
   } catch (err) {
     console.error("❌ /api/student/log/today:", err);
@@ -8736,7 +8830,7 @@ app.post("/api/student/homework", isStudent, async (req, res) => {
     const subject = String(req.body.subject || "").trim();
     const title = String(req.body.title || "").trim();
     const classDoneNote = String(req.body.classDoneNote || "").trim().slice(0, 300) || null;
-    const schoolToday = await schoolTodayIsoDate(schoolId);
+    const schoolToday = await effectiveTodayForStudent(studentId);
     const assignedDate = await resolveSchoolDate(req, req.body.assignedDate || schoolToday);
     const allowedDueDates = listUpcomingSchoolDays(assignedDate || schoolToday, 8);
     const dueDate =
@@ -17882,6 +17976,7 @@ const teacherAppPaths = [
   "/teacher/cockpit",
   "/teacher/beamer",
   "/teacher/autopilot",
+  "/teacher/testmodus",
   "/teacher/klasse",
   "/teacher/klassen",
   "/teacher/schuelerinnen",

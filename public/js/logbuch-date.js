@@ -2,6 +2,9 @@
  * Kalendertag in Europe/Berlin – gleiches „Heute“ auf allen Schülerseiten.
  */
 (function () {
+  let todayOverride = null;
+  let minutesOverride = null;
+
   function berlinIsoDate(value) {
     const d = value instanceof Date ? value : value ? new Date(value) : new Date();
     if (Number.isNaN(d.getTime())) return null;
@@ -9,7 +12,37 @@
   }
 
   function berlinTodayIso() {
-    return berlinIsoDate(new Date());
+    return todayOverride || berlinIsoDate(new Date());
+  }
+
+  function berlinNowMinutes() {
+    if (minutesOverride != null) return minutesOverride;
+    const parts = new Intl.DateTimeFormat("de-DE", {
+      timeZone: "Europe/Berlin",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).formatToParts(new Date());
+    const hour = Number(parts.find((p) => p.type === "hour")?.value || 0);
+    const minute = Number(parts.find((p) => p.type === "minute")?.value || 0);
+    return hour * 60 + minute;
+  }
+
+  function setTodayOverride(iso) {
+    const next = String(iso || "").slice(0, 10);
+    todayOverride = /^\d{4}-\d{2}-\d{2}$/.test(next) ? next : null;
+    if (!todayOverride) minutesOverride = null;
+  }
+
+  function setClockOverride(clock) {
+    if (!clock) {
+      todayOverride = null;
+      minutesOverride = null;
+      return;
+    }
+    setTodayOverride(clock.date);
+    const match = String(clock.time || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+    minutesOverride = match ? Number(match[1]) * 60 + Number(match[2]) : null;
   }
 
   function addBerlinDays(dateStr, days) {
@@ -52,6 +85,9 @@
   window.LogbuchDate = {
     berlinIsoDate,
     berlinTodayIso,
+    berlinNowMinutes,
+    setTodayOverride,
+    setClockOverride,
     addBerlinDays,
     nextSchoolDayIso,
     isoDateOnly

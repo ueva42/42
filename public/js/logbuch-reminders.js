@@ -20,8 +20,10 @@ window.LogbuchReminders = (function () {
   let started = false;
 
   function todayIso() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return (
+      window.LogbuchDate?.berlinTodayIso?.() ||
+      new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" })
+    );
   }
 
   function parseTimeslot(timeslot) {
@@ -35,6 +37,7 @@ window.LogbuchReminders = (function () {
   }
 
   function minutesNowBerlin() {
+    if (window.LogbuchDate?.berlinNowMinutes) return window.LogbuchDate.berlinNowMinutes();
     const parts = new Intl.DateTimeFormat("de-DE", {
       timeZone: "Europe/Berlin",
       hour: "2-digit",

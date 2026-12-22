@@ -422,6 +422,19 @@ window.SolHelpAttribution = (function () {
     return students().find((s) => Number(s.id) === Number(id)) || null;
   }
 
+  function clockNow() {
+    const tc = ck.data?.testClock || ck.live?.testClock;
+    if (tc?.enabled && tc.date && tc.time) {
+      const match = String(tc.time).trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (match) {
+        const stamp = `${tc.date}T${String(match[1]).padStart(2, "0")}:${match[2]}:00`;
+        const local = new Date(stamp);
+        if (!Number.isNaN(local.getTime())) return local;
+      }
+    }
+    return new Date();
+  }
+
   function liveData() {
     const live = ck.live && Number(ck.live.class?.id) === Number(ck.classId) ? ck.live : null;
     const lesson = live?.lesson || null;
@@ -514,7 +527,7 @@ window.SolHelpAttribution = (function () {
     }
   }
 
-  function refreshIntervalMs(now = new Date()) {
+  function refreshIntervalMs(now = clockNow()) {
     if (!ck.beamer) return REFRESH_MS;
     const end = lessonEndAt(liveData().lesson, now);
     if (end) {
@@ -1583,7 +1596,7 @@ window.SolHelpAttribution = (function () {
     return `${Math.floor(minutes / 60)}.${String(minutes % 60).padStart(2, "0")}`;
   }
 
-  function lessonEndAt(lesson, now = new Date()) {
+  function lessonEndAt(lesson, now = clockNow()) {
     if (lesson?.endAt) {
       const iso = new Date(lesson.endAt);
       if (!Number.isNaN(iso.getTime())) return iso;
@@ -1597,7 +1610,7 @@ window.SolHelpAttribution = (function () {
   }
 
   /** Spiegel von shouldAutoRaffle / autoRaffleStatus aus lib/teacher-cockpit.js */
-  function raffleAutoStatus(now = new Date()) {
+  function raffleAutoStatus(now = clockNow()) {
     const r = ck.data?.game?.raffle || {};
     const lesson = liveData().lesson;
     const end = lessonEndAt(lesson, now);
@@ -1661,7 +1674,7 @@ window.SolHelpAttribution = (function () {
       const bin = Math.floor((m - from) / step);
       if (counts[bin] && counts[bin][e.kind] != null) counts[bin][e.kind] += 1;
     }
-    const nowDate = new Date();
+    const nowDate = clockNow();
     const nowM = nowDate.getHours() * 60 + nowDate.getMinutes();
     const max = Math.max(4, ...counts.map((c) => c.ziel + c.training + c.sicher + c.hilfe));
     const colors = [

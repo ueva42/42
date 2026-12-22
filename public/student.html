@@ -15854,13 +15854,14 @@ button.today-city-map {
 <script src="/js/topic-strategies.js?v=1"></script>
 <script src="/js/logbuch-constants.js?v=13"></script>
 <script src="/js/logbuch-recommend.js?v=2"></script>
-<script src="/js/logbuch-date.js?v=2"></script>
+<script src="/js/logbuch-date.js?v=4"></script>
+<script src="/js/test-clock-banner.js?v=2"></script>
 <script src="/js/logbuch-strategies.js?v=3"></script>
 <script src="/js/logbuch-ui.js?v=2"></script>
 <script src="/js/logbuch-coach.js?v=10"></script>
 <script src="/js/logbuch-hub.js?v=66"></script>
 <script src="/js/logbuch-visuals.js?v=26"></script>
-<script src="/js/logbuch-reminders.js?v=10"></script>
+<script src="/js/logbuch-reminders.js?v=11"></script>
 <script src="/js/logbuch-group-invites.js?v=4"></script>
 <script src="/js/logbuch-swipe.js"></script>
 <script src="/js/spielfeld.js?v=5"></script>
@@ -16254,6 +16255,8 @@ window.loadMe = async function loadMe() {
   }
   window.__studentUserId = u.id;
   window.__hasSeenStartBriefing = !!data.hasSeenStartBriefing;
+  if (data.testClock) window.TestClockBanner?.paint?.(data.testClock);
+  window.TestClockBanner?.start?.("/api/student/test-clock");
   try {
     if (u.id && localStorage.getItem(`sol.startBriefingSeen.${u.id}`) === "1") {
       window.__hasSeenStartBriefing = true;

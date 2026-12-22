@@ -2198,7 +2198,8 @@ body.ck-autopilot .td-main { padding: 0; max-width: none; }
 }
 .ck-auto-form input[type="number"],
 .ck-auto-form input[type="date"],
-.ck-auto-form input[type="time"] {
+.ck-auto-form input[type="time"],
+.ck-auto-form select {
   width: 9rem;
 }
 .ck-auto-sim {
