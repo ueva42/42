@@ -404,6 +404,12 @@
 
   function targetNoteLine(hint) {
     if (!hint) return "";
+    if (hint.currentGradeLabel) {
+      const stand = `Mit deinem Stand bist du gerade bei Note ${hint.currentGradeLabel}`;
+      if (hint.done) return `${stand} · Ziel Note ${hint.targetGradeLabel} geschafft`;
+      if (hint.next?.tierLabel) return `${stand} · Ziel Note ${hint.targetGradeLabel} · jetzt ${hint.next.tierLabel}`;
+      return stand;
+    }
     if (hint.done) return `Ziel Note ${hint.targetGradeLabel} · Mindestweg geschafft`;
     if (hint.next?.tierLabel) return `Ziel Note ${hint.targetGradeLabel} · jetzt ${hint.next.tierLabel}`;
     if (hint.summary) return `Ziel Note ${hint.targetGradeLabel} · ${hint.summary}`;
@@ -527,6 +533,19 @@
     }
     todayData.groupModeBySubject = map;
     return todayData;
+  }
+
+  function renderDayHints(d) {
+    const ui = UI();
+    const bits = [];
+    if (d?.examPrep?.line) bits.push(`<p class="today-hint today-hint--exam">${ui.escapeHtml(d.examPrep.line)}</p>`);
+    if (d?.previousLessonHint) bits.push(`<p class="today-hint">${ui.escapeHtml(d.previousLessonHint)}</p>`);
+    if (d?.plannedHelpHint) bits.push(`<p class="today-hint">${ui.escapeHtml(d.plannedHelpHint)}</p>`);
+    const rec = primaryLearning();
+    if (rec?.currentGradeLabel && !d?.examPrep?.line) {
+      bits.push(`<p class="today-hint">Mit deinem Stand bist du gerade bei Note ${ui.escapeHtml(rec.currentGradeLabel)}.</p>`);
+    }
+    return bits.length ? `<div class="today-day-hints">${bits.join("")}</div>` : "";
   }
 
   function renderTodayOverview(d, blockList, editable) {
@@ -1003,6 +1022,7 @@
         <div class="today-slide-viewport">
           <div class="today-slide-panel ${slideClass}" id="todaySlidePanel">
             <div class="today-lesson-list">
+              ${renderDayHints(d)}
               ${lessonsHtml}
             </div>
           </div>
@@ -1029,7 +1049,8 @@
     if (!entry?.cityMap) return "";
     const ui = UI();
     const label = ui.escapeHtml(cityMapButtonText(entry.cityMap));
-    const mapUrl = window.trainingscenterMapUrl ? window.trainingscenterMapUrl() : `${window.TRAININGSCENTER_URL || ""}/`;
+    const mapUrl = rewriteExerciseUrl(entry.cityMap.url || "") ||
+      (window.trainingscenterMapUrl ? window.trainingscenterMapUrl() : `${window.TRAININGSCENTER_URL || ""}/`);
     return `<a class="today-app-btn today-app-btn--ghost today-city-map" href="${ui.escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   }
 

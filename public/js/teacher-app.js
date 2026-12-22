@@ -29,6 +29,20 @@
   const appEl = document.getElementById("app");
   const classSelect = document.getElementById("classSelect");
 
+  function goalReachedLabel(raw) {
+    const key = String(raw || "").trim();
+    if (!key) return "";
+    const labels = {
+      ja_sicher: "Ja, geschafft.",
+      teilweise_uebung: "Teilweise geschafft.",
+      nein_nicht: "Noch nicht geschafft.",
+      ziel_geaendert: "Mein Ziel hat sich geändert.",
+      ja: "Ja, geschafft.",
+      nein: "Noch nicht geschafft."
+    };
+    return labels[key] || key;
+  }
+
   function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -742,7 +756,7 @@
         planB ? escapeHtml(planB) : "kein Plan B, kurz nachfragen"
       }</p>
       <p><strong>Selbsteinschätzung:</strong> ${escapeHtml(conf)}</p>
-      <p><strong>Tagesabschluss:</strong> ${plan.reflected ? "ja" : "nein"}</p>
+      <p><strong>Tagesabschluss:</strong> ${escapeHtml(goalReachedLabel(plan.goalReached) || (plan.reflected ? "abgeschlossen" : "nein"))}</p>
       ${
         plan.goalChanged
           ? `<p><strong>Ziel hat sich geändert:</strong> ${escapeHtml(plan.newGoalText || "neues Ziel nicht angegeben")}</p>`

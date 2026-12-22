@@ -91,6 +91,9 @@ import {
   assignPythagorasGoalIds,
   assignQuadratischeGoalIds,
   ensureQuadratischeMission6,
+  ensurePythagorasMission5,
+  deactivatePythagorasStartklar,
+  ensureVorbereitungMissions,
   assignTrainingGoalIds,
   assignTrigonometrieGoalIds,
   captureTrainingResultBody,
@@ -163,6 +166,20 @@ import {
   onLevelConfirmed
 } from "./lib/cockpit-event-hooks.js";
 import { berlinIsoDate, berlinTodayIso, addBerlinDays, berlinWeekdayJs } from "./lib/berlin-date.js";
+import {
+  TARGET_GRADE_RULES,
+  getGradeRequirements as gradeRequirementsFromRules,
+  gradeRequirementsMet as gradeRequirementsMetFromRules,
+  achievedGradeFromCounts,
+  pflichtGoals,
+  gradeLabel as gradeLabelFromRules
+} from "./lib/grade-rules.js";
+import {
+  isSchoolDay,
+  nextSchoolDayIso as nextBwSchoolDayIso,
+  previousSchoolDayIso,
+  schoolDaysLeft
+} from "./lib/school-calendar-bw.js";
 import {
   migrateTestClockTable,
   resolveClassClock,
@@ -251,34 +268,9 @@ const LEVEL_CHECK_XP = {
   street_legend: 12
 };
 
-// Zentrale Zielnoten-Matrix (Anteil der Unterthemen pro Tier).
-// Quelle der Wahrheit – Admin gibt keine Prozente ein. Keys: "1"…"6" bzw. "1.5"….
-const TARGET_GRADE_RULES = {
-  "1": { rookie: 1, operator: 1, street_legend: 0.8 },
-  "1.5": { rookie: 1, operator: 1, street_legend: 0.65 },
-  "2": { rookie: 1, operator: 1, street_legend: 0.5 },
-  "2.5": { rookie: 1, operator: 1, street_legend: 0.25 },
-  "3": { rookie: 1, operator: 0.8, street_legend: 0 },
-  "3.5": { rookie: 1, operator: 0.5, street_legend: 0 },
-  "4": { rookie: 0.8, operator: 0, street_legend: 0 },
-  "4.5": { rookie: 0.6, operator: 0, street_legend: 0 },
-  "5": { rookie: 0.4, operator: 0, street_legend: 0 },
-  "5.5": { rookie: 0.2, operator: 0, street_legend: 0 },
-  "6": { rookie: 0, operator: 0, street_legend: 0 }
-};
-
 /** Liefert immer { rookie, operator, street_legend } als Anteile 0–1. */
 function getGradeRequirements(targetGrade) {
-  const key = normalizeTargetGradeKey(targetGrade);
-  if (!key || !TARGET_GRADE_RULES[key]) {
-    return null;
-  }
-  const rules = TARGET_GRADE_RULES[key];
-  return {
-    rookie: Number(rules.rookie) || 0,
-    operator: Number(rules.operator) || 0,
-    street_legend: Number(rules.street_legend) || 0
-  };
+  return gradeRequirementsFromRules(targetGrade);
 }
 
 const TARGET_GRADE_ORDER = [];
@@ -512,27 +504,11 @@ function normalizeAchievedGradeKey(raw) {
 }
 
 function gradeRequirementsMet(totalGoals, markCounts, gradeKey) {
-  const total = Math.max(0, Number(totalGoals) || 0);
-  const rules = getGradeRequirements(gradeKey);
-  if (!total || !rules) return false;
-
-  for (const tier of LEVEL_CHECK_TIERS) {
-    const required = Math.ceil(total * rules[tier]);
-    if ((markCounts[tier] ?? 0) < required) return false;
-  }
-  return true;
+  return gradeRequirementsMetFromRules(totalGoals, markCounts, gradeKey);
 }
 
 function computeAchievedGradeFromMarks(totalGoals, markCounts) {
-  const total = Math.max(0, Number(totalGoals) || 0);
-  if (!total) return null;
-
-  for (const gradeKey of TARGET_GRADE_ORDER) {
-    if (gradeRequirementsMet(total, markCounts, gradeKey)) {
-      return gradeKey;
-    }
-  }
-  return null;
+  return achievedGradeFromCounts(totalGoals, markCounts);
 }
 
 function normalizeLevelStatus(raw) {
@@ -633,7 +609,7 @@ function tierEntryIsMarked(entry) {
 
 function countGoalMarksByTier(goals) {
   const counts = { rookie: 0, operator: 0, street_legend: 0, unmarked: 0 };
-  for (const goal of goals || []) {
+  for (const goal of pflichtGoals(goals) || []) {
     const tiers = goal.mark?.tiers || {};
     const hasAny =
       tierEntryIsMarked(tiers.rookie) ||
@@ -694,8 +670,9 @@ function topicDisplayCheckpoint(check, opts = {}) {
 }
 
 function buildTopicTargetProgress(check, targetsRow = null) {
-  const totalGoals = check.goals.length;
-  const markCounts = countGoalMarksCumulative(check.goals);
+  const pflicht = pflichtGoals(check.goals);
+  const totalGoals = pflicht.length;
+  const markCounts = countGoalMarksCumulative(pflicht);
   const targetKey = normalizeTargetGradeKey(targetsRow?.targetGradeKey);
   const achievedKey = normalizeAchievedGradeKey(targetsRow?.achievedGradeKey);
   const levelcheckPercent =
@@ -785,6 +762,8 @@ function buildTopicTargetProgress(check, targetsRow = null) {
     tiers,
     recommended,
     onTrack: allOnTrack,
+    currentGrade: achievedGradeFromCounts(totalGoals, markCounts),
+    currentGradeLabel: gradeLabelFromRules(achievedGradeFromCounts(totalGoals, markCounts)),
     summary,
     workItems: targetKey ? buildGoalWorkItems(check, targetKey) : [],
     allWorkItems: buildAllGoalWorkItems(check, targetKey)
@@ -812,6 +791,8 @@ function compactTargetHint(check) {
     checkpointDate: t.checkpointDate,
     checkpointDateLabel: t.checkpointDateLabel,
     done: !next && t.onTrack === true,
+    currentGrade: t.currentGrade || null,
+    currentGradeLabel: t.currentGradeLabel || null,
     next: next
       ? {
           tier: next.tier,
@@ -1987,7 +1968,10 @@ function buildNextStepForSubject(checks, targetsByCheck, subject, today) {
     targetsByCheck?.[thema.id]?.targetGradeKey ||
     thema.target?.targetGrade ||
     null;
-  return naechsterSchritt({ targetGrade, gradeRules: TARGET_GRADE_RULES }, topicWithStudentMarks(thema, targetGrade));
+  return naechsterSchritt(
+    { targetGrade, gradeRules: TARGET_GRADE_RULES, today },
+    topicWithStudentMarks(thema, targetGrade)
+  );
 }
 
 function buildNextStepsBySubject(checks, targetsByCheck, today) {
@@ -2847,13 +2831,124 @@ function addDaysIso(dateStr, days) {
 }
 
 function nextSchoolDayIso(dateStr) {
-  let next = addDaysIso(dateStr, 1);
-  for (let i = 0; i < 8; i++) {
-    const day = berlinWeekdayJs(next);
-    if (day >= 1 && day <= 5) return next;
-    next = addDaysIso(next, 1);
+  return nextBwSchoolDayIso(dateStr);
+}
+
+async function nextMathDayIso(classId, fromIso, subject = "Mathe") {
+  if (!classId) return nextSchoolDayIso(fromIso);
+  let cursor = nextSchoolDayIso(fromIso);
+  for (let i = 0; i < 21; i += 1) {
+    const weekday = weekdayFromIsoDate(cursor);
+    const slots = weekday ? await fetchTimetableForClassDay(classId, weekday) : [];
+    const hit = slots.some(
+      (slot) => String(slot.subject || "").trim().toLowerCase() === String(subject).trim().toLowerCase()
+    );
+    if (hit) return cursor;
+    cursor = nextSchoolDayIso(cursor);
   }
-  return next;
+  return nextSchoolDayIso(fromIso);
+}
+
+async function previousMathLessonIso(classId, fromIso, subject = "Mathe") {
+  if (!classId) return previousSchoolDayIso(fromIso);
+  let cursor = previousSchoolDayIso(fromIso);
+  for (let i = 0; i < 21; i += 1) {
+    const weekday = weekdayFromIsoDate(cursor);
+    const slots = weekday ? await fetchTimetableForClassDay(classId, weekday) : [];
+    const hit = slots.some(
+      (slot) => String(slot.subject || "").trim().toLowerCase() === String(subject).trim().toLowerCase()
+    );
+    if (hit) return cursor;
+    cursor = previousSchoolDayIso(cursor);
+  }
+  return previousSchoolDayIso(fromIso);
+}
+
+function weekdayNameDe(iso) {
+  const names = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+  const wd = berlinWeekdayJs(iso);
+  return names[wd] || "letzten Schultag";
+}
+
+async function studentDayHints(studentId, classId, date) {
+  const hints = {
+    nextMathDay: await nextMathDayIso(classId, date, "Mathe"),
+    previousLessonHint: null,
+    plannedHelpHint: null,
+    examPrep: null
+  };
+  if (!classId) return hints;
+  const prev = await previousMathLessonIso(classId, date, "Mathe");
+  if (prev) {
+    const prevEntry = await pool.query(
+      `
+      SELECT le.id, le.goal, le.what_goal_id, lr.next_step
+      FROM log_entries le
+      LEFT JOIN log_reflections lr ON lr.log_entry_id = le.id
+      WHERE le.user_id = $1 AND le.date = $2::date AND lower(le.subject) = 'mathe'
+      ORDER BY le.created_at DESC
+      LIMIT 1
+      `,
+      [studentId, prev]
+    );
+    const row = prevEntry.rows[0];
+    const hadGoal = Boolean(String(row?.goal || "").trim() || row?.what_goal_id);
+    if (!hadGoal) {
+      hints.previousLessonHint = `Am ${weekdayNameDe(prev)} hast du kein Tagesziel gesetzt. Willst du heute dort weitermachen?`;
+    }
+    const nextStep = String(row?.next_step || "").toLowerCase();
+    if (nextStep.includes("hilfe") || nextStep === "hilfestellung" || nextStep === "lehrkraft_fragen") {
+      hints.plannedHelpHint =
+        "Du wolltest dir Hilfe holen: Lerngruppe bei der Lehrkraft oder Hilfekarte.";
+    }
+  }
+  return hints;
+}
+
+function examPrepBanner(checks, targetsByCheck, today) {
+  const thema = aktuellesThemaDerKlasse(
+    (checks || []).filter((c) => String(c.subject) === "Mathe" && (c.goals || []).length),
+    today
+  );
+  if (!thema) return null;
+  const examDate = (thema.checkpoints || [])
+    .map((cp) => String(cp.checkpointDate || cp.date || "").slice(0, 10))
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort()
+    .pop();
+  if (!examDate) return null;
+  const prepDays = Number(thema.prepSchoolDays) || 5;
+  const days = schoolDaysLeft(today, examDate);
+  if (today > examDate || (today !== examDate && days > prepDays)) return null;
+  const rec = buildNextStepForSubject(checks, targetsByCheck, "Mathe", today);
+  const grade = rec?.targetGrade ? String(rec.targetGrade).replace(".", ",") : "";
+  const current = rec?.currentGradeLabel || "";
+  const examTomorrow = nextSchoolDayIso(today) === examDate || addDaysIso(today, 1) === examDate;
+  let line;
+  if (today === examDate) line = `Heute ist die Klassenarbeit${grade ? ` · Ziel Note ${grade}` : ""}`;
+  else if (examTomorrow) line = `Morgen ist die Klassenarbeit${rec?.done ? ` · auf Kurs für Note ${grade}` : ""}`;
+  else if (days <= 0) line = `Klassenarbeit am ${examDate.slice(8, 10)}.${examDate.slice(5, 7)}.${examDate.slice(0, 4)}`;
+  else line = `Klassenarbeit in ${days} Schultagen`;
+  if (rec?.done && grade) line += ` · auf Kurs für Note ${grade}`;
+  else if (rec && !rec.done) {
+    const open = (rec.progress || []).reduce((sum, bar) => {
+      if (bar.voluntary) return sum;
+      return sum + Math.max(0, (bar.required || 0) - (bar.current || 0));
+    }, 0);
+    if (open > 0) line += ` · noch ${open} Missionen offen`;
+    else if (grade) line += ` · auf Kurs für Note ${grade}`;
+  }
+  if (current) line += ` · Mit deinem Stand bist du gerade bei Note ${current}`;
+  return {
+    prepPhase: true,
+    daysToExam: days,
+    examTomorrow,
+    examDate,
+    line,
+    currentGrade: rec?.currentGrade || null,
+    currentGradeLabel: current || null,
+    onTrack: rec?.done === true
+  };
 }
 
 function isWeekdayIso(dateStr) {
@@ -2867,8 +2962,8 @@ function listUpcomingSchoolDays(fromIso, count = 6) {
   const start = normalizeIsoDate(fromIso) || todayIsoDate();
   const out = [];
   let cursor = start;
-  for (let i = 0; i < 28 && out.length < count; i++) {
-    if (isWeekdayIso(cursor)) out.push(cursor);
+  for (let i = 0; i < 60 && out.length < count; i++) {
+    if (isSchoolDay(cursor)) out.push(cursor);
     cursor = addDaysIso(cursor, 1);
   }
   return out;
@@ -4645,6 +4740,7 @@ async function migrate() {
       ADD PRIMARY KEY (class_id, subject, catalog_id)
   `).catch(() => {});
   await ensureColumn("level_checks", "catalog_id", "UUID");
+  await ensureColumn("level_checks", "prep_school_days", "INTEGER NOT NULL DEFAULT 5");
   // Reparatur: Zuordnungen mit falschem Fach (Levelplan hat keine Themen dafür) wirken nie –
   // Mein Tag zeigte dann den alten Klassenplan (alle Unterthemen). Auf die echten Fächer umstellen.
   await pool.query(`
@@ -8586,6 +8682,8 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
     let targetHintsBySubject = {};
     let nextStepsBySubject = {};
     let hasGoalsBySubject = {};
+    let examPrep = null;
+    let dayHints = { nextMathDay: nextSchoolDayIso(date), previousLessonHint: null, plannedHelpHint: null };
     if (classId) {
       try {
         const checks = await getLevelChecksForClass(classId, schoolId, studentId);
@@ -8598,6 +8696,8 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
         for (const subject of LOG_SUBJECTS) {
           hasGoalsBySubject[subject] = subjectHasLearningGoals(checks, subject);
         }
+        examPrep = examPrepBanner(checks, targetsByCheck, date);
+        dayHints = await studentDayHints(studentId, classId, date);
       } catch (hintErr) {
         console.error("⚠️ target hints in /today:", hintErr);
       }
@@ -8808,6 +8908,10 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
       homework,
       homeworkClassmates,
       nextSchoolDay: nextSchoolDayIso(date),
+      nextMathDay: dayHints.nextMathDay,
+      previousLessonHint: dayHints.previousLessonHint,
+      plannedHelpHint: dayHints.plannedHelpHint,
+      examPrep,
       groupModeBySubject,
       targetHintsBySubject,
       nextStepsBySubject,
@@ -9478,6 +9582,48 @@ app.get("/api/student/log/reflect-context", isStudent, async (req, res) => {
       console.error("⚠️ reflect groupContext:", gmErr);
     }
 
+    let trainingStand = null;
+    try {
+      const goalId = row.what_goal_id;
+      if (goalId) {
+        const goalRes = await pool.query(
+          `SELECT training_wz, goal_text FROM level_check_goals WHERE id = $1`,
+          [goalId]
+        );
+        const wz = String(goalRes.rows[0]?.training_wz || "").trim();
+        if (wz) {
+          const tr = await pool.query(
+            `SELECT merged FROM training_results WHERE student_id = $1 AND wz = $2`,
+            [ownerId, wz]
+          );
+          const merged = tr.rows[0]?.merged || null;
+          const tierKey =
+            row.selected_level === "street_legend"
+              ? "streetLegend"
+              : row.selected_level === "operator"
+                ? "operator"
+                : "rookie";
+          const level = merged?.levels?.[tierKey] || {};
+          trainingStand = {
+            wz,
+            topic: goalRes.rows[0]?.goal_text || row.what_goal_text || "",
+            tier: row.selected_level || "rookie",
+            tierLabel:
+              row.selected_level === "operator"
+                ? "Operator"
+                : row.selected_level === "street_legend"
+                  ? "Street Legend"
+                  : "Rookie",
+            solved: Number(level.solved) || 0,
+            first: Number(level.first) || 0,
+            safe: level.safe === true || Number(level.solved) >= 6
+          };
+        }
+      }
+    } catch (trainErr) {
+      console.error("⚠️ reflect trainingStand:", trainErr);
+    }
+
     res.json({
       entry,
       existingReflection,
@@ -9488,7 +9634,8 @@ app.get("/api/student/log/reflect-context", isStudent, async (req, res) => {
       ownerUserId: ownerId,
       sharedHandoff: access.shared,
       groupContext,
-      lernstandMark
+      lernstandMark,
+      trainingStand
     });
   } catch (err) {
     console.error("❌ /api/student/log/reflect-context:", err);
@@ -9923,6 +10070,7 @@ async function getLevelChecksForClass(classId, schoolId, studentId = null) {
       lc.sort_order,
       lc.created_at,
       lc.catalog_id,
+      lc.prep_school_days,
       cat.name AS catalog_name,
       cat.grade_level AS catalog_grade_level
     FROM level_checks lc
@@ -10084,6 +10232,7 @@ async function getLevelChecksForClass(classId, schoolId, studentId = null) {
     catalogId: c.catalog_id || null,
     catalogName: c.catalog_name || null,
     catalogGradeLevel: c.catalog_grade_level || null,
+    prepSchoolDays: Number(c.prep_school_days) > 0 ? Number(c.prep_school_days) : 5,
     checkpoints: checkpointsByCheck[c.id] || [],
     goals: goalsByCheck[c.id] || []
   }));
@@ -13094,7 +13243,7 @@ async function getLevelChecksForCatalog(catalogId, schoolId) {
   if (!catalogId) return [];
   const checksRes = await pool.query(
     `
-    SELECT lc.id, lc.subject, lc.name, lc.sort_order, lc.created_at, lc.catalog_id
+    SELECT lc.id, lc.subject, lc.name, lc.sort_order, lc.created_at, lc.catalog_id, lc.prep_school_days
     FROM level_checks lc
     WHERE lc.catalog_id = $1
       AND (
@@ -13121,7 +13270,6 @@ async function getLevelChecksForCatalog(catalogId, schoolId) {
       training_wz, strategien
     FROM level_check_goals
     WHERE level_check_id = ANY($1::uuid[])
-      AND COALESCE(active, true) = true
     ORDER BY sort_order ASC, created_at ASC
   `,
     [checkIds]
@@ -13134,6 +13282,7 @@ async function getLevelChecksForCatalog(catalogId, schoolId) {
       id: g.id,
       text: g.goal_text,
       sortOrder: g.sort_order,
+      active: g.active !== false,
       rookieGoalText: g.rookie_goal_text || null,
       operatorGoalText: g.operator_goal_text || null,
       streetLegendGoalText: g.street_legend_goal_text || null,
@@ -13154,6 +13303,7 @@ async function getLevelChecksForCatalog(catalogId, schoolId) {
     sortOrder: c.sort_order,
     createdAt: c.created_at,
     catalogId: c.catalog_id,
+    prepSchoolDays: Number(c.prep_school_days) > 0 ? Number(c.prep_school_days) : 5,
     checkpoints: [],
     goals: goalsByCheck[c.id] || []
   }));
@@ -14032,12 +14182,75 @@ app.patch(
   }
 );
 
+app.post(
+  "/api/teacher/level-plan-catalogs/:id/goals/:goalId/active",
+  isTeacher,
+  async (req, res) => {
+    try {
+      const schoolId = req.session.user.school_id;
+      const catalogId = String(req.params.id || "").trim();
+      if (!(await findOwnedCatalog(catalogId, schoolId, req.session.user))) {
+        return res.status(404).json({ success: false, message: "Levelplan nicht gefunden." });
+      }
+      const active = req.body?.active !== false;
+      const cur = await pool.query(
+        `SELECT g.id
+         FROM level_check_goals g
+         JOIN level_checks lc ON lc.id = g.level_check_id
+         WHERE g.id = $1 AND lc.catalog_id = $2`,
+        [req.params.goalId, catalogId]
+      );
+      if (!cur.rows.length) {
+        return res.status(404).json({ success: false, message: "Unterthema nicht gefunden." });
+      }
+      await pool.query(`UPDATE level_check_goals SET active = $1, updated_at = NOW() WHERE id = $2`, [
+        active,
+        cur.rows[0].id
+      ]);
+      res.json({ success: true, active });
+    } catch (err) {
+      console.error("❌ POST level-plan goal active:", err);
+      res.status(500).json({ success: false, message: "Serverfehler" });
+    }
+  }
+);
+
+app.post(
+  "/api/teacher/level-plan-catalogs/:id/topics/:topicId/prep-days",
+  isTeacher,
+  async (req, res) => {
+    try {
+      const schoolId = req.session.user.school_id;
+      const catalogId = String(req.params.id || "").trim();
+      if (!(await findOwnedCatalog(catalogId, schoolId, req.session.user))) {
+        return res.status(404).json({ success: false, message: "Levelplan nicht gefunden." });
+      }
+      const days = Math.max(1, Math.min(20, Number(req.body?.prepSchoolDays) || 5));
+      const cur = await pool.query(
+        `SELECT id FROM level_checks WHERE id = $1 AND catalog_id = $2`,
+        [req.params.topicId, catalogId]
+      );
+      if (!cur.rows.length) {
+        return res.status(404).json({ success: false, message: "Thema nicht gefunden." });
+      }
+      await pool.query(`UPDATE level_checks SET prep_school_days = $1 WHERE id = $2`, [days, cur.rows[0].id]);
+      res.json({ success: true, prepSchoolDays: days });
+    } catch (err) {
+      console.error("❌ POST prep-days:", err);
+      res.status(500).json({ success: false, message: "Serverfehler" });
+    }
+  }
+);
+
 /** Bekannte Trainings-IDs (qg-01, pw-01, py-01, …) jetzt für alle passenden Unterthemen setzen. */
 app.post("/api/teacher/training-wz/sync", isTeacher, async (req, res) => {
   try {
     await assignTrainingGoalIds(pool);
     await assignPotenzenGoalIds(pool);
     await ensureQuadratischeMission6(pool);
+    await ensurePythagorasMission5(pool);
+    await deactivatePythagorasStartklar(pool);
+    await ensureVorbereitungMissions(pool);
     await assignQuadratischeGoalIds(pool);
     await assignTrigonometrieGoalIds(pool);
     await assignPythagorasGoalIds(pool);

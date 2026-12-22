@@ -22,6 +22,7 @@
     { wz: "py-02", n: 2, ordner: "pythagoras", mission: "hypotenuse-und-kathete" },
     { wz: "py-03", n: 3, ordner: "pythagoras", mission: "pythagoras-in-flaechen" },
     { wz: "py-04", n: 4, ordner: "pythagoras", mission: "pythagoras-in-koerpern" },
+    { wz: "py-05", n: 5, ordner: "pythagoras", mission: "ueben-klassenarbeit" },
     { wz: "trig-01", n: 1, ordner: "trigonometrie", mission: "startklar" },
     { wz: "trig-02", n: 2, ordner: "trigonometrie", mission: "sinus-kosinus-tangens" },
     { wz: "trig-03", n: 3, ordner: "trigonometrie", mission: "rechtwinkliges-dreieck" },

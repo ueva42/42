@@ -512,6 +512,11 @@
       <section class="zielpfad-block">
         <article class="zielpfad-open-card">
           <h3 class="zielpfad-open-card__title">Dein Weg zur Note ${escapeHtml(grade)}</h3>
+          ${
+            topic.currentGradeLabel
+              ? `<p class="zielpfad-open-card__text">Mit deinem Stand bist du gerade bei Note ${escapeHtml(topic.currentGradeLabel)}.</p>`
+              : ""
+          }
           <div class="zielpfad-weg-bars">${rows}</div>
           ${nextHtml}
         </article>

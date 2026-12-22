@@ -423,6 +423,20 @@ window.SolHelpAttribution = (function () {
     return displayTiers.length - 1;
   }
 
+  function goalReachedLabel(raw) {
+    const key = String(raw || "").trim();
+    if (!key) return "";
+    const labels = {
+      ja_sicher: "Ja, geschafft.",
+      teilweise_uebung: "Teilweise geschafft.",
+      nein_nicht: "Noch nicht geschafft.",
+      ziel_geaendert: "Mein Ziel hat sich geändert.",
+      ja: "Ja, geschafft.",
+      nein: "Noch nicht geschafft."
+    };
+    return labels[key] || key;
+  }
+
   function goalById(id) {
     return goals().find((g) => String(g.id) === String(id)) || null;
   }
@@ -454,9 +468,11 @@ window.SolHelpAttribution = (function () {
       lesson,
       help: inLesson ? (live?.live?.help || []).filter(keep) : [],
       visit: inLesson ? (live?.live?.visit || []).filter(keep) : [],
+      needsHelp: inLesson ? (live?.live?.needsHelp || []).filter(keep) : [],
       noGoal: inLesson ? (live?.live?.noGoal || []).filter(keep) : [],
       runningCount: live?.live?.runningCount || 0,
       experts: (live?.live?.experts || []).filter(keep),
+      examPrep: live?.live?.examPrep || null,
       students: visibleClassStudents(live?.students || [])
     };
   }
@@ -1011,9 +1027,7 @@ window.SolHelpAttribution = (function () {
     const asChrome = opts.asChrome === true;
     if (beamerChrome || presentation) return "";
     if (asChrome) return "";
-    const stamp = ck.updatedAt
-      ? ck.updatedAt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
-      : "–";
+    const stamp = clockNow().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     const namesOn = namesOnBeamer();
     const winBtn = bossWinChromeButton();
     return `
@@ -1163,6 +1177,22 @@ window.SolHelpAttribution = (function () {
     return `Du wolltest so arbeiten: „${strategy}“. Zeig mir einen Schritt davon.`;
   }
 
+  function renderExamPrepCard(prep) {
+    if (!prep?.students?.length) return "";
+    const rows = prep.students
+      .map(
+        (item) => `<button type="button" class="ck-person ck-person--btn ck-person--compact" data-ck-open="${esc(item.studentId)}">
+          <strong>${esc(item.name)}</strong>
+          <span class="ck-muted ck-small">${esc(item.label)}${item.open ? ` · ${item.open} offen` : ""}</span>
+        </button>`
+      )
+      .join("");
+    return `<div class="ck-lane"><header>Auf Kurs für die Klassenarbeit <span class="ck-count">${prep.daysToExam ?? "–"} Schultage</span></header>
+      ${rows}
+      <p class="ck-muted ck-small">Fit-Check gemacht: ${prep.fitCheckDone || 0} von ${prep.fitCheckTotal || 0}</p>
+    </div>`;
+  }
+
   function renderTalks() {
     const live = liveData();
     const rows = [];
@@ -1248,7 +1278,7 @@ window.SolHelpAttribution = (function () {
         if (best === "sicher") sicher += 1;
         if (best === "offen") unterTeilweise += 1;
       }
-      return { goal, sicher, unterTeilweise, pct: Math.round((sicher / n) * 100) };
+      return { goal, sicher, unterTeilweise, pct: Math.round((sicher / n) * 100), sure: sicher, total: n };
     });
     const hasData = list.some((s) =>
       gs.some((goal) => (s.marks?.[goal.id] || []).some((status) => status && status !== "offen"))
@@ -1267,7 +1297,7 @@ window.SolHelpAttribution = (function () {
       <h2><span>Wo hakt es fachlich?</span></h2>
       <div class="ck-fach-list">${rows
         .map(
-          (row) => `<div class="ck-fach-row"><span>${row.goal.number} · ${esc(row.goal.text)}</span><div class="ck-bar"><span style="width:${row.pct}%"></span></div><strong>${row.pct} % sicher</strong></div>`
+          (row) => `<div class="ck-fach-row"><span>${row.goal.number} · ${esc(row.goal.text)}</span><div class="ck-bar"><span style="width:${row.pct}%"></span></div><strong>${row.sure} von ${row.total} sicher</strong></div>`
         )
         .join("")}</div>
       <p class="ck-small">${esc(hint)}</p>
@@ -1332,9 +1362,21 @@ window.SolHelpAttribution = (function () {
           <h2><span>Wer braucht mich?</span><span class="td-kicker">jetzt</span></h2>
           ${live.lesson ? "" : `<p class="ck-muted ck-small">Gerade keine Stunde in diesem Fach laut Stundenplan.</p>`}
           <div class="ck-lane ck-lane--help"><header>Hilfe angefragt <span class="ck-count">${live.help.length}</span></header>${helpHtml || `<p class="ck-muted ck-small">Gerade niemand.</p>`}</div>
+          <div class="ck-lane ck-lane--help"><header>Braucht Hilfe <span class="ck-count">${(live.needsHelp || []).length}</span></header>${
+            (live.needsHelp || [])
+              .map((item) => {
+                const reason = (item.reasons || []).map((r) => r.label).join(" · ") || "Braucht Hilfe";
+                return `<button type="button" class="ck-person ck-person--btn ck-person--compact" data-ck-open="${esc(item.studentId)}">
+          <strong>${esc(item.name)}</strong>
+          <span class="ck-muted ck-small">${esc(reason)}</span>
+        </button>`;
+              })
+              .join("") || `<p class="ck-muted ck-small">Gerade niemand.</p>`
+          }</div>
           <div class="ck-lane ck-lane--visit"><header>Mal vorbeischauen <span class="ck-count">${live.visit.length}</span></header>${visitHtml || `<p class="ck-muted ck-small">Kein Hinweis mit genug Belegen.</p>`}</div>
           <div class="ck-lane ck-lane--goal"><header>Noch kein Tagesziel <span class="ck-count">${live.noGoal.length}</span></header>
             <div class="ck-chips">${noGoal || `<p class="ck-muted ck-small">Niemand in dieser Spur.</p>`}</div></div>
+          ${renderExamPrepCard(live.examPrep)}
           <div class="ck-lane ck-lane--run"><header>Läuft <span class="ck-count">${live.runningCount}</span></header>
             <p class="ck-muted ck-small">Expert:innen heute (${esc(expertHintLabel())} sicher am heutigen Thema):</p>
             <div class="ck-chips">${experts || `<p class="ck-muted ck-small">Heute noch niemand.</p>`}</div></div>
@@ -1382,7 +1424,8 @@ window.SolHelpAttribution = (function () {
     const head = gs
       .map((goal, i) => {
         const pct = Math.round(((Number(shares.get(String(goal.id))?.[shareTier]) || 0) / N) * 100);
-        return `<th class="${i === planIndex + 1 ? "ck-lcline" : ""}"><div class="ck-colhead" title="${esc(goal.text)}">${goal.number} · ${esc(clip(goal.text, 22))}<span class="ck-colpct"><b style="width:${pct}%"></b></span><span class="ck-muted">${pct} % ${esc(shareShort)}</span></div></th>`;
+        const sure = Number(shares.get(String(goal.id))?.[shareTier]) || 0;
+        return `<th class="${i === planIndex + 1 ? "ck-lcline" : ""}"><div class="ck-colhead" title="${esc(goal.text)}">${goal.number} · ${esc(clip(goal.text, 22))}<span class="ck-colpct"><b style="width:${pct}%"></b></span><span class="ck-muted">${sure} von ${N} sicher</span></div></th>`;
       })
       .join("");
     const cls = (st) => (st === "sicher" ? "s" : st === "in_arbeit" ? "w" : "");
@@ -2870,8 +2913,13 @@ window.SolHelpAttribution = (function () {
           .map((tier, ti) => {
             const markIdx = ti;
             const trainIdx = stagesEnabled ? markTiers.indexOf(tier) : -1;
+            const solved = trainIdx >= 0 ? Number(tr?.solved?.[trainIdx]) || 0 : 0;
+            const first = trainIdx >= 0 ? Number(tr?.first?.[trainIdx]) || 0 : 0;
+            const fails = Math.max(0, solved - first);
             const trainBit =
-              trainIdx >= 0 && tr?.solved?.[trainIdx] ? ` ${Math.min(tr.solved[trainIdx], 6)}/6` : "";
+              trainIdx >= 0 && solved
+                ? ` ${Math.min(solved, 6)}/6${fails ? ` · ${fails} Fehlv.` : ""}${tr?.kontrolle ? " · Musterl." : ""}`
+                : "";
             return `<td style="color:${tierColors[tier] || "#e2e8f0"}">${st(mk[markIdx])}${trainBit}</td>`;
           })
           .join("");
@@ -2892,9 +2940,15 @@ window.SolHelpAttribution = (function () {
       ? `<div class="ck-note ck-note--good">
           <strong>Heutiger Plan</strong>
           <p>Mission: ${esc(today.goalText || (today.goalId ? goalById(today.goalId)?.text : "Tagesziel") || "–")}${today.level ? ` · ${esc(TIER_LABEL[today.level] || today.level)}` : ""}</p>
-          <p>Ich-kann-Satz: ${esc(today.goalText || "–")}</p>
+          <p>Ich-kann-Satz: ${esc(today.ichKann || today.goalText || "–")}</p>
           <p>Strategie: ${esc(today.strategy || "keine Angabe")} · Arbeitsweise: ${esc(today.workStyle || "keine Angabe")}</p>
-          <p>Plan B: ${esc(today.planB || "keiner")} · Selbsteinschätzung: ${today.confidence != null ? `${today.confidence} von 5` : "keine Angabe"} · Tagesabschluss: ${today.reflected ? "ja" : "nein"}</p>
+          <p>Plan B: ${esc(today.planB || "keiner")} · Selbsteinschätzung: ${
+            today.confidence != null && today.confidenceAfter != null
+              ? `${today.confidence} → ${today.confidenceAfter}`
+              : today.confidence != null
+                ? `${today.confidence} von 5`
+                : "keine Angabe"
+          } · Tagesabschluss: ${esc(goalReachedLabel(today.goalReached) || (today.reflected ? "abgeschlossen" : "nein"))}</p>
           <p><strong>Gesprächsimpuls:</strong> ${esc(gespraechsimpuls(today.strategy))}</p>
         </div>`
       : `<div class="ck-note"><strong>Heutiger Plan:</strong> noch kein Tagesziel.</div>`;

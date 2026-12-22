@@ -51,6 +51,10 @@
     nextStepsBySubject: {},
     hasGoalsBySubject: {},
     topicGoals: [],
+    trainingStand: null,
+    examPrep: null,
+    prepChoice: "",
+    nextMathDay: null,
     newGoalId: null,
     newGoalText: "",
     savedFeedback: null,
@@ -235,6 +239,7 @@
     state.nextStepAnswer = null;
     state.confidenceAfter = null;
     state.learnedToday = "";
+    state.prepChoice = "";
     state.usedStrategyName = null;
     state.existingReflection = null;
     state.errorMsg = "";
@@ -299,6 +304,7 @@
       null;
     state.existingReflection = data.existingReflection || null;
     state.lernstandMark = data.lernstandMark || null;
+    state.trainingStand = data.trainingStand || null;
     if (state.existingReflection?.canEdit) applyReflectionToState(state.existingReflection);
     await loadRecommendation(state.entry);
     await loadTopicGoals(state.entry);
@@ -318,9 +324,18 @@
       const goals = [];
       for (const check of checks) {
         for (const goal of check.goals || []) {
+          const text = goal.text || goal.goal_text || "";
+          if (/^startklar\b/i.test(text)) continue;
+          const marks = goal.mark?.tiers || goal.marks || {};
+          const sicher = ["rookie", "operator", "street_legend"].every((tier) => {
+            const entry = marks[tier];
+            const status = typeof entry === "object" ? entry?.status : entry;
+            return String(status || "") === "sicher";
+          });
+          if (sicher) continue;
           goals.push({
             id: String(goal.id),
-            text: goal.text || goal.goal_text || ""
+            text
           });
         }
       }
@@ -341,6 +356,9 @@
       const data = await res.json();
       state.nextStepsBySubject = data.nextStepsBySubject || {};
       state.hasGoalsBySubject = data.hasGoalsBySubject || {};
+      state.nextMathDay = data.nextMathDay || data.nextSchoolDay || null;
+      state.examPrep = data.examPrep || null;
+      state.todayPayload = data;
     } catch (_) {}
   }
 
@@ -648,7 +666,6 @@
       ["Fachliches Ziel", entry.level_goal_text || "–"],
       ["Lernstrategie", window.LogbuchRecommend?.learnStrategy(entry) || "–"],
       ["Arbeitsweise", window.LogbuchRecommend?.workStyle(entry) || "–"],
-      ["Mein Weg zum Ziel", window.LogbuchRecommend?.pathText(entry) || "–"],
       ["Plan B", window.LogbuchRecommend?.planB(entry) || entry.plan_b_strategy_text || "–"]
     ];
     return `
@@ -680,7 +697,6 @@
           <p><strong>Fachliches Ziel:</strong><br>${ui.escapeHtml(entry.level_goal_text || "–")}</p>
           <p><strong>Lernstrategie:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.learnStrategy(entry) || "–")}</p>
           <p><strong>Arbeitsweise:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.workStyle(entry) || "–")}</p>
-          <p><strong>Mein Weg zum Ziel:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.pathText(entry) || "–")}</p>
           <p><strong>Plan B, wenn ich hänge:</strong><br>${ui.escapeHtml(window.LogbuchRecommend?.planB(entry) || entry.plan_b_strategy_text || "–")}</p>
         </div>
       </section>`;
@@ -1061,7 +1077,8 @@
       leichter: "eine leichtere Aufgabe",
       muster: "die Musterlösung",
       fokus: "konzentriertes Arbeiten",
-      andere: "eine andere Strategie"
+      andere: "eine andere Strategie",
+      nichts: "nichts davon"
     };
     const labels = state.helpedItems.map((id) => spoken[id] || "").filter(Boolean);
     if (!labels.length) return "";
@@ -1094,27 +1111,44 @@
     const topic = currentMissionTitle();
     const tier = currentTierLabel();
     if (state.goalReachedAnswer === "ziel_geaendert" && state.newGoalText) {
-      return `Morgen: weiter mit ${state.newGoalText}.`;
+      return `${nextMathDayLabel()}: weiter mit ${state.newGoalText}.`;
+    }
+    const dayWord = nextMathDayLabel();
+    if (rec && !rec.done) {
+      const recTier = rec.tierLabel || "";
+      const recTopic = rec.goalText || "";
+      if (recTopic && recTier) return `${dayWord}: weiter mit ${recTopic}, ${recTier}.`;
+      if (recTier) return `${dayWord}: weiter mit ${recTier}.`;
+      if (recTopic) return `${dayWord}: weiter mit ${recTopic}.`;
     }
     if (state.nextStepAnswer === "naechstes_level" && topic) {
-      return `Morgen: weiter mit ${topic}, ${nextTierLabel(tier) || "nächstes Level"}.`;
+      return `${dayWord}: weiter mit ${topic}, ${nextTierLabel(tier) || "nächstes Level"}.`;
     }
     if (
       (state.nextStepAnswer === "weiter_gleiches_ziel" || state.nextStepAnswer === "operator_weiter") &&
       topic
     ) {
-      return tier ? `Morgen: weiter mit ${topic}, ${tier}.` : `Morgen: weiter mit ${topic}.`;
+      return tier ? `${dayWord}: weiter mit ${topic}, ${tier}.` : `${dayWord}: weiter mit ${topic}.`;
     }
-    if (rec && !rec.done) {
-      const recTier = rec.tierLabel || "";
-      const recTopic = rec.goalText || "";
-      if (recTopic && recTier) return `Morgen: weiter mit ${recTopic}, ${recTier}.`;
-      if (recTier) return `Morgen: weiter mit ${recTier}.`;
-      if (recTopic) return `Morgen: weiter mit ${recTopic}.`;
-    }
-    if (rec?.done) return "Morgen: dieses Thema ist geschafft.";
+    if (rec?.done) return `${dayWord}: dieses Thema ist geschafft.`;
     const chosen = labelForNextStep(state.nextStepAnswer);
-    return chosen && chosen !== "–" ? `Morgen: ${chosen}.` : "";
+    return chosen && chosen !== "–" ? `${dayWord}: ${chosen}.` : "";
+  }
+
+  function trainingGoalHint() {
+    const stand = state.trainingStand;
+    if (!stand) return "";
+    if (stand.safe) return `Laut Training: ${stand.tierLabel || "Rookie"} sicher ✓. Stimmt das für dich?`;
+    if (stand.solved > 0) return `Laut Training: ${stand.solved} von 6. Stimmt das für dich?`;
+    return "";
+  }
+
+  function nextMathDayLabel() {
+    const iso = state.nextMathDay || state.todayPayload?.nextMathDay;
+    if (!iso) return "Beim nächsten Mal";
+    const names = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+    const day = new Date(`${iso}T12:00:00`).getDay();
+    return `Am ${names[day] || "nächsten Schultag"}`;
   }
 
   function buildFeedbackSentence() {
@@ -1128,6 +1162,7 @@
     }
     const helped = helpedPhrase();
     if (helped) parts.push(`Geholfen hat dir ${helped}.`);
+    else if (state.helpedItems.includes("nichts")) parts.push("Heute hat dir nichts davon geholfen.");
     const next = nextRecommendationLine();
     if (next) parts.push(next);
     return parts.join(" ");
@@ -1312,6 +1347,26 @@
           "",
           { wide: true }
         )}
+        ${
+          state.examPrep?.prepPhase
+            ? `<p class="way-section__title">${
+                state.examPrep.examTomorrow
+                  ? `Morgen ist die Klassenarbeit. ${state.examPrep.onTrack ? `Du bist auf Kurs für Note ${state.examPrep.currentGradeLabel || ""}.` : "Was willst du bis zur Klassenarbeit noch sicher können?"}`
+                  : "Was willst du bis zur Klassenarbeit noch sicher können?"
+              }</p>
+              <div class="goal-step-card__stack">
+                ${(state.topicGoals || [])
+                  .map(
+                    (goal) => `<button type="button" class="tz-ask__card${
+                      state.prepChoice === String(goal.id) ? " is-selected" : ""
+                    }" data-prep-goal="${ui.escapeHtml(goal.id)}" data-prep-text="${ui.escapeHtml(goal.text)}">
+                      <span class="tz-ask__card-title">${ui.escapeHtml(goal.text)}</span>
+                    </button>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
         ${continueRow("reflectNextContinue", "Weiter", step6Complete())}
       </div>`;
 
@@ -1330,9 +1385,12 @@
         : state.activeStep === 2
           ? renderStepPopup({
               step: 2,
-              title: "Ziel erreicht?",
+              title: trainingGoalHint() || "Ziel erreicht?",
               hint: state.goalReachedAnswer === "ziel_geaendert" ? "Was ist jetzt dein Ziel?" : "Eine Karte wählen.",
               body:
+                (trainingGoalHint()
+                  ? `<p class="way-to-goal__intro">${ui.escapeHtml(trainingGoalHint())}</p>`
+                  : "") +
                 tile(goalTiles(), state.goalReachedAnswer, "data-goal") +
                 (state.goalReachedAnswer === "ziel_geaendert" ? newGoalPicker(ui) : "")
             })
@@ -1489,8 +1547,19 @@
 
     scope.querySelector("#reflectNextContinue")?.addEventListener("click", () => {
       if (!step6Complete()) return;
+      if (state.examPrep?.prepPhase && state.prepChoice && !state.learnedToday) {
+        const goal = (state.topicGoals || []).find((item) => String(item.id) === String(state.prepChoice));
+        if (goal?.text) state.learnedToday = `Bis zur Klassenarbeit: ${goal.text}`.slice(0, 200);
+      }
       state.activeStep = SAVE_STEP;
       render();
+    });
+
+    scope.querySelectorAll("[data-prep-goal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.prepChoice = btn.dataset.prepGoal || "";
+        render();
+      });
     });
 
     scope.querySelectorAll("[data-strategy-helped]").forEach((btn) => {
@@ -1515,6 +1584,23 @@
           render();
           return;
         }
+        const stand = state.trainingStand;
+        if (
+          stand &&
+          ((state.goalReachedAnswer === "ja_sicher" && !stand.safe) ||
+            (state.goalReachedAnswer === "nein_nicht" && stand.safe))
+        ) {
+          const ok = window.confirm(
+            stand.safe
+              ? "Das Training sagt sicher. Trotzdem als noch nicht geschafft speichern?"
+              : "Das Training sagt noch nicht sicher. Trotzdem als geschafft speichern?"
+          );
+          if (!ok) {
+            state.goalReachedAnswer = null;
+            render();
+            return;
+          }
+        }
         afterChoiceChange(scope);
       });
     });
@@ -1530,9 +1616,14 @@
     scope.querySelectorAll("[data-helped]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.helped;
-        const idx = state.helpedItems.indexOf(id);
-        if (idx >= 0) state.helpedItems.splice(idx, 1);
-        else state.helpedItems.push(id);
+        if (id === "nichts") {
+          state.helpedItems = state.helpedItems.includes("nichts") ? [] : ["nichts"];
+        } else {
+          state.helpedItems = state.helpedItems.filter((item) => item !== "nichts");
+          const idx = state.helpedItems.indexOf(id);
+          if (idx >= 0) state.helpedItems.splice(idx, 1);
+          else state.helpedItems.push(id);
+        }
         syncDerivedAnswers();
         scope.querySelectorAll("[data-helped]").forEach((c) => {
           c.classList.toggle("is-active", state.helpedItems.includes(c.dataset.helped));

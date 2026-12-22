@@ -120,7 +120,8 @@ window.LOGBUCH = {
     { id: "leichter", label: "Eine leichtere Aufgabe", desc: "Klein gestartet." },
     { id: "muster", label: "Die Musterlösung", desc: "Vergleich hat geholfen." },
     { id: "fokus", label: "Konzentriertes Arbeiten", desc: "Ruhig und fokussiert." },
-    { id: "andere", label: "Eine andere Strategie", desc: "Andere Taktik genutzt." }
+    { id: "andere", label: "Eine andere Strategie", desc: "Andere Taktik genutzt." },
+    { id: "nichts", label: "Nichts davon", desc: "Nichts hat geholfen." }
   ],
   TIME_WASTERS: [
     "Handy / Social Media",

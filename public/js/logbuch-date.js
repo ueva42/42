@@ -64,11 +64,38 @@
     return map[wd] || 1;
   }
 
+  const HOLIDAY_RANGES = [
+    ["2026-03-30", "2026-04-11"],
+    ["2026-05-26", "2026-06-06"],
+    ["2026-07-30", "2026-09-12"],
+    ["2026-10-26", "2026-10-31"],
+    ["2026-12-23", "2027-01-09"],
+    ["2027-03-25", "2027-04-03"],
+    ["2027-05-18", "2027-05-29"],
+    ["2027-07-29", "2027-09-11"],
+    ["2027-11-02", "2027-11-06"],
+    ["2027-12-23", "2028-01-08"]
+  ];
+  const PUBLIC_HOLIDAYS = {
+    "2026-01-01": 1, "2026-01-06": 1, "2026-04-03": 1, "2026-04-06": 1, "2026-05-01": 1,
+    "2026-05-14": 1, "2026-05-25": 1, "2026-06-04": 1, "2026-10-03": 1, "2026-11-01": 1,
+    "2026-12-25": 1, "2026-12-26": 1, "2027-01-01": 1, "2027-01-06": 1, "2027-03-26": 1,
+    "2027-03-29": 1, "2027-05-01": 1, "2027-05-06": 1, "2027-05-17": 1, "2027-05-27": 1,
+    "2027-10-03": 1, "2027-11-01": 1, "2027-12-25": 1, "2027-12-26": 1
+  };
+
+  function isSchoolDay(dateStr) {
+    const iso = isoDateOnly(dateStr) || berlinTodayIso();
+    const day = weekdayBerlin(iso);
+    if (day < 1 || day > 5) return false;
+    if (PUBLIC_HOLIDAYS[iso]) return false;
+    return !HOLIDAY_RANGES.some(([start, end]) => iso >= start && iso <= end);
+  }
+
   function nextSchoolDayIso(dateStr) {
     let next = addBerlinDays(dateStr || berlinTodayIso(), 1);
-    for (let i = 0; i < 8; i++) {
-      const day = weekdayBerlin(next);
-      if (day >= 1 && day <= 5) return next;
+    for (let i = 0; i < 21; i++) {
+      if (isSchoolDay(next)) return next;
       next = addBerlinDays(next, 1);
     }
     return next;
@@ -90,6 +117,7 @@
     setClockOverride,
     addBerlinDays,
     nextSchoolDayIso,
+    isSchoolDay,
     isoDateOnly
   };
 })();

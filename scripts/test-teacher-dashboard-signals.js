@@ -313,4 +313,90 @@ const simulatedLesson = analyzeStudent(
 assert.ok(simulatedLesson.live.lesson, "Testuhr erkennt die laufende Stunde");
 assert.ok(simulatedLesson.live.visit.some((item) => item.id === "confidence"));
 
+const failedLesson = analyzeStudent(
+  base({
+    now: liveNow,
+    entries: [
+      {
+        id: "fail",
+        date: TODAY,
+        createdAt: "2026-10-30T10:30:00Z",
+        whatGoalId: "g0",
+        whatGoalText: "Pythagoras in Körpern",
+        selectedLevel: "rookie",
+        goal: "Heute",
+        confidenceBefore: 2,
+        reflection: {
+          createdAt: "2026-10-30T10:45:00Z",
+          goal_reached_answer: "nein_nicht",
+          goal_achieved: "nein",
+          confidence_after: 1,
+          next_step: "hilfestellung"
+        },
+        check: null
+      }
+    ],
+    trainingToday: { failCount: 2, topic: "Pythagoras in Körpern", musterloesung: true }
+  })
+);
+assert.ok(failedLesson.live.needsHelp.length, "Misserfolg erscheint unter Braucht Hilfe");
+assert.match(failedLesson.live.needsHelp[0].label, /Ziel nicht erreicht/);
+assert.match(failedLesson.live.needsHelp[0].label, /Sicherheit 1/);
+assert.equal(failedLesson.live.visit.some((item) => item.id === "H1"), true);
+
+const goodLesson = analyzeStudent(
+  base({
+    now: liveNow,
+    entries: [
+      {
+        id: "ok",
+        date: TODAY,
+        createdAt: "2026-10-30T10:30:00Z",
+        whatGoalId: "g0",
+        selectedLevel: "rookie",
+        goal: "Heute",
+        confidenceBefore: 4,
+        reflection: {
+          createdAt: "2026-10-30T10:45:00Z",
+          goal_reached_answer: "ja_sicher",
+          goal_achieved: "ja",
+          confidence_after: 4,
+          next_step: "weiter_gleiches_ziel"
+        },
+        check: null
+      }
+    ]
+  })
+);
+assert.equal(goodLesson.live.needsHelp.length, 0);
+assert.equal(goodLesson.live.visit.some((item) => item.id === "H1"), false);
+
+const afterLessonFail = analyzeStudent(
+  base({
+    now: new Date("2026-10-30T14:00:00Z"),
+    entries: [
+      {
+        id: "fail-after",
+        date: TODAY,
+        createdAt: "2026-10-30T10:30:00Z",
+        whatGoalId: "g0",
+        whatGoalText: "Pythagoras in Körpern",
+        selectedLevel: "rookie",
+        goal: "Heute",
+        confidenceBefore: 2,
+        reflection: {
+          createdAt: "2026-10-30T10:45:00Z",
+          goal_reached_answer: "nein_nicht",
+          goal_achieved: "nein",
+          confidence_after: 1,
+          next_step: "hilfestellung"
+        },
+        check: null
+      }
+    ]
+  })
+);
+assert.ok(afterLessonFail.live.needsHelp.length, "Misserfolg bleibt nach der Stunde sichtbar");
+assert.equal(afterLessonFail.todayPlan.goalReached, "Noch nicht geschafft.");
+
 console.log("teacher-dashboard-signals ok");

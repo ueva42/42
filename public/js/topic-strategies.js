@@ -38,6 +38,31 @@
       "Ich erkenne zuerst, welche Rechenart die Aufgabe verlangt.",
       "Ich rechne in der richtigen Reihenfolge und vereinfache zwischendurch.",
       "Ich prüfe das Ergebnis mit einer Gegenrechnung."
+    ],
+    "py-01": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
+    "py-02": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
+    "py-03": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
+    "py-04": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
+    "py-05": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
     ]
   };
 
@@ -49,6 +74,26 @@
     "quadratwurzeln addieren und subtrahieren": BY_WZ["pw-05"],
     "teilweises wurzelziehen": BY_WZ["pw-06"],
     "alle rechenarten zusammen": BY_WZ["pw-07"],
+    "satz des pythagoras": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
+    "hypotenuse und kathete": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
+    "pythagoras in flächen": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
+    "pythagoras in körpern": [
+      "Ich markiere den rechten Winkel und die Hypotenuse gegenüber.",
+      "Ich zeichne eine Skizze mit Hilfslinie.",
+      "Ich quadriere zuerst und addiere dann."
+    ],
     "lichtquellen und sehvorgang": [
       "Ich unterscheide zuerst Lichtsender und Lichtempfänger.",
       "Ich prüfe, ob die Lichtquelle natürlich oder künstlich ist.",

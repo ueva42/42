@@ -227,7 +227,7 @@
             const wz = String(g.trainingWz || "").trim();
             return `
           <tr>
-            <td>${escapeHtml(g.text)}</td>
+            <td>${escapeHtml(g.text)}${g.active === false ? " · ausgeschaltet" : ""}</td>
             <td>${escapeHtml(g.rookieGoalText || "–")}</td>
             <td>${escapeHtml(g.operatorGoalText || "–")}</td>
             <td>${escapeHtml(g.streetLegendGoalText || "–")}</td>
@@ -241,6 +241,7 @@
                   !canDown || moving || state.movingGoalId ? "disabled" : ""
                 }>↓</button>
                 <button type="button" class="kr-practice-btn kr-practice-btn--ghost" data-lp-edit-goal="${escapeHtml(g.id)}" title="Dieses Unterthema bearbeiten">Bearbeiten</button>
+                <button type="button" class="kr-practice-btn kr-practice-btn--ghost" data-lp-toggle-goal="${escapeHtml(g.id)}" data-lp-active="${g.active === false ? "0" : "1"}">${g.active === false ? "Einschalten" : "Ausschalten"}</button>
                 <button type="button" class="tc-delete-btn" data-lp-del-goal="${escapeHtml(g.id)}" title="Dieses Unterthema löschen" ${
                   state.deletingGoalId === String(g.id) || state.movingGoalId ? "disabled" : ""
                 }>${state.deletingGoalId === String(g.id) ? "Löschen…" : "Löschen"}</button>
@@ -258,7 +259,9 @@
           <div class="wg-topic-head">
             <div>
               <h3>${escapeHtml(topic.name)}</h3>
-              <p class="hint">${goals.length} Unterthemen</p>
+              <p class="hint">${goals.length} Unterthemen · Vorbereitung ab ${Number(topic.prepSchoolDays) || 5} Schultagen vor der Klassenarbeit
+                <button type="button" class="kr-practice-btn kr-practice-btn--ghost" data-lp-prep-days="${escapeHtml(topic.id)}">ändern</button>
+              </p>
             </div>
             <div class="lp-topic-actions">
               <button type="button" class="kr-practice-btn" data-lp-add-goal="${escapeHtml(topic.id)}">+ Unterthema hinzufügen</button>
@@ -749,10 +752,72 @@
     root.querySelectorAll("[data-lp-del-goal]").forEach((btn) => {
       btn.addEventListener("click", () => deleteGoal(btn.dataset.lpDelGoal));
     });
+    root.querySelectorAll("[data-lp-toggle-goal]").forEach((btn) => {
+      btn.addEventListener("click", () => toggleGoalActive(btn.dataset.lpToggleGoal, btn.dataset.lpActive !== "1"));
+    });
+    root.querySelectorAll("[data-lp-prep-days]").forEach((btn) => {
+      btn.addEventListener("click", () => changePrepDays(btn.dataset.lpPrepDays));
+    });
 
     root.querySelectorAll("[data-lp-move-goal]").forEach((btn) => {
       btn.addEventListener("click", () => moveGoal(btn.dataset.lpMoveGoal, btn.dataset.lpMoveDir));
     });
+  }
+
+  async function toggleGoalActive(goalId, active) {
+    if (!state.catalogId || !goalId) return;
+    try {
+      const res = await fetch(
+        `/api/teacher/level-plan-catalogs/${encodeURIComponent(state.catalogId)}/goals/${encodeURIComponent(goalId)}/active`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ active })
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        state.error = data.message || "Unterthema konnte nicht umgeschaltet werden.";
+      } else {
+        state.message = active ? "Unterthema eingeschaltet." : "Unterthema ausgeschaltet.";
+        await loadDetail();
+        return;
+      }
+    } catch (_) {
+      state.error = "Unterthema konnte nicht umgeschaltet werden.";
+    }
+    render();
+  }
+
+  async function changePrepDays(topicId) {
+    if (!state.catalogId || !topicId) return;
+    const topic = (state.detail?.levelChecks || []).find((item) => sameId(item.id, topicId));
+    const raw = window.prompt(
+      "Vorbereitung beginnt wie viele Schultage vor der Klassenarbeit?",
+      String(topic?.prepSchoolDays || 5)
+    );
+    if (raw == null) return;
+    try {
+      const res = await fetch(
+        `/api/teacher/level-plan-catalogs/${encodeURIComponent(state.catalogId)}/topics/${encodeURIComponent(topicId)}/prep-days`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prepSchoolDays: Number(raw) })
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        state.error = data.message || "Vorbereitungstage konnten nicht gespeichert werden.";
+      } else {
+        state.message = `Vorbereitung beginnt ${data.prepSchoolDays} Schultage vor der Klassenarbeit.`;
+        await loadDetail();
+        return;
+      }
+    } catch (_) {
+      state.error = "Vorbereitungstage konnten nicht gespeichert werden.";
+    }
+    render();
   }
 
   async function syncTrainingWz() {

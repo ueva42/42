@@ -223,9 +223,10 @@ const pyErwartet = [
   [1, "py-01", "Satz des Pythagoras", "pythagoras/satz-des-pythagoras/"],
   [2, "py-02", "Hypotenuse und Kathete", "pythagoras/hypotenuse-und-kathete/"],
   [3, "py-03", "Pythagoras in Flächen", "pythagoras/pythagoras-in-flaechen/"],
-  [4, "py-04", "Pythagoras in Körpern", "pythagoras/pythagoras-in-koerpern/"]
+  [4, "py-04", "Pythagoras in Körpern", "pythagoras/pythagoras-in-koerpern/"],
+  [5, "py-05", "Fit für die Klassenarbeit", "pythagoras/ueben-klassenarbeit/"]
 ];
-assert.equal(pythagoras.length, 4);
+assert.equal(pythagoras.length, 5);
 assert.deepEqual(
   pythagoras.map((item) => [item.n, item.wz, item.name, item.url]),
   pyErwartet
@@ -235,7 +236,7 @@ assert.equal(
   pythagoras.some((item) => String(item.url).includes("pythagoras/pythagoras/pythagoras")),
   false
 );
-assert.equal(wzForThema("pythagoras").size, 4);
+assert.equal(wzForThema("pythagoras").size, 5);
 assert.equal(PY_THEMA, "pythagoras");
 assert.equal(wzForThema("funktionen").has("py-01"), false);
 assert.equal(wzForThema("potenzen").has("py-01"), false);
@@ -492,12 +493,12 @@ for (const [wz, name] of POTENZEN_GOAL_ASSIGNMENTS) {
   assert.match(halt.url, /^potenzen\/[a-z0-9-]+\/$/);
   assert.equal(haltForStoredWz(potenzen, wz).url, halt.url);
 }
-assert.equal(PY_GOAL_ASSIGNMENTS.length, 4);
+assert.equal(PY_GOAL_ASSIGNMENTS.length, 5);
 const pyWz = PY_GOAL_ASSIGNMENTS.map(([wz]) => wz);
 const pyNames = PY_GOAL_ASSIGNMENTS.map(([, name]) => normalizeGoalName(name));
 assert.equal(new Set(pyWz).size, pyWz.length);
 assert.equal(new Set(pyNames).size, pyNames.length);
-assert.deepEqual(pyWz, ["py-01", "py-02", "py-03", "py-04"]);
+assert.deepEqual(pyWz, ["py-01", "py-02", "py-03", "py-04", "py-05"]);
 assert.equal(pyWz.includes("fkt-01"), false);
 assert.equal(assignWz.includes("py-01"), false);
 assert.equal(pyNames.includes(normalizeGoalName("startklar – Quadrieren und Wurzeln")), false);
@@ -511,6 +512,7 @@ assert.equal(trainingWzForTopicGoal("Satz des Pythagoras", "Satz des Pythagoras"
 assert.equal(trainingWzForTopicGoal("Satz des Pythagoras", "Hypotenuse und Kathete"), "py-02");
 assert.equal(trainingWzForTopicGoal("Satz des Pythagoras", "Pythagoras in Flächen"), "py-03");
 assert.equal(trainingWzForTopicGoal("Satz des Pythagoras", "Pythagoras in Körpern"), "py-04");
+assert.equal(trainingWzForTopicGoal("Satz des Pythagoras", "Fit für die Klassenarbeit"), "py-05");
 assert.equal(
   trainingWzForTopicGoal("Satz des Pythagoras", "startklar – Quadrieren und Wurzeln"),
   null
@@ -828,11 +830,14 @@ const todayMaps = await cityMapsForGoals(
   7,
   ["g-draw", "g-apex", "g-name", "g-label", "g-other", "g-none", "g-typ", "g-pruef", "g-draw"]
 );
-assert.equal(todayMaps.get("g-draw").url, cityHalt);
+assert.equal(
+  todayMaps.get("g-draw").url,
+  `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=1%2C5`
+);
 assert.equal(todayMaps.get("g-draw").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   todayMaps.get("g-apex").url,
-  `https://streetsoflogic.de/trainingscenter/funktionen/scheitel-auf-der-y-achse/?t=${TOKEN}&note=1%2C5`
+  `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(
   todayMaps.get("g-name").url,
@@ -844,17 +849,17 @@ assert.equal(todayMaps.get("g-none").url, null);
 assert.equal(todayMaps.get("g-none").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   todayMaps.get("g-typ").url,
-  `https://streetsoflogic.de/trainingscenter/funktionen/typische-aufgaben/?t=${TOKEN}&note=1%2C5`
+  `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(todayMaps.get("g-typ").beschriftung, "Stadtkarte öffnen");
-assert.equal(todayMaps.get("g-typ").url.includes("/funktionen/typische-aufgaben/?"), true);
+assert.equal(todayMaps.get("g-typ").url.includes("t="), true);
 assert.equal(
   todayMaps.get("g-pruef").url,
   `https://streetsoflogic.de/trainingscenter/pruefungsarchiv/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(todayMaps.get("g-pruef").beschriftung, "Stadtkarte öffnen");
-assert.equal(todayMaps.get("g-draw").url.includes("/funktionen/geraden-zeichnen/?"), true);
-assert.equal(todayMaps.get("g-apex").url.includes("/funktionen/scheitel-auf-der-y-achse/?"), true);
+assert.equal(todayMaps.get("g-draw").url.includes("/funktionen/?"), true);
+assert.equal(todayMaps.get("g-apex").url.includes("note="), true);
 
 const potenzThemaGelesen = [];
 const potenzMaps = await cityMapsForGoals(
@@ -904,9 +909,12 @@ const potenzMaps = await cityMapsForGoals(
   ["p1", "p-leer", "p-fkt"]
 );
 assert.deepEqual(potenzThemaGelesen, ["potenzen"]);
-assert.equal(potenzMaps.get("p1").url, cityPotenzHalt.replaceAll(TOKEN, POT));
+assert.equal(
+  potenzMaps.get("p1").url,
+  `https://streetsoflogic.de/trainingscenter/potenzen/?t=${POT}&note=2`
+);
 assert.equal(potenzMaps.get("p1").beschriftung, "Trainingscenter öffnen");
-assert.equal(potenzMaps.get("p1").url.includes("/potenzen/potenzen/?"), true);
+assert.equal(potenzMaps.get("p1").url.includes("/potenzen/?"), true);
 assert.equal(potenzMaps.get("p1").url.includes("h="), false);
 assert.equal(
   potenzMaps.get("p-leer").url,
@@ -1043,12 +1051,12 @@ const qgMaps = await cityMapsForGoals(
 assert.deepEqual(qgThemaGelesen, ["quadratische-gleichungen"]);
 assert.equal(
   qgMaps.get("bin1").url,
-  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/binomische-formeln/?t=${QG}&note=2`
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/?t=${QG}&note=2`
 );
 assert.equal(qgMaps.get("bin1").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   qgMaps.get("qg5").url,
-  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/loesungsformel/?t=${QG}&note=2`
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/?t=${QG}&note=2`
 );
 assert.equal(qgMaps.get("qg5").beschriftung, "Stadtkarte öffnen");
 assert.equal(qgMaps.get("qg5").url.includes("d=potenzen"), false);
@@ -1149,7 +1157,7 @@ assert.deepEqual(trigThemaGelesen, ["trigonometrie"]);
 assert.equal(trigMaps.get("t1").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   trigMaps.get("t1").url,
-  `https://streetsoflogic.de/trainingscenter/trigonometrie/startklar/?t=${TRIG}&note=3`
+  `https://streetsoflogic.de/trainingscenter/trigonometrie/?t=${TRIG}&note=3`
 );
 assert.equal(trigMaps.get("t7").beschriftung, "Stadtkarte öffnen");
 assert.equal(
@@ -1237,9 +1245,9 @@ const pyMaps = await cityMapsForGoals(
   ["py1", "py-start", "py-fkt"]
 );
 assert.deepEqual(pyThemaGelesen, ["pythagoras"]);
-assert.equal(pyMaps.get("py1").url, cityPyHalt.replaceAll(TOKEN, PY));
+assert.equal(pyMaps.get("py1").url, cityPy.replaceAll(TOKEN, PY));
 assert.equal(pyMaps.get("py1").beschriftung, "Stadtkarte öffnen");
-assert.equal(pyMaps.get("py1").url.includes("/pythagoras/satz-des-pythagoras/?"), true);
+assert.equal(pyMaps.get("py1").url.includes("/pythagoras/?"), true);
 assert.equal(pyMaps.get("py1").url.includes("h="), false);
 assert.equal(pyMaps.get("py-start").url.includes("/pythagoras/?"), true);
 assert.equal(pyMaps.get("py-start").url.includes("t="), true);
@@ -1501,18 +1509,20 @@ assert.match(trigPractice[0].sql, /forschendphaenomenal/);
 assert.match(trigPractice[0].sql, /practice_url = \$2/);
 assert.doesNotMatch(trigPractice[0].sql, /trainingscenter/);
 
-assert.equal(PY_GOAL_ASSIGNMENTS.length, 4);
+assert.equal(PY_GOAL_ASSIGNMENTS.length, 5);
 assert.equal(PY_ASSIGN_TOPIC, "satz des pythagoras");
 const pyAssign = await captureAssign(assignPythagorasGoalIds);
 assert.equal(pyAssign.length, 1);
 assert.equal(pyAssign[0].params[0], PY_ASSIGN_TOPIC);
-for (const wz of ["py-01", "py-02", "py-03", "py-04"]) {
+for (const wz of ["py-01", "py-02", "py-03", "py-04", "py-05"]) {
   assert.equal(pyAssign[0].params.includes(wz), true);
 }
 assert.equal(pyAssign[0].params.includes("satz des pythagoras"), true);
 assert.equal(pyAssign[0].params.includes("hypotenuse und kathete"), true);
 assert.equal(pyAssign[0].params.includes("pythagoras in flächen"), true);
 assert.equal(pyAssign[0].params.includes("pythagoras in körpern"), true);
+assert.equal(pyAssign[0].params.includes("py-05"), true);
+assert.equal(pyAssign[0].params.includes("fit für die klassenarbeit"), true);
 assert.equal(pyAssign[0].params.includes(normalizeGoalName("startklar – Quadrieren und Wurzeln")), false);
 assert.equal(pyAssign[0].params.includes("fkt-01"), false);
 assert.equal(pyAssign[0].params.includes("pw-01"), false);

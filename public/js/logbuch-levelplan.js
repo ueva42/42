@@ -390,7 +390,13 @@
   }
 
   function computeTopicProgress(thema) {
-    const goals = thema?.goals || [];
+    const goals = (thema?.goals || []).filter((goal) => {
+      const text = String(goal.text || "").toLowerCase();
+      const wz = String(goal.trainingWz || "").toLowerCase();
+      if (/^startklar\b/.test(text)) return false;
+      if (/fit für die klassenarbeit/.test(text) || wz === "py-05" || wz === "qg-06") return false;
+      return goal.active !== false;
+    });
     const tiers = activeTiers();
     const targetGrade = thema?.target?.targetGrade || null;
     const recommended = targetGrade ? recommendedTierCounts(goals.length, targetGrade) : null;
@@ -811,9 +817,12 @@
     const title = progress.hasTarget
       ? `Dein Weg zur Note ${progress.targetGradeLabel}`
       : "Dein Lernstand";
+    const stand = thema?.target?.currentGradeLabel
+      ? `<p class="lp-card__lead">Mit deinem Stand bist du gerade bei Note ${escapeHtml(thema.target.currentGradeLabel)}.</p>`
+      : "";
     const lead = progress.hasTarget
-      ? ""
-      : `<p class="lp-card__lead">Zielnote noch nicht gesetzt.</p>`;
+      ? stand
+      : `<p class="lp-card__lead">Zielnote noch nicht gesetzt.</p>${stand}`;
     const rows = markTiers()
       .map((tier) => renderTierRow(thema, tier, progress, activeTierId))
       .join("");
