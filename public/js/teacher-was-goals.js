@@ -158,7 +158,9 @@
       materialType: type,
       materialLabel: goal.materialLabel || "",
       materialNote: goal.materialNote || "",
-      practiceUrl: goal.practiceUrl || ""
+      practiceUrl: window.rewriteTrainingscenterUrl
+        ? window.rewriteTrainingscenterUrl(goal.practiceUrl || "")
+        : goal.practiceUrl || ""
     };
   }
 

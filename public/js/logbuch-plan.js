@@ -680,7 +680,8 @@
   function goalPracticeMaterial(goal) {
     const material = goal?.material || null;
     const type = material?.type || goal?.materialType || (goal?.practiceUrl ? "url" : "none");
-    const url = type === "url" ? material?.url || goal?.practiceUrl || "" : "";
+    const rawUrl = type === "url" ? material?.url || goal?.practiceUrl || "" : "";
+    const url = window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(rawUrl) : rawUrl;
     const label = String(material?.label || goal?.materialLabel || "").trim();
     const note = String(material?.note || goal?.materialNote || "").trim();
     const hasUrl = type === "url" && isValidPracticeUrl(url);
@@ -946,7 +947,8 @@
           // Link öffnet selbst; Modal bleibt, bis „Weiter“ gewählt wird.
           if (btn.tagName === "A") return;
           event.preventDefault();
-          const url = resolveCityMap()?.url;
+          const rawUrl = resolveCityMap()?.url;
+          const url = rawUrl && window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(rawUrl) : rawUrl;
           if (url) window.open(url, "_blank", "noopener,noreferrer");
           return;
         }
@@ -976,7 +978,7 @@
     const continueLabel = state.practice ? "Weiter zu Üben" : "Weiter zu Mein Tag";
     const mapAction = cityMap.url
       ? `<a class="btn-primary today-app-btn today-city-map" href="${ui.escapeHtml(
-          cityMap.url
+          (window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(cityMap.url) : cityMap.url)
         )}" target="_blank" rel="noopener noreferrer" data-plan-next="citymap">${label}</a>`
       : `<button type="button" class="today-app-btn today-city-map" disabled>${label}</button>
          <p class="plan-next-modal__text" style="margin:0">Zielnote setzen – dann öffnet sich das Trainingscenter.</p>`;

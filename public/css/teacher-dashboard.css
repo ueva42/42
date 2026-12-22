@@ -897,6 +897,7 @@ body.td-setup-open {
 .td-bar i { display: block; height: 100%; background: #f2c400; }
 .td-today-plan { margin: 12px 0; }
 .td-today-plan p { margin: 0 0 6px; }
+.td-planb-missing { color: #fbbf24; font-weight: 700; }
 .td-tool-group { margin: 18px 0 8px; }
 .td-tool-group__title {
   margin: 0 0 10px;

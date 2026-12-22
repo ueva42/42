@@ -258,8 +258,11 @@
     const ui = UI();
     const label = ui.escapeHtml(cityMapButtonText(entry.cityMap));
     if (entry.cityMap.url) {
+      const mapUrl = window.rewriteTrainingscenterUrl
+        ? window.rewriteTrainingscenterUrl(entry.cityMap.url)
+        : entry.cityMap.url;
       return `<a class="today-app-btn today-city-map" href="${ui.escapeHtml(
-        entry.cityMap.url
+        mapUrl
       )}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     }
     return `<button type="button" class="today-app-btn today-city-map" disabled>${label}</button>

@@ -155,7 +155,8 @@
           <p class="td-lead">Klasse ${escapeHtml(D.klasse || "")} · Code <strong class="td-einstieg-code">${escapeHtml(D.code)}</strong> · +${Number(D.xpRunde) || 0} Klassen-XP in dieser Runde</p>
         </div>
         <div class="td-einstieg-actions">
-          <a class="td-btn" href="${escapeHtml(D.tafelUrl || "#")}" target="_blank" rel="noopener">Tafel öffnen ↗</a>
+          <a class="td-btn" href="${escapeHtml(window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(D.tafelUrl || "") : D.tafelUrl || "#")}" target="_blank" rel="noopener">Tafel öffnen ↗</a>
+          <a class="td-btn" href="${escapeHtml(window.trainingscenterLehrerUrl ? window.trainingscenterLehrerUrl() : "https://streetsoflogic.de/trainingscenter/einstieg/lehrer/")}" target="_blank" rel="noopener">Lehreransicht ↗</a>
           <button type="button" class="td-btn td-btn-primary" id="einFrei" ${D.freigabe || D.beendet ? "disabled" : ""}>
             ${D.freigabe ? "Rechnung freigegeben ✓" : "Rechnung freigeben"}
           </button>

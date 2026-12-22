@@ -268,4 +268,27 @@ assert.equal(quiet.live.visit.some((item) => item.id === "confidence"), false);
 const noGoal = analyzeStudent(base({ now: liveNow, entries: [] }));
 assert.equal(noGoal.live.noGoal, true);
 
+const outsideLesson = analyzeStudent(
+  base({
+    now: new Date("2026-10-30T14:00:00Z"),
+    entries: [
+      {
+        id: "today",
+        date: TODAY,
+        createdAt: "2026-10-30T10:20:00Z",
+        whatGoalId: "g0",
+        selectedLevel: "rookie",
+        goal: "Heute",
+        confidenceBefore: 2,
+        reflection: null,
+        check: null
+      }
+    ],
+    helpEvents: [{ at: "2026-10-30T10:30:00Z", closed: false, concern: "Hilfe angefragt" }]
+  })
+);
+assert.equal(outsideLesson.live.visit.length, 0);
+assert.equal(outsideLesson.live.help.length, 0);
+assert.equal(outsideLesson.todayPlan.level, "Rookie");
+
 console.log("teacher-dashboard-signals ok");

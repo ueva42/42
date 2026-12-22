@@ -162,20 +162,23 @@
       </g>`;
   }
 
-  function routes(map) {
-    const segs = map.routeSegments || [];
-    const active = Number(map.activeMissionN) || 0;
-    const color = map.routeColor || "#f97316";
-    return segs
-      .map((d, i) => {
-        // Segment i: Mission i → i+1 (0 = Start→M1). Gefahren bis activeMissionN.
-        const driven = active > 0 && i < active;
-        if (driven) {
-          return `<path d="${esc(d)}" fill="none" stroke="${esc(color)}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-        }
-        return `<path d="${esc(d)}" fill="none" stroke="${UPCOMING}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 9" opacity="0.85"/>`;
-      })
-      .join("");
+  function glassDots(map, colors) {
+    const missions = map.missions || [];
+    if (!missions.length) return "";
+    return `<div class="ck-city-dots" aria-label="Missionen">
+      ${missions
+        .map((m) => {
+          const rings = m.rings || {};
+          const ring =
+            rings.street_legend || rings.streetLegend
+              ? colorFor("street_legend", colors)
+              : rings.operator
+                ? colorFor("operator", colors)
+                : colorFor("rookie", colors);
+          return `<span class="ck-city-dot" style="--ck-dot-ring:${esc(ring)}"><b>${esc(m.n)}</b></span>`;
+        })
+        .join("")}
+    </div>`;
   }
 
   function bossMissionN(map, boss) {
@@ -282,8 +285,6 @@
       <span><i style="background:${esc(c.streetLegend || DEFAULT_RINGS.streetLegend)}"></i>Street Legend</span>
       <span class="ck-city-legend__note">Ring dick = im Levelcheck bestätigt, blass = nur gemeldet</span>
       <span><i style="background:#f2c400;border-radius:50%"></i>Zahl = gerade an dieser Mission</span>
-      <span><i style="background:${UPCOMING};border-radius:2px"></i>Route offen</span>
-      <span><i style="background:#f97316;border-radius:2px"></i>Klasse unterwegs</span>
     </div>`;
   }
 
@@ -301,15 +302,12 @@
     return `
       <div class="ck-city">
         <img src="${esc(map.imageUrl)}" alt="" decoding="async">
-        <svg viewBox="${esc(vb)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <svg viewBox="${esc(vb)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           ${overlayMask(map, maskId)}
-          ${routes(map)}
-          ${startSvg(map)}
-          ${markers(map, colors)}
           ${crewTagsSvg(map)}
           ${shieldSvg(bossM, opts.boss)}
-          ${zielSvg(map, opts.examLabel)}
         </svg>
+        ${glassDots(map, colors)}
       </div>
       ${legendHtml(colors)}`;
   }

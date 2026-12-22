@@ -160,7 +160,8 @@
 
   function resolvePracticeUrl(raw) {
     const value = normalizePracticeUrl(raw);
-    return isValidPracticeUrl(value) ? value : null;
+    const rewritten = window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(value) : value;
+    return isValidPracticeUrl(rewritten) ? rewritten : null;
   }
 
   function resolvePracticeAction(practiceUrl) {

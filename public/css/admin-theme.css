@@ -689,15 +689,47 @@ body.admin-app.teacher-tool-shell {
   padding-bottom: 28px;
 }
 
-body.admin-app.admin-hub-shell .sidebar,
-body.admin-app.teacher-tool-shell .sidebar {
+body.admin-app.admin-hub-shell .sidebar {
   display: none !important;
 }
 
-body.admin-app.admin-hub-shell .content,
+body.admin-app.teacher-tool-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-items: stretch;
+}
+
+body.admin-app.teacher-tool-shell .admin-app-top,
+body.admin-app.teacher-tool-shell .admin-context-bar {
+  grid-column: 1 / -1;
+}
+
+body.admin-app.teacher-tool-shell .sidebar {
+  display: flex !important;
+  grid-column: 1;
+  grid-row: 3;
+  width: 240px;
+  min-height: 0;
+}
+
 body.admin-app.teacher-tool-shell .content {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+body.admin-app.admin-hub-shell .content {
   flex: 1 1 auto;
   width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 12px 16px 32px;
+  overflow: visible;
+}
+
+body.admin-app.teacher-tool-shell .content {
+  flex: 1 1 auto;
+  width: auto;
   height: auto;
   min-height: 0;
   padding: 12px 16px 32px;
@@ -798,7 +830,8 @@ body.admin-app .admin-app-context {
   line-height: 1.35;
 }
 
-body.admin-app.teacher-tool-shell .admin-addaccount-btn {
+body.admin-app.teacher-tool-shell .admin-addaccount-btn,
+body.admin-app.teacher-tool-shell .admin-logout-btn {
   display: none;
 }
 

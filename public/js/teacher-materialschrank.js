@@ -68,7 +68,7 @@
           <div class="ms-admin-item__body">
             <strong>${escapeHtml(tile.title)}</strong>
             ${tile.note ? `<span class="hint">${escapeHtml(tile.note)}</span>` : ""}
-            <a class="ms-admin-item__url" href="${escapeHtml(tile.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tile.url)}</a>
+            <a class="ms-admin-item__url" href="${escapeHtml(window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(tile.url) : tile.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(tile.url) : tile.url)}</a>
           </div>
           <div class="ms-admin-item__btns">
             <button type="button" class="action" data-ms-up="${tile.id}" ${index === 0 ? "disabled" : ""}>↑</button>
@@ -89,9 +89,8 @@
           Bestücke den Schrank deiner Klasse mit Links (Übungen, Tools, Arbeitsblätter).
           Schüler:innen sehen genau diese Kacheln – ein Klick öffnet den Link.
         </p>
-        <label class="lpi-label" for="msAdminClass">Klasse
-          <select id="msAdminClass">${classOptions}</select>
-        </label>
+        <p class="hint">Klasse: <strong>${escapeHtml(className || "—")}</strong></p>
+        <select id="msAdminClass" hidden>${classOptions}</select>
         ${state.error ? `<p class="msg-error">${escapeHtml(state.error)}</p>` : ""}
         ${state.message ? `<p class="msg-ok">${escapeHtml(state.message)}</p>` : ""}
       </div>
@@ -182,7 +181,13 @@
       throw new Error(payload?.error || payload?.message || "Klassen konnten nicht geladen werden.");
     }
     state.classes = payload;
-    if (!state.classId || !state.classes.some((c) => sameId(c.id, state.classId))) {
+    const preferred = window.TeacherClass?.resolve?.(state.classes) || null;
+    const ctxId = window.AdminContext?.current?.()?.classId;
+    if (preferred?.id && state.classes.some((c) => sameId(c.id, preferred.id))) {
+      state.classId = Number(preferred.id);
+    } else if (ctxId && state.classes.some((c) => sameId(c.id, ctxId))) {
+      state.classId = Number(ctxId);
+    } else if (!state.classId || !state.classes.some((c) => sameId(c.id, state.classId))) {
       state.classId = state.classes.length ? Number(state.classes[0].id) : null;
     }
   }
@@ -330,6 +335,15 @@
       render();
     }
   }
+
+  window.addEventListener("admin-context-change", () => {
+    const ctxId = window.AdminContext?.current?.()?.classId;
+    if (!ctxId || sameId(ctxId, state.classId)) return;
+    state.classId = Number(ctxId);
+    state.editingId = null;
+    state.draft = null;
+    loadTiles();
+  });
 
   window.TeacherMaterialschrank = { init };
 })();

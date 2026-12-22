@@ -88,7 +88,11 @@
     if (!state.subject || !subjects.includes(state.subject)) {
       state.subject = subjects[0] || null;
     }
-    if (
+    const preferred = window.TeacherClass?.resolve?.(state.classes) || window.AdminContext?.current?.();
+    const preferredId = preferred?.id || preferred?.classId || null;
+    if (preferredId && state.classes.some((c) => sameId(c.id, preferredId))) {
+      state.assignClassId = preferredId;
+    } else if (
       !state.assignClassId ||
       !state.classes.some((c) => sameId(c.id, state.assignClassId))
     ) {
@@ -1173,6 +1177,11 @@
     } catch (_) {}
     if (opts.gradeLevel) state.gradeLevel = String(opts.gradeLevel);
     if (opts.catalogId) state.catalogId = opts.catalogId;
+    const storedClass = window.TeacherClass?.readStored?.();
+    const gradeHit = String(storedClass?.name || "").match(/^(\d{1,2})/);
+    if (!opts.gradeLevel && gradeHit && GRADE_LEVELS.includes(gradeHit[1])) {
+      state.gradeLevel = gradeHit[1];
+    }
 
     const root = document.getElementById("levelplanTabRoot");
     if (root) root.innerHTML = `<div class="tc-loading">Lade Levelplan…</div>`;

@@ -267,6 +267,11 @@ assert.notEqual(normalizeDashGoalName("Einheitskreis"), "einheitskreis - nur sin
 assert.equal(haltForStoredWz(trigonometrie, "trig-02").url, "trigonometrie/sinus-kosinus-tangens/");
 
 assert.equal(trainingAllowOrigin(TRAINING_ORIGIN), TRAINING_ORIGIN);
+assert.equal(trainingAllowOrigin("https://streetsoflogic.de"), "https://streetsoflogic.de");
+assert.equal(
+  trainingAllowOrigin("https://trainingscenter.streetsoflogic.de"),
+  "https://trainingscenter.streetsoflogic.de"
+);
 assert.equal(trainingAllowOrigin("https://evil.example"), "");
 assert.equal(trainingAllowOrigin("http://trainingscenter.streetsoflogic.de"), "");
 
@@ -520,7 +525,7 @@ assert.equal(storedTrainingWz({ trainingWz: " fkt-01 " }), "fkt-01");
 const station = stationUrl(haltForStoredWz(halte, "fkt-01").url, TOKEN, "1,5");
 assert.equal(
   station,
-  `https://trainingscenter.streetsoflogic.de/funktionen/geraden-zeichnen/?t=${TOKEN}&note=1%2C5`
+  `https://streetsoflogic.de/trainingscenter/funktionen/geraden-zeichnen/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(station.includes("funktionen/funktionen/"), false);
 assert.equal(
@@ -555,7 +560,7 @@ assert.equal(isCityMapTopic("Hypotenuse und Kathete"), false);
 const city = cityUrl(TOKEN, "1,5");
 assert.equal(
   city,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=1%2C5&k=10&d=funktionen`
+  `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(city.includes("h="), false);
 assert.equal(cityUrl(TOKEN, null), null);
@@ -563,12 +568,12 @@ assert.equal(city.includes("name="), false);
 const cityHalt = cityUrl(TOKEN, "1,5", 1);
 assert.equal(
   cityHalt,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=1%2C5&k=10&d=funktionen&h=1`
+  `https://streetsoflogic.de/trainingscenter/funktionen/geraden-zeichnen/?t=${TOKEN}&note=1%2C5`
 );
-assert.equal(cityUrl(TOKEN, "1", haltForStoredWz(halte, "fkt-01").n).endsWith("&h=1"), true);
-assert.equal(cityUrl(TOKEN, "6", haltForStoredWz(halte, "9-05b").n).endsWith("&h=7"), true);
-assert.equal(cityUrl(TOKEN, "4", haltForStoredWz(halte, "fkt-25").n).endsWith("&h=25"), true);
-assert.equal(cityUrl(TOKEN, "4", haltForStoredWz(halte, "fkt-26").n).endsWith("&h=26"), true);
+assert.equal(cityUrl(TOKEN, "1", haltForStoredWz(halte, "fkt-01").n).includes("/funktionen/geraden-zeichnen/?"), true);
+assert.equal(cityUrl(TOKEN, "6", haltForStoredWz(halte, "9-05b").n).includes("/funktionen/scheitel-auf-der-y-achse/?"), true);
+assert.equal(cityUrl(TOKEN, "4", haltForStoredWz(halte, "fkt-25").n).includes("/funktionen/typische-aufgaben/?"), true);
+assert.equal(cityUrl(TOKEN, "4", haltForStoredWz(halte, "fkt-26").n).includes("/pruefungsarchiv/?"), true);
 assert.equal(cityUrl(TOKEN, "1,5", "Geraden zeichnen"), null);
 assert.equal(cityUrl(TOKEN, "1,5", "fkt-01"), null);
 assert.equal(cityHalt.includes("Geraden"), false);
@@ -576,7 +581,7 @@ assert.equal(cityHalt.includes("name="), false);
 const cityPotenz = cityUrl(TOKEN, "2", undefined, POTENZEN_CITY);
 assert.equal(
   cityPotenz,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=2&k=9&d=potenzen`
+  `https://streetsoflogic.de/trainingscenter/potenzen/?t=${TOKEN}&note=2`
 );
 assert.equal(cityPotenz.includes("h="), false);
 assert.equal(cityPotenz.includes("k=10"), false);
@@ -584,12 +589,12 @@ assert.equal(cityPotenz.includes("d=funktionen"), false);
 const cityPotenzHalt = cityUrl(TOKEN, "2", 1, POTENZEN_CITY);
 assert.equal(
   cityPotenzHalt,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=2&k=9&d=potenzen&h=1`
+  `https://streetsoflogic.de/trainingscenter/potenzen/potenzen/?t=${TOKEN}&note=2`
 );
 const pwStation = stationUrl(haltForStoredWz(potenzen, "pw-01").url, TOKEN, "2");
 assert.equal(
   pwStation,
-  `https://trainingscenter.streetsoflogic.de/potenzen/potenzen/?t=${TOKEN}&note=2`
+  `https://streetsoflogic.de/trainingscenter/potenzen/potenzen/?t=${TOKEN}&note=2`
 );
 assert.equal(pwStation.includes("potenzen/potenzen/potenzen"), false);
 assert.equal(stationUrl("potenzen/potenzen/potenzen/", TOKEN, "2"), null);
@@ -598,7 +603,7 @@ assert.equal(stationUrl("funktionen/funktionen/geraden-zeichnen/", TOKEN, "2"), 
 const cityQuadrat = cityUrl(TOKEN, "2", undefined, QG_CITY);
 assert.equal(
   cityQuadrat,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=2&k=9&d=quadratische-gleichungen`
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/?t=${TOKEN}&note=2`
 );
 assert.equal(cityQuadrat.includes("h="), false);
 assert.equal(cityQuadrat.includes("k=10"), false);
@@ -606,7 +611,7 @@ assert.equal(cityQuadrat.includes("d=funktionen"), false);
 assert.equal(cityQuadrat.includes("d=potenzen"), false);
 assert.equal(
   cityUrl(TOKEN, "3", haltForStoredWz(quadratische, "qg-06").n, QG_CITY),
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=9&d=quadratische-gleichungen&h=6`
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/ueben-klassenarbeit/?t=${TOKEN}&note=3`
 );
 assert.equal(cityMapLabel(QG_THEMA), "Stadtkarte öffnen");
 assert.equal(cityMapLabel(POTENZEN_THEMA), "Trainingscenter öffnen");
@@ -616,7 +621,7 @@ assert.equal(cityMapLabel(PY_THEMA), "Stadtkarte öffnen");
 const cityPy = cityUrl(TOKEN, "3", undefined, PY_CITY);
 assert.equal(
   cityPy,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=9&d=pythagoras`
+  `https://streetsoflogic.de/trainingscenter/pythagoras/?t=${TOKEN}&note=3`
 );
 assert.equal(cityPy.includes("h="), false);
 assert.equal(cityPy.includes("d=funktionen"), false);
@@ -625,24 +630,24 @@ assert.equal(cityPy.includes("k=10"), false);
 const cityPyHalt = cityUrl(TOKEN, "3", 1, PY_CITY);
 assert.equal(
   cityPyHalt,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=9&d=pythagoras&h=1`
+  `https://streetsoflogic.de/trainingscenter/pythagoras/satz-des-pythagoras/?t=${TOKEN}&note=3`
 );
-assert.equal(cityUrl(TOKEN, "3", 4, PY_CITY).endsWith("&h=4"), true);
+assert.equal(cityUrl(TOKEN, "3", 4, PY_CITY).includes("/pythagoras/pythagoras-in-koerpern/?"), true);
 const pyStation = stationUrl(haltForStoredWz(pythagoras, "py-01").url, TOKEN, "3");
 assert.equal(
   pyStation,
-  `https://trainingscenter.streetsoflogic.de/pythagoras/satz-des-pythagoras/?t=${TOKEN}&note=3`
+  `https://streetsoflogic.de/trainingscenter/pythagoras/satz-des-pythagoras/?t=${TOKEN}&note=3`
 );
 assert.equal(
   stationUrl(haltForStoredWz(pythagoras, "py-04").url, TOKEN, "2"),
-  `https://trainingscenter.streetsoflogic.de/pythagoras/pythagoras-in-koerpern/?t=${TOKEN}&note=2`
+  `https://streetsoflogic.de/trainingscenter/pythagoras/pythagoras-in-koerpern/?t=${TOKEN}&note=2`
 );
 assert.equal(stationUrl("pythagoras/pythagoras/satz-des-pythagoras/", TOKEN, "3"), null);
 assert.equal(stationUrl("pythagoras/satz-des-pythagoras/extra/", TOKEN, "3"), null);
 const cityTrig = cityUrl(TOKEN, "3", undefined, TRIG_CITY);
 assert.equal(
   cityTrig,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=10&d=trigonometrie`
+  `https://streetsoflogic.de/trainingscenter/trigonometrie/?t=${TOKEN}&note=3`
 );
 assert.equal(cityTrig.includes("h="), false);
 assert.equal(cityTrig.includes("d=funktionen"), false);
@@ -651,13 +656,13 @@ assert.equal(cityTrig.includes("k=9"), false);
 const cityTrigHalt = cityUrl(TOKEN, "3", 1, TRIG_CITY);
 assert.equal(
   cityTrigHalt,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=10&d=trigonometrie&h=1`
+  `https://streetsoflogic.de/trainingscenter/trigonometrie/startklar/?t=${TOKEN}&note=3`
 );
-assert.equal(cityUrl(TOKEN, "3", 7, TRIG_CITY).endsWith("&h=7"), true);
+assert.equal(cityUrl(TOKEN, "3", 7, TRIG_CITY).includes("/pruefungsarchiv/?"), true);
 const trigStation = stationUrl(haltForStoredWz(trigonometrie, "trig-02").url, TOKEN, "3");
 assert.equal(
   trigStation,
-  `https://trainingscenter.streetsoflogic.de/trigonometrie/sinus-kosinus-tangens/?t=${TOKEN}&note=3`
+  `https://streetsoflogic.de/trainingscenter/trigonometrie/sinus-kosinus-tangens/?t=${TOKEN}&note=3`
 );
 assert.equal(trigStation.includes("k="), false);
 assert.equal(trigStation.includes("h="), false);
@@ -666,24 +671,24 @@ assert.equal(stationUrl("trigonometrie/startklar/extra/", TOKEN, "3"), null);
 const trigArchiv = pruefungsarchivUrl(TOKEN, "3");
 assert.equal(
   trigArchiv,
-  `https://trainingscenter.streetsoflogic.de/pruefungsarchiv/?thema=trigonometrie&k=10&d=trigonometrie&h=7&t=${TOKEN}&note=3`
+  `https://streetsoflogic.de/trainingscenter/pruefungsarchiv/?t=${TOKEN}&note=3`
 );
 assert.equal(trigArchiv.includes("trigonometrie/pruefungsaufgaben"), false);
 assert.equal(pruefungsarchivUrl(TOKEN, null), null);
 const fkt25Link = trainingOpenUrl(haltForStoredWz(halte, "fkt-25"), TOKEN, "2");
 assert.equal(
   fkt25Link,
-  `https://trainingscenter.streetsoflogic.de/funktionen/typische-aufgaben/?t=${TOKEN}&note=2`
+  `https://streetsoflogic.de/trainingscenter/funktionen/typische-aufgaben/?t=${TOKEN}&note=2`
 );
 assert.match(fkt25Link, /\/funktionen\/typische-aufgaben\/\?/);
 assert.equal(fkt25Link.includes("pruefungsarchiv"), false);
 const fkt26Link = trainingOpenUrl(haltForStoredWz(halte, "fkt-26"), TOKEN, "2");
 assert.equal(
   fkt26Link,
-  `https://trainingscenter.streetsoflogic.de/pruefungsarchiv/?thema=funktionen&k=10&d=funktionen&h=26&t=${TOKEN}&note=2`
+  `https://streetsoflogic.de/trainingscenter/pruefungsarchiv/?t=${TOKEN}&note=2`
 );
 assert.equal(fkt26Link.includes("funktionen/pruefungsaufgaben"), false);
-assert.equal(fkt26Link.includes("h=26"), true);
+assert.equal(fkt26Link.includes("h=26"), false);
 assert.equal(
   trainingOpenUrl(haltForStoredWz(halte, "fkt-01"), TOKEN, "1,5"),
   station
@@ -698,12 +703,12 @@ assert.equal(
 );
 assert.equal(
   cityUrl(TOKEN, "1,5"),
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=1%2C5&k=10&d=funktionen`
+  `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=1%2C5`
 );
 const qgStation = stationUrl(haltForStoredWz(quadratische, "qg-01").url, TOKEN, "2");
 assert.equal(
   qgStation,
-  `https://trainingscenter.streetsoflogic.de/quadratische-gleichungen/binomische-formeln/?t=${TOKEN}&note=2`
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/binomische-formeln/?t=${TOKEN}&note=2`
 );
 assert.equal(qgStation.includes("k="), false);
 assert.equal(qgStation.includes("d="), false);
@@ -827,7 +832,7 @@ assert.equal(todayMaps.get("g-draw").url, cityHalt);
 assert.equal(todayMaps.get("g-draw").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   todayMaps.get("g-apex").url,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=1%2C5&k=10&d=funktionen&h=7`
+  `https://streetsoflogic.de/trainingscenter/funktionen/scheitel-auf-der-y-achse/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(todayMaps.has("g-name"), false);
 assert.equal(todayMaps.has("g-label"), false);
@@ -836,17 +841,17 @@ assert.equal(todayMaps.get("g-none").url, null);
 assert.equal(todayMaps.get("g-none").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   todayMaps.get("g-typ").url,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=1%2C5&k=10&d=funktionen&h=25`
+  `https://streetsoflogic.de/trainingscenter/funktionen/typische-aufgaben/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(todayMaps.get("g-typ").beschriftung, "Stadtkarte öffnen");
-assert.equal(todayMaps.get("g-typ").url.includes("h=25"), true);
+assert.equal(todayMaps.get("g-typ").url.includes("/funktionen/typische-aufgaben/?"), true);
 assert.equal(
   todayMaps.get("g-pruef").url,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=1%2C5&k=10&d=funktionen&h=26`
+  `https://streetsoflogic.de/trainingscenter/pruefungsarchiv/?t=${TOKEN}&note=1%2C5`
 );
 assert.equal(todayMaps.get("g-pruef").beschriftung, "Stadtkarte öffnen");
-assert.equal(todayMaps.get("g-draw").url.includes("h=1"), true);
-assert.equal(todayMaps.get("g-apex").url.includes("h=7"), true);
+assert.equal(todayMaps.get("g-draw").url.includes("/funktionen/geraden-zeichnen/?"), true);
+assert.equal(todayMaps.get("g-apex").url.includes("/funktionen/scheitel-auf-der-y-achse/?"), true);
 
 const potenzThemaGelesen = [];
 const potenzMaps = await cityMapsForGoals(
@@ -898,9 +903,8 @@ const potenzMaps = await cityMapsForGoals(
 assert.deepEqual(potenzThemaGelesen, ["potenzen"]);
 assert.equal(potenzMaps.get("p1").url, cityPotenzHalt.replaceAll(TOKEN, POT));
 assert.equal(potenzMaps.get("p1").beschriftung, "Trainingscenter öffnen");
-assert.equal(potenzMaps.get("p1").url.includes("k=9"), true);
-assert.equal(potenzMaps.get("p1").url.includes("d=potenzen"), true);
-assert.equal(potenzMaps.get("p1").url.endsWith("&h=1"), true);
+assert.equal(potenzMaps.get("p1").url.includes("/potenzen/potenzen/?"), true);
+assert.equal(potenzMaps.get("p1").url.includes("h="), false);
 assert.equal(potenzMaps.has("p-leer"), false);
 assert.equal(potenzMaps.has("p-fkt"), false);
 
@@ -1030,12 +1034,12 @@ const qgMaps = await cityMapsForGoals(
 assert.deepEqual(qgThemaGelesen, ["quadratische-gleichungen"]);
 assert.equal(
   qgMaps.get("bin1").url,
-  `https://trainingscenter.streetsoflogic.de/?t=${QG}&note=2&k=9&d=quadratische-gleichungen&h=1`
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/binomische-formeln/?t=${QG}&note=2`
 );
 assert.equal(qgMaps.get("bin1").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   qgMaps.get("qg5").url,
-  `https://trainingscenter.streetsoflogic.de/?t=${QG}&note=2&k=9&d=quadratische-gleichungen&h=5`
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/loesungsformel/?t=${QG}&note=2`
 );
 assert.equal(qgMaps.get("qg5").beschriftung, "Stadtkarte öffnen");
 assert.equal(qgMaps.get("qg5").url.includes("d=potenzen"), false);
@@ -1133,12 +1137,12 @@ assert.deepEqual(trigThemaGelesen, ["trigonometrie"]);
 assert.equal(trigMaps.get("t1").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   trigMaps.get("t1").url,
-  `https://trainingscenter.streetsoflogic.de/?t=${TRIG}&note=3&k=10&d=trigonometrie&h=1`
+  `https://streetsoflogic.de/trainingscenter/trigonometrie/startklar/?t=${TRIG}&note=3`
 );
 assert.equal(trigMaps.get("t7").beschriftung, "Stadtkarte öffnen");
 assert.equal(
   trigMaps.get("t7").url,
-  `https://trainingscenter.streetsoflogic.de/?t=${TRIG}&note=3&k=10&d=trigonometrie&h=7`
+  `https://streetsoflogic.de/trainingscenter/pruefungsarchiv/?t=${TRIG}&note=3`
 );
 assert.equal(trigMaps.get("t7").url.includes("Trainingscenter"), false);
 assert.equal(trigMaps.has("t-ebene"), false);
@@ -1223,9 +1227,8 @@ const pyMaps = await cityMapsForGoals(
 assert.deepEqual(pyThemaGelesen, ["pythagoras"]);
 assert.equal(pyMaps.get("py1").url, cityPyHalt.replaceAll(TOKEN, PY));
 assert.equal(pyMaps.get("py1").beschriftung, "Stadtkarte öffnen");
-assert.equal(pyMaps.get("py1").url.includes("k=9"), true);
-assert.equal(pyMaps.get("py1").url.includes("d=pythagoras"), true);
-assert.equal(pyMaps.get("py1").url.endsWith("&h=1"), true);
+assert.equal(pyMaps.get("py1").url.includes("/pythagoras/satz-des-pythagoras/?"), true);
+assert.equal(pyMaps.get("py1").url.includes("h="), false);
 assert.equal(pyMaps.has("py-start"), false);
 assert.equal(pyMaps.has("py-fkt"), false);
 
@@ -1611,7 +1614,7 @@ await applyTrigPracticeLinks(
 );
 assert.equal(
   practiceGoals.find((goal) => goal.id === "alt-sinus").practiceUrl,
-  `https://trainingscenter.streetsoflogic.de/trigonometrie/sinus-kosinus-tangens/?t=${TRIG}&note=3`
+  `https://streetsoflogic.de/trainingscenter/trigonometrie/sinus-kosinus-tangens/?t=${TRIG}&note=3`
 );
 assert.equal(
   practiceGoals.find((goal) => goal.id === "alt-pruef").material.url,
@@ -1619,7 +1622,7 @@ assert.equal(
 );
 assert.equal(
   practiceGoals.find((goal) => goal.id === "alt-strich").practiceUrl,
-  `https://trainingscenter.streetsoflogic.de/trigonometrie/einheitskreis/?t=${TRIG}&note=3`
+  `https://streetsoflogic.de/trainingscenter/trigonometrie/einheitskreis/?t=${TRIG}&note=3`
 );
 assert.equal(
   practiceGoals.find((goal) => goal.id === "alt-bleibt").practiceUrl,
@@ -1627,7 +1630,7 @@ assert.equal(
 );
 assert.equal(
   practiceGoals.find((goal) => goal.id === "alt-kurz").practiceUrl,
-  "https://forschendphaenomenal.de/nur-einheitskreis/"
+  "https://streetsoflogic.de/trainingscenter/"
 );
 assert.equal(practiceQueries.some((q) => q.startsWith("INSERT")), false);
 assert.equal(practiceQueries.some((q) => q.startsWith("UPDATE")), false);
@@ -2257,17 +2260,17 @@ try {
   assert.equal(potTopic.beschriftung, "Trainingscenter öffnen");
   assert.equal(
     potTopic.stadtkarte,
-    `https://trainingscenter.streetsoflogic.de/?t=${POT}&note=2&k=9&d=potenzen`
+    `https://streetsoflogic.de/trainingscenter/potenzen/?t=${POT}&note=2`
   );
   assert.equal(potTopic.stadtkarte.includes("h="), false);
   assert.equal(potTopic.zielnote, "2");
   assert.equal(
     potTopic.goals.find((goal) => goal.goalId === "p1").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/potenzen/potenzen/?t=${POT}&note=2`
+    `https://streetsoflogic.de/trainingscenter/potenzen/potenzen/?t=${POT}&note=2`
   );
   assert.equal(
     potTopic.goals.find((goal) => goal.goalId === "p2").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/potenzen/zehnerpotenzen/?t=${POT}&note=2`
+    `https://streetsoflogic.de/trainingscenter/potenzen/zehnerpotenzen/?t=${POT}&note=2`
   );
   assert.equal(potTopic.goals.some((goal) => goal.goalId === "p-offen"), false);
   assert.equal(potTopic.goals.some((goal) => String(goal.wz || "").startsWith("fkt-")), false);
@@ -2485,7 +2488,7 @@ try {
   assert.equal(potStill.beschriftung, "Trainingscenter öffnen");
   assert.equal(
     potStill.stadtkarte,
-    `https://trainingscenter.streetsoflogic.de/?t=${POT}&note=2&k=9&d=potenzen`
+    `https://streetsoflogic.de/trainingscenter/potenzen/?t=${POT}&note=2`
   );
   assert.equal(fStill.stadtkarte, null);
   assert.equal(fStill.goals.find((goal) => goal.goalId === "g2").trainingUrl, station);
@@ -2494,12 +2497,12 @@ try {
   assert.equal(qgTopic.zielnote, "2");
   assert.equal(
     qgTopic.stadtkarte,
-    `https://trainingscenter.streetsoflogic.de/?t=${QG}&note=2&k=9&d=quadratische-gleichungen`
+    `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/?t=${QG}&note=2`
   );
   assert.equal(qgTopic.stadtkarte.includes("h="), false);
   assert.equal(
     qgTopic.goals.find((goal) => goal.goalId === "qg5").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/quadratische-gleichungen/loesungsformel/?t=${QG}&note=2`
+    `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/loesungsformel/?t=${QG}&note=2`
   );
   assert.equal(qgTopic.goals.some((goal) => goal.goalId === "qg-decoy"), false);
   assert.equal(binTopic.showStadtkarte, false);
@@ -2508,7 +2511,7 @@ try {
   assert.equal(binTopic.zielnote, "5");
   assert.equal(
     binTopic.goals.find((goal) => goal.goalId === "bin1").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/quadratische-gleichungen/binomische-formeln/?t=${QG}&note=5`
+    `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/binomische-formeln/?t=${QG}&note=5`
   );
   assert.equal(binTopic.goals.some((goal) => goal.goalId === "bin-decoy"), false);
   assert.equal(binTopic.goals.some((goal) => String(goal.wz || "").startsWith("zz-")), false);
@@ -2674,27 +2677,27 @@ try {
   assert.equal(potNachTrig.beschriftung, "Trainingscenter öffnen");
   assert.equal(
     potNachTrig.stadtkarte,
-    `https://trainingscenter.streetsoflogic.de/?t=${POT}&note=2&k=9&d=potenzen`
+    `https://streetsoflogic.de/trainingscenter/potenzen/?t=${POT}&note=2`
   );
   assert.equal(trigTopic.showStadtkarte, true);
   assert.equal(trigTopic.beschriftung, "Stadtkarte öffnen");
   assert.equal(trigTopic.zielnote, "3");
   assert.equal(
     trigTopic.stadtkarte,
-    `https://trainingscenter.streetsoflogic.de/?t=${TRIG}&note=3&k=10&d=trigonometrie`
+    `https://streetsoflogic.de/trainingscenter/trigonometrie/?t=${TRIG}&note=3`
   );
   assert.equal(trigTopic.stadtkarte.includes("h="), false);
   assert.equal(
     trigTopic.goals.find((goal) => goal.goalId === "t1").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/trigonometrie/startklar/?t=${TRIG}&note=3`
+    `https://streetsoflogic.de/trainingscenter/trigonometrie/startklar/?t=${TRIG}&note=3`
   );
   assert.equal(
     trigTopic.goals.find((goal) => goal.goalId === "t2").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/trigonometrie/sinus-kosinus-tangens/?t=${TRIG}&note=3`
+    `https://streetsoflogic.de/trainingscenter/trigonometrie/sinus-kosinus-tangens/?t=${TRIG}&note=3`
   );
   assert.equal(
     trigTopic.goals.find((goal) => goal.goalId === "t7").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/pruefungsarchiv/?thema=trigonometrie&k=10&d=trigonometrie&h=7&t=${TRIG}&note=3`
+    `https://streetsoflogic.de/trainingscenter/pruefungsarchiv/?t=${TRIG}&note=3`
   );
   assert.equal(trigTopic.goals.some((goal) => goal.goalId === "t-kurz"), false);
   assert.equal(trigTopic.goals.some((goal) => goal.goalId === "t-ebene-ohne"), false);
@@ -2880,24 +2883,24 @@ try {
   assert.equal(pyTopic.zielnote, "3");
   assert.equal(
     pyTopic.stadtkarte,
-    `https://trainingscenter.streetsoflogic.de/?t=${PY}&note=3&k=9&d=pythagoras`
+    `https://streetsoflogic.de/trainingscenter/pythagoras/?t=${PY}&note=3`
   );
   assert.equal(pyTopic.stadtkarte.includes("h="), false);
   assert.equal(
     pyTopic.goals.find((goal) => goal.goalId === "py1").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/pythagoras/satz-des-pythagoras/?t=${PY}&note=3`
+    `https://streetsoflogic.de/trainingscenter/pythagoras/satz-des-pythagoras/?t=${PY}&note=3`
   );
   assert.equal(
     pyTopic.goals.find((goal) => goal.goalId === "py2").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/pythagoras/hypotenuse-und-kathete/?t=${PY}&note=3`
+    `https://streetsoflogic.de/trainingscenter/pythagoras/hypotenuse-und-kathete/?t=${PY}&note=3`
   );
   assert.equal(
     pyTopic.goals.find((goal) => goal.goalId === "py3").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/pythagoras/pythagoras-in-flaechen/?t=${PY}&note=3`
+    `https://streetsoflogic.de/trainingscenter/pythagoras/pythagoras-in-flaechen/?t=${PY}&note=3`
   );
   assert.equal(
     pyTopic.goals.find((goal) => goal.goalId === "py4").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/pythagoras/pythagoras-in-koerpern/?t=${PY}&note=3`
+    `https://streetsoflogic.de/trainingscenter/pythagoras/pythagoras-in-koerpern/?t=${PY}&note=3`
   );
   assert.equal(pyTopic.goals.some((goal) => goal.goalId === "py-start"), false);
   assert.equal(pyTopic.goals.length, 4);
@@ -3036,16 +3039,16 @@ try {
   assert.equal(linTopic.zielnote, "4");
   assert.equal(
     linTopic.stadtkarte,
-    `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=4&k=10&d=funktionen`
+    `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=4`
   );
   assert.equal(linTopic.stadtkarte.includes("h="), false);
   assert.equal(
     linTopic.goals.find((goal) => goal.goalId === "f25").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/funktionen/typische-aufgaben/?t=${TOKEN}&note=4`
+    `https://streetsoflogic.de/trainingscenter/funktionen/typische-aufgaben/?t=${TOKEN}&note=4`
   );
   assert.equal(
     linTopic.goals.find((goal) => goal.goalId === "f26").trainingUrl,
-    `https://trainingscenter.streetsoflogic.de/pruefungsarchiv/?thema=funktionen&k=10&d=funktionen&h=26&t=${TOKEN}&note=4`
+    `https://streetsoflogic.de/trainingscenter/pruefungsarchiv/?t=${TOKEN}&note=4`
   );
   assert.equal(
     linTopic.goals.find((goal) => goal.goalId === "f26").trainingUrl.includes("funktionen/pruefungsaufgaben"),

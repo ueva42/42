@@ -575,7 +575,8 @@
     if (!goal) return { url: "", note: "" };
     const material = goal.material || null;
     const type = material?.type || goal.materialType || (goal.practiceUrl ? "url" : "none");
-    const url = type === "url" ? String(material?.url || goal.practiceUrl || "").trim() : "";
+    const rawUrl = type === "url" ? String(material?.url || goal.practiceUrl || "").trim() : "";
+    const url = window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(rawUrl) : rawUrl;
     let note = "";
     if (!url && (type === "reference" || type === "note")) {
       note = [material?.label || goal.materialLabel, material?.note || goal.materialNote]
@@ -725,8 +726,11 @@
         rings.push(renderTrainingRing(tier, solved));
       }
     }
-    const link = item.trainingUrl
-      ? `<a class="lp-train__go" href="${escapeHtml(item.trainingUrl)}" target="_blank" rel="noopener noreferrer">Training starten</a>`
+    const trainingHref = item.trainingUrl
+      ? (window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(item.trainingUrl) : item.trainingUrl)
+      : "";
+    const link = trainingHref
+      ? `<a class="lp-train__go" href="${escapeHtml(trainingHref)}" target="_blank" rel="noopener noreferrer">Training starten</a>`
       : "";
     if (!rings.length) {
       if (!link) return "";
@@ -770,7 +774,10 @@
     if (!topic?.showStadtkarte) return "";
     const label = escapeHtml(cityMapButtonText(topic));
     if (topic.stadtkarte) {
-      return `<a class="lp-chip lp-chip--map g-chip" href="${escapeHtml(topic.stadtkarte)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      const mapHref = window.rewriteTrainingscenterUrl
+        ? window.rewriteTrainingscenterUrl(topic.stadtkarte)
+        : topic.stadtkarte;
+      return `<a class="lp-chip lp-chip--map g-chip" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     }
     return `<button type="button" class="lp-chip lp-chip--map g-chip" disabled>${label}</button>`;
   }
@@ -1751,7 +1758,8 @@
     const back = picked
       ? `<button type="button" class="lp-now__back" data-lp-select="${escapeHtml(model.goals[model.cur].id)}" data-lp-src="now">Zurück zu Mission ${model.cur + 1} (du bist hier)</button>`
       : "";
-    const url = trainingForGoal(thema, goal)?.trainingUrl || "";
+    const rawNowUrl = trainingForGoal(thema, goal)?.trainingUrl || "";
+    const url = rawNowUrl && window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(rawNowUrl) : rawNowUrl;
     const train = url
       ? `<a class="lp-now__go" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten →</a>`
       : `<p class="lp-now__miss">Für diese Mission ist noch kein Training hinterlegt.</p>`;
@@ -1865,7 +1873,8 @@
           : "";
         const name = goal.text || "Mission";
         const isSel = index === model.sel;
-        const url = trainingForGoal(thema, goal)?.trainingUrl || "";
+        const rawMissionUrl = trainingForGoal(thema, goal)?.trainingUrl || "";
+        const url = rawMissionUrl && window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(rawMissionUrl) : rawMissionUrl;
         const train = url
           ? `<a class="lp-mission__train" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="Mission ${index + 1} im Trainingscenter trainieren">Trainieren →</a>`
           : "";
@@ -1985,7 +1994,8 @@
     ]
       .filter(Boolean)
       .join(" · ");
-    const url = goal ? trainingForGoal(thema, goal)?.trainingUrl || "" : "";
+    const rawTrainUrl = goal ? trainingForGoal(thema, goal)?.trainingUrl || "" : "";
+    const url = rawTrainUrl && window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(rawTrainUrl) : rawTrainUrl;
     const train = url
       ? `<a class="spielfeld-go" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>`
       : `<button type="button" class="spielfeld-go" data-spielfeld-go="jetzt-dran">Jetzt dran</button>`;

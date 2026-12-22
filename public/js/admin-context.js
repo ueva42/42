@@ -4,6 +4,7 @@
  */
 (function () {
   const KEY = "solAdminContext";
+  const CLASS_KEY = "sol.teacher.class";
 
   function naturalName(a, b) {
     return String(a?.name || a || "").localeCompare(String(b?.name || b || ""), "de", {
@@ -26,6 +27,49 @@
     } catch {
       /* Auswahl bleibt nur in dieser Sitzung. */
     }
+    try {
+      const cls = state.classes.find((item) => String(item.id) === String(next.classId));
+      if (cls) {
+        localStorage.setItem(CLASS_KEY, JSON.stringify({ id: String(cls.id), name: cls.name || "" }));
+      }
+    } catch {
+      /* Klasse bleibt in der URL. */
+    }
+  }
+
+  function classFromUrlOrStore() {
+    const params = new URLSearchParams(location.search || "");
+    const raw = String(params.get("klasse") || params.get("classId") || "").trim();
+    if (raw) {
+      const hit =
+        state.classes.find((item) => String(item.id) === raw) ||
+        state.classes.find((item) => String(item.name || "").trim().toLowerCase() === raw.toLowerCase());
+      if (hit) return String(hit.id);
+    }
+    try {
+      const stored = JSON.parse(localStorage.getItem(CLASS_KEY) || "null");
+      if (stored?.id && state.classes.some((item) => String(item.id) === String(stored.id))) {
+        return String(stored.id);
+      }
+      if (stored?.name) {
+        const byName = state.classes.find(
+          (item) => String(item.name || "").trim().toLowerCase() === String(stored.name).trim().toLowerCase()
+        );
+        if (byName) return String(byName.id);
+      }
+    } catch {
+      /* keine gespeicherte Klasse */
+    }
+    return "";
+  }
+
+  function syncClassUrl() {
+    const cls = state.classes.find((item) => String(item.id) === String(state.classId));
+    if (!cls?.name || !(location.pathname || "").startsWith("/teacher/")) return;
+    const next = new URLSearchParams(location.search || "");
+    if (next.get("klasse") === cls.name) return;
+    next.set("klasse", cls.name);
+    history.replaceState({}, "", `${location.pathname}?${next.toString()}${location.hash || ""}`);
   }
 
   const state = {
@@ -143,11 +187,15 @@
       state.classes = [];
     }
     const stored = readStored();
-    if (stored.classId && state.classes.some((item) => String(item.id) === String(stored.classId))) {
+    const preferred = classFromUrlOrStore();
+    if (preferred) {
+      state.classId = preferred;
+    } else if (stored.classId && state.classes.some((item) => String(item.id) === String(stored.classId))) {
       state.classId = String(stored.classId);
     } else if (state.classes[0]) {
       state.classId = String(state.classes[0].id);
     }
+    syncClassUrl();
     if (stored.subject) state.subject = stored.subject;
     if (stored.unitId) state.unitId = String(stored.unitId);
     paint();
@@ -162,6 +210,7 @@
       state.classId = event.target.value;
       state.subject = "";
       state.unitId = "";
+      syncClassUrl();
       loadUnits();
     });
     bar.querySelector("#adminContextSubject")?.addEventListener("change", (event) => {

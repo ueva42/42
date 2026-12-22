@@ -67,9 +67,9 @@ const note = demo.targetGrade;
 const todayUrl = cityUrl(TOKEN, note, dayHalt.n, POTENZEN_CITY);
 assert.equal(
   todayUrl,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=9&d=potenzen&h=1`
+  `https://streetsoflogic.de/trainingscenter/potenzen/potenzen/?t=${TOKEN}&note=3`
 );
-assert.equal(todayUrl.includes("h="), true);
+assert.equal(todayUrl.includes("h="), false);
 assert.equal(todayUrl.includes("lina"), false);
 assert.equal(todayUrl.includes("name="), false);
 assert.equal(cityMapLabel(POTENZEN_THEMA), "Trainingscenter öffnen");
@@ -77,7 +77,7 @@ assert.equal(cityMapLabel(POTENZEN_THEMA), "Trainingscenter öffnen");
 const topicUrl = cityUrl(TOKEN, note, undefined, POTENZEN_CITY);
 assert.equal(
   topicUrl,
-  `https://trainingscenter.streetsoflogic.de/?t=${TOKEN}&note=3&k=9&d=potenzen`
+  `https://streetsoflogic.de/trainingscenter/potenzen/?t=${TOKEN}&note=3`
 );
 assert.equal(topicUrl.includes("h="), false);
 
@@ -86,7 +86,7 @@ for (const [wz, name] of POTENZEN_GOAL_ASSIGNMENTS) {
   assert.equal(halt.name, name);
   const open = trainingOpenUrl(halt, TOKEN, note);
   assert.equal(open, stationUrl(halt.url, TOKEN, note));
-  assert.match(open, /^https:\/\/trainingscenter\.streetsoflogic\.de\/potenzen\/[a-z0-9-]+\/\?t=/);
+  assert.match(open, /^https:\/\/streetsoflogic\.de\/trainingscenter\/potenzen\/[a-z0-9-]+\/\?t=/);
   assert.equal(open.includes("h="), false);
   assert.equal(open.includes("lina"), false);
 }

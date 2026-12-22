@@ -24,7 +24,7 @@
       ? `<span class="ms-tile__note">${ui.escapeHtml(tile.note)}</span>`
       : "";
     return `
-      <a class="ms-tile hub-accent-${accent}" href="${ui.escapeHtml(tile.url)}" target="_blank" rel="noopener noreferrer">
+      <a class="ms-tile hub-accent-${accent}" href="${ui.escapeHtml(window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(tile.url) : tile.url)}" target="_blank" rel="noopener noreferrer">
         ${cabinetIcon()}
         <span>
           <span class="ms-tile__title">${ui.escapeHtml(tile.title)}</span>

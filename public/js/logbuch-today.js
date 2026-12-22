@@ -1034,14 +1034,19 @@
     if (!entry?.cityMap) return "";
     const ui = UI();
     const label = ui.escapeHtml(cityMapButtonText(entry.cityMap));
-    return `<a class="today-app-btn today-app-btn--ghost today-city-map" href="https://streetsoflogic.de/trainingscenter/" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    const mapUrl = window.trainingscenterMapUrl ? window.trainingscenterMapUrl() : `${window.TRAININGSCENTER_URL || ""}/`;
+    return `<a class="today-app-btn today-app-btn--ghost today-city-map" href="${ui.escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  }
+
+  function rewriteExerciseUrl(url) {
+    return window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(url) : url;
   }
 
   function trainingUrlForEntry(entry) {
-    if (entry?.cityMap?.url) return entry.cityMap.url;
+    if (entry?.cityMap?.url) return rewriteExerciseUrl(entry.cityMap.url);
     const rec = recFor(entry?.subject);
-    if (rec?.practiceUrl) return rec.practiceUrl;
-    return "https://streetsoflogic.de/trainingscenter/";
+    if (rec?.practiceUrl) return rewriteExerciseUrl(rec.practiceUrl);
+    return window.trainingscenterMapUrl ? window.trainingscenterMapUrl() : `${window.TRAININGSCENTER_URL || ""}/`;
   }
 
   function shortHowTitle(text) {

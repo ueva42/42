@@ -117,6 +117,8 @@ import {
   DEFAULT_SCHWELLE
 } from "./lib/levelcheck-digital.js";
 import { resolveTrainingWz } from "./lib/training-merge.js";
+import { rewriteOldExerciseUrl } from "./lib/trainingscenter-links.js";
+import { rewriteLeftoverExerciseLinks } from "./lib/training-api.js";
 import {
   parseLevelplanImportText as parseLevelplanImportTextBase,
   normalizeLevelplanImportRows as normalizeLevelplanImportRowsBase
@@ -5530,7 +5532,7 @@ function mapMaterialTile(row) {
     classId: row.class_id,
     title: row.title,
     note: row.note || "",
-    url: row.url,
+    url: rewriteOldExerciseUrl(row.url),
     sortOrder: row.sort_order
   };
 }
@@ -9950,6 +9952,7 @@ async function getLevelChecksForClass(classId, schoolId, studentId = null) {
     goals: goalsByCheck[c.id] || []
   }));
   if (studentId) await applyTrigPracticeLinks(pool, studentId, checks);
+  else rewriteLeftoverExerciseLinks(checks);
   return checks;
 }
 

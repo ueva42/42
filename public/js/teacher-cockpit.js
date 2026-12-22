@@ -148,6 +148,7 @@ window.SolHelpAttribution = (function () {
     lcOverlayTimer: null,
     drawerId: null,
     moreOpen: false,
+    moreMenuOpen: false,
     form: null,
     raffleXp: 10,
     teamXp: 10,
@@ -360,7 +361,9 @@ window.SolHelpAttribution = (function () {
   function isTestAccount(student) {
     if (student?.istTestkonto === true) return true;
     const name = String(student?.name || student?.shortName || "").trim();
+    const n = name.toLowerCase();
     if (/^t\d+$/i.test(name) || /^test\d*$/i.test(name) || /^s\d+$/i.test(name)) return true;
+    if (n === "test" || n.startsWith("test")) return true;
     return false;
   }
 
@@ -421,11 +424,13 @@ window.SolHelpAttribution = (function () {
 
   function liveData() {
     const live = ck.live && Number(ck.live.class?.id) === Number(ck.classId) ? ck.live : null;
+    const lesson = live?.lesson || null;
+    const inLesson = Boolean(lesson);
     return {
-      lesson: live?.lesson || null,
-      help: (live?.live?.help || []).filter((item) => !isTestAccount(item)),
-      visit: (live?.live?.visit || []).filter((item) => !isTestAccount(item)),
-      noGoal: (live?.live?.noGoal || []).filter((item) => !isTestAccount(item)),
+      lesson,
+      help: inLesson ? (live?.live?.help || []).filter((item) => !isTestAccount(item)) : [],
+      visit: inLesson ? (live?.live?.visit || []).filter((item) => !isTestAccount(item)) : [],
+      noGoal: inLesson ? (live?.live?.noGoal || []).filter((item) => !isTestAccount(item)) : [],
       runningCount: live?.live?.runningCount || 0,
       experts: (live?.live?.experts || []).filter((item) => !isTestAccount(item)),
       students: (live?.students || []).filter((item) => !isTestAccount(item))
@@ -755,7 +760,7 @@ window.SolHelpAttribution = (function () {
     }
     const sq = s?.sideQuest;
     const k = s?.kpis || {};
-    const n = Number(k.classSize) || students().length || 0;
+    const n = students().length || Number(k.classSize) || 0;
     const started = Number(k.started) || 0;
     return {
       stars,
@@ -952,6 +957,7 @@ window.SolHelpAttribution = (function () {
           <p class="td-kicker ck-kicker">${esc(seasonKicker())}${lesson}</p>
           <div class="ck-title-row">
             <h1 class="td-title">Cockpit</h1>
+            ${unitSelectHtml()}
             ${respectStarsHtml()}
           </div>
           ${examLine ? `<p class="ck-dates">${examLine}</p>` : ""}
@@ -960,91 +966,51 @@ window.SolHelpAttribution = (function () {
       </div>`;
   }
 
-  function renderControls(opts = {}) {
-    const presentation = isPresentation();
-    const beamerChrome = !!ck.beamer;
-    const asChrome = opts.asChrome === true;
-    if (asChrome && !beamerChrome && !presentation) return "";
-    if ((beamerChrome || presentation) && !asChrome) return "";
-    if (asChrome && (beamerChrome || presentation) && !ck.chromeVisible) return "";
+  function unitSelectHtml() {
     const d = ck.data;
     const units = d?.levelChecks || [];
+    if (!units.length || ck.beamer) return "";
     const options = units
       .map(
         (u) =>
           `<option value="${esc(u.id)}" ${String(u.id) === String(d?.levelCheck?.id) ? "selected" : ""}>${esc(u.subject)} · ${esc(u.name)}</option>`
       )
       .join("");
+    return `<label class="ck-unit-inline">Einheit
+      <select id="unitSelect" class="td-select ck-select ck-select--title" aria-label="Unterrichtseinheit">${options}</select>
+    </label>`;
+  }
+
+  function renderControls(opts = {}) {
+    const presentation = isPresentation();
+    const beamerChrome = !!ck.beamer;
+    const asChrome = opts.asChrome === true;
+    if (beamerChrome || presentation) return "";
+    if (asChrome) return "";
     const stamp = ck.updatedAt
       ? ck.updatedAt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
       : "–";
-    const pollSec = Number(season()?.config?.pollSeconds) || 30;
     const namesOn = namesOnBeamer();
-    const viewSeg = BEAMER_VIEWS.map((v) => {
-      const meta = BEAMER_VIEW_META[v] || { key: v, label: v };
-      return `<button type="button" class="ck-view-dot ${ck.beamerView === v ? "is-on" : ""}" data-ck-view-set="${v}" aria-pressed="${ck.beamerView === v ? "true" : "false"}" aria-label="${esc(meta.label)}" title="${esc(meta.label)}">${esc(meta.label)}</button>`;
-    }).join("");
-    const raffle = d?.game?.raffle || {};
     const winBtn = bossWinChromeButton();
-    const raffleChrome =
-      beamerChrome || presentation
-        ? `<span class="ck-chrome-raffle">${xpPicker("raffle", ck.raffleXp)}
-            <button type="button" class="ck-btn ck-btn-go ck-btn-sm" data-ck-raffle ${raffle.eligibleCount && !ck.busy && !raffle.drawn ? "" : "disabled"}>Ziehung</button></span>`
-        : "";
-    if (asChrome) {
-      const unitChrome = units.length
-        ? `<span class="ck-chrome-unit">
-            <button type="button" class="ck-btn ck-btn-icon" data-ck-unit-toggle title="Einheit wählen" aria-label="Einheit wählen" aria-expanded="false">⚙</button>
-            <label class="sr-only" for="unitSelect">Unterrichtseinheit</label>
-            <select id="unitSelect" class="td-select ck-select ck-select--chrome" aria-label="Unterrichtseinheit" tabindex="-1">${options}</select>
-          </span>`
-        : "";
-      return `
-      <div class="ck-controls ck-controls--chrome is-visible" data-ck-controls>
-        <div class="ck-controls__left">${unitChrome}</div>
-        <div class="ck-controls__right">
-          <button type="button" class="ck-btn ck-btn-icon" data-ck-beamer data-mode="teacher" title="Lehrkraft-Ansicht" aria-label="Lehrkraft-Ansicht">⌂</button>
-          <div class="ck-beamer-group" role="group" aria-label="Beamer">
-            <button type="button" class="ck-btn ck-btn-icon ${isPresentation() ? "ck-btn-go" : ""}" data-ck-fullscreen title="Vollbild" aria-label="Vollbild">⛶</button>
-            <button type="button" class="ck-btn ck-btn-icon ${namesOn ? "ck-btn-go" : ""}" data-ck-names title="Namen an/aus" aria-label="${namesOn ? "Namen an" : "Namen aus"}">N</button>
-            <button type="button" class="ck-btn ck-btn-icon ${ck.beamerPaused ? "ck-btn-go" : ""}" data-ck-pause title="${ck.beamerPaused ? "Weiter" : "Pause"}" aria-label="${ck.beamerPaused ? "Weiter" : "Pause"}">${ck.beamerPaused ? "▶" : "⏸"}</button>
-            <button type="button" class="ck-btn ck-btn-icon ${ck.soundOn ? "ck-btn-go" : ""}" data-ck-sound title="Ton an/aus" aria-label="Ton">${ck.soundOn ? "🔊" : "🔇"}</button>
-            <button type="button" class="ck-btn ck-btn-icon" data-ck-how title="So funktioniert's" aria-label="Hilfe">?</button>
-            <span class="ck-view-dots" role="group" aria-label="Beamer-Ansichten">${viewSeg}</span>
-            ${raffleChrome}
-            ${winBtn}
-          </div>
-        </div>
-      </div>`;
-    }
     return `
       <div class="ck-controls" data-ck-controls>
         <div class="ck-controls__left">
-          ${
-            units.length
-              ? `<label class="sr-only" for="unitSelect">Unterrichtseinheit</label>
-                 <select id="unitSelect" class="td-select ck-select" aria-label="Unterrichtseinheit">${options}</select>`
-              : ""
-          }
-          <span class="ck-live" title="${
-            ck.beamer
-              ? `Beamer: alle ${pollSec} s, in den letzten 12 Min der Stunde alle 8 s`
-              : "Aktualisiert sich jede Minute von selbst"
-          }"><i></i>Live · ${esc(stamp)}</span>
+          <span class="ck-live" title="Aktualisiert sich jede Minute von selbst"><i></i>Live · ${esc(stamp)}</span>
         </div>
         <div class="ck-controls__right">
-          <button type="button" class="ck-btn ${ck.beamer ? "" : "ck-btn-go"}" data-ck-beamer data-mode="teacher" title="Lehrkraft-Ansicht">Lehrkraft-Ansicht</button>
-          <div class="ck-beamer-group" role="group" aria-label="Beamer">
-            <button type="button" class="ck-btn ${ck.beamer ? "ck-btn-go" : ""}" data-ck-beamer data-mode="beamer" title="Beamer-Ansicht">Beamer-Ansicht</button>
-            <button type="button" class="ck-btn ${isPresentation() ? "ck-btn-go" : ""}" data-ck-fullscreen title="Vollbild">Vollbild</button>
-            <button type="button" class="ck-switch ${namesOn ? "is-on" : ""}" data-ck-names title="Namen in Avatar-Wand, Highlights, Ticker und Ziehung" aria-pressed="${namesOn ? "true" : "false"}"><i></i>${namesOn ? "Namen an" : "Namen aus"}</button>
-            <button type="button" class="ck-btn ${ck.beamerPaused ? "ck-btn-go" : ""}" data-ck-pause title="Ansichtswechsel pausieren">${ck.beamerPaused ? "Weiter" : "Pause"}</button>
-            <button type="button" class="ck-btn ${ck.soundOn ? "ck-btn-go" : ""}" data-ck-sound title="Ton an/aus (Standard aus)">${ck.soundOn ? "Ton an" : "Ton aus"}</button>
-            <button type="button" class="ck-btn" data-ck-how title="So funktioniert's">?</button>
-            <span class="ck-view-dots" role="group" aria-label="Beamer-Ansichten">${viewSeg}</span>
-            ${raffleChrome}
-            ${winBtn}
-          </div>
+          <button type="button" class="ck-btn ck-btn-go" data-ck-beamer data-mode="beamer" title="Beamer-Ansicht">Beamer</button>
+          <button type="button" class="ck-btn ${ck.beamerPaused ? "ck-btn-go" : ""}" data-ck-pause title="Ansichtswechsel pausieren">${ck.beamerPaused ? "Weiter" : "Pause"}</button>
+          <details class="ck-more-menu" ${ck.moreMenuOpen ? "open" : ""}>
+            <summary class="ck-btn">Mehr</summary>
+            <div class="ck-more-menu__panel">
+              <button type="button" class="ck-btn" data-ck-beamer data-mode="teacher">Lehrkraft-Ansicht</button>
+              <button type="button" class="ck-btn ${isPresentation() ? "ck-btn-go" : ""}" data-ck-fullscreen>Vollbild</button>
+              <button type="button" class="ck-switch ${namesOn ? "is-on" : ""}" data-ck-names aria-pressed="${namesOn ? "true" : "false"}"><i></i>${namesOn ? "Namen an" : "Namen aus"}</button>
+              <button type="button" class="ck-btn ${ck.soundOn ? "ck-btn-go" : ""}" data-ck-sound>${ck.soundOn ? "Ton an" : "Ton aus"}</button>
+              <button type="button" class="ck-btn" data-ck-how>?</button>
+              ${winBtn}
+            </div>
+          </details>
         </div>
       </div>`;
   }
@@ -1079,7 +1045,7 @@ window.SolHelpAttribution = (function () {
     const s = season();
     const k = s?.kpis || {};
     const roster = (ck.data?.students || []).filter((st) => !isTestAccount(st));
-    const n = Number(k.classSize) || students().length || roster.length || 0;
+    const n = roster.length || students().length || Number(k.classSize) || 0;
     const boss = bossEffective();
     const started = k.started != null ? k.started : students().filter((st) => st.today).length;
     const completed =
@@ -1144,13 +1110,19 @@ window.SolHelpAttribution = (function () {
     const list = students();
     const help = live.help.length;
     const watch = live.visit.length;
-    const working = list.filter((s) => s.today && !helpIds().has(Number(s.id))).length;
-    const open = live.noGoal.length;
+    const planned = new Set(
+      (ck.data?.students || [])
+        .filter((s) => s.plannedToday && !isTestAccount(s))
+        .map((s) => Number(s.id))
+    );
+    const working = list.filter((s) => s.today || planned.has(Number(s.id))).length;
+    const open = live.lesson ? live.noGoal.length : Math.max(0, list.length - working);
+    const noLesson = !live.lesson;
     return `
       <section class="ck-kpis" aria-label="Kennzahlen jetzt">
         <div class="ck-kpi"><div><div class="ck-num">${help}</div><div class="ck-kpi-lbl">Hilfe</div><div class="ck-kpi-sub">gerade angefragt</div></div></div>
-        <div class="ck-kpi"><div><div class="ck-num">${watch}</div><div class="ck-kpi-lbl">Beobachten</div><div class="ck-kpi-sub">mal vorbeischauen</div></div></div>
-        <div class="ck-kpi"><div><div class="ck-num">${working}</div><div class="ck-kpi-lbl">Arbeitet</div><div class="ck-kpi-sub">Tagesziel gesetzt</div></div></div>
+        <div class="ck-kpi"><div><div class="ck-num">${watch}</div><div class="ck-kpi-lbl">Beobachten</div><div class="ck-kpi-sub">${noLesson ? "Stand der Woche" : "mal vorbeischauen"}</div></div></div>
+        <div class="ck-kpi"><div><div class="ck-num">${working}</div><div class="ck-kpi-lbl">${noLesson ? "Heute geplant" : "Arbeitet"}</div><div class="ck-kpi-sub">${noLesson ? "heute geplant" : "Tagesziel gesetzt"}</div></div></div>
         <div class="ck-kpi"><div><div class="ck-num">${open}</div><div class="ck-kpi-lbl">Noch offen</div><div class="ck-kpi-sub">kein Tagesziel</div></div></div>
       </section>`;
   }
@@ -1190,34 +1162,51 @@ window.SolHelpAttribution = (function () {
         rank: 2
       });
     }
-    for (const idle of ck.data?.training?.idle || []) {
-      const s = studentById(idle.studentId);
-      if (!s || rows.some((r) => Number(r.id) === Number(s.id))) continue;
-      rows.push({
-        id: s.id,
-        name: s.name,
-        reason: "Strategie ohne Fortschritt",
-        tip: "andere Strategie anbieten",
-        rank: 3
-      });
+    if (live.lesson) {
+      for (const idle of ck.data?.training?.idle || []) {
+        const s = studentById(idle.studentId);
+        if (!s || rows.some((r) => Number(r.id) === Number(s.id))) continue;
+        rows.push({
+          id: s.id,
+          name: s.name,
+          reason: "Strategie ohne Fortschritt",
+          tip: "andere Strategie anbieten",
+          rank: 3
+        });
+      }
     }
     rows.sort((a, b) => a.rank - b.rank || String(a.name).localeCompare(String(b.name), "de"));
-    const body = rows
-      .slice(0, 10)
-      .map(
-        (row) => `<tr>
+    const reasons = [...new Set(rows.map((row) => row.reason))];
+    let body = "";
+    if (rows.length && reasons.length === 1) {
+      const n = rows.length;
+      const reason = reasons[0];
+      const summary =
+        reason === "Noch kein Tagesziel" || /nichts gemacht|kein Tagesziel/i.test(reason)
+          ? `${n} haben heute noch nichts gemacht`
+          : `${n} · ${reason}`;
+      body = `<p class="ck-talks-summary">${esc(summary)}</p>`;
+    } else {
+      body = rows
+        .slice(0, 5)
+        .map(
+          (row) => `<tr>
           <td><button type="button" class="ck-link" data-ck-open="${esc(row.id)}">${esc(row.name)}</button></td>
           <td>${esc(row.reason)}</td>
           <td>${esc(row.tip)}</td>
         </tr>`
-      )
-      .join("");
+        )
+        .join("");
+      if (body) {
+        body = `<table class="ck-talks"><thead><tr><th>Name</th><th>Anlass</th><th>Vorschlag</th></tr></thead><tbody>${body}</tbody></table>`;
+      }
+    }
     return `<section class="ck-panel">
       <h2><span>Meine nächsten Gespräche</span></h2>
       ${
         body
-          ? `<table class="ck-talks"><thead><tr><th>Name</th><th>Anlass</th><th>Vorschlag</th></tr></thead><tbody>${body}</tbody></table>`
-          : `<p class="ck-muted ck-small">Gerade kein Gespräch mit klarem Anlass.</p>`
+          ? body
+          : `<p class="ck-muted ck-small">${live.lesson ? "Gerade kein Gespräch mit klarem Anlass." : "Stand der Woche – außerhalb der Stunde keine Stillstand-Liste."}</p>`
       }
     </section>`;
   }
@@ -1237,6 +1226,15 @@ window.SolHelpAttribution = (function () {
       }
       return { goal, sicher, unterTeilweise, pct: Math.round((sicher / n) * 100) };
     });
+    const hasData = list.some((s) =>
+      gs.some((goal) => (s.marks?.[goal.id] || []).some((status) => status && status !== "offen"))
+    );
+    if (!hasData) {
+      return `<section class="ck-panel">
+        <h2><span>Wo hakt es fachlich?</span></h2>
+        <p class="ck-muted ck-small">Noch keine Ergebnisse</p>
+      </section>`;
+    }
     const weak = rows.filter((row) => row.unterTeilweise >= 3).sort((a, b) => b.unterTeilweise - a.unterTeilweise)[0];
     const hint = weak
       ? `Kurzer Input zu ${weak.goal.text} könnte ${weak.unterTeilweise} Personen helfen.`
@@ -2224,7 +2222,7 @@ window.SolHelpAttribution = (function () {
       checkpointNs: (boss?.hitByMission || []).map((h) => h.n).filter(Boolean),
       flagLabel: boss?.flagLabel || boss?.shieldLabel || "",
       shieldLabel: boss?.shieldLabel || "",
-      classSize: Number(season()?.kpis?.classSize) || students().length || 1,
+      classSize: students().length || Number(season()?.kpis?.classSize) || 1,
       laneTier
     });
     const isCity = map.mode === "city";
@@ -2619,7 +2617,7 @@ window.SolHelpAttribution = (function () {
     const s = season();
     const k = s?.kpis || {};
     const roster = (ck.data?.students || []).filter((st) => !isTestAccount(st));
-    const n = Number(k.classSize) || roster.length || 0;
+    const n = roster.length || Number(k.classSize) || 0;
     const started = k.started != null ? k.started : roster.filter((st) => st.plannedToday).length;
     const checked = students().filter((st) => st.today?.checked).length;
     const completed = k.completed != null ? k.completed : roster.filter((st) => st.reflectedToday).length;
@@ -3109,7 +3107,7 @@ window.SolHelpAttribution = (function () {
     const s = season();
     const k = s?.kpis || {};
     const roster = (ck.data?.students || []).filter((st) => !isTestAccount(st));
-    const n = Number(k.classSize) || roster.length || 0;
+    const n = roster.length || Number(k.classSize) || 0;
     const started = k.started != null ? k.started : roster.filter((st) => st.plannedToday).length;
     const completed = k.completed != null ? k.completed : roster.filter((st) => st.reflectedToday).length;
     const boss = bossEffective();
@@ -3696,10 +3694,20 @@ window.SolHelpAttribution = (function () {
     if (!ck.active) return;
     const more = event.target.closest?.("[data-ck-more]");
     if (more) ck.moreOpen = !!more.open;
+    const menu = event.target.closest?.(".ck-more-menu");
+    if (menu) ck.moreMenuOpen = !!menu.open;
   }
 
   function onFormInput(event) {
     if (!ck.active) return;
+    if (event.target?.id === "unitSelect") {
+      const id = event.target.value;
+      if (id && ck.ctx) {
+        ck.ctx.levelCheckId = id;
+        load(true);
+      }
+      return;
+    }
     const swap = event.target.getAttribute?.("data-ck-crew-swap");
     if (swap && event.target.tagName === "SELECT") {
       swapIntoCrew(swap, event.target.value);

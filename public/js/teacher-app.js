@@ -99,6 +99,8 @@
     if (state.tab === "schueler" && state.studentId) params.set("id", String(state.studentId));
     const klasseName = currentClassName();
     if (klasseName) params.set("klasse", klasseName);
+    const cls = (state.classes || []).find((c) => Number(c.id) === Number(state.classId));
+    if (cls) window.TeacherClass?.remember?.(cls);
     const query = params.toString();
     const url = query ? `${pathFor(state.tab)}?${query}` : pathFor(state.tab);
     if (location.pathname + location.search === url) return;
@@ -136,6 +138,8 @@
   }
 
   function resolveClassId(params) {
+    const picked = window.TeacherClass?.resolve?.(state.classes);
+    if (picked?.id) return Number(picked.id);
     const raw = String(params.get("klasse") || params.get("classId") || "").trim();
     if (!raw) return null;
     const byId = (state.classes || []).find((c) => String(c.id) === raw);
@@ -711,13 +715,21 @@
       return `<section class="td-panel td-today-plan"><p class="td-kicker">Heutiger Plan</p><p>Heute noch kein Tagesziel.</p><p class="td-muted">${escapeHtml(plan.impuls || "")}</p></section>`;
     }
     const conf = plan.confidence != null ? `${plan.confidence} von 5` : "keine Angabe";
+    const levelRaw = String(plan.level || "").trim();
+    const levelLabel =
+      { rookie: "Rookie", operator: "Operator", street_legend: "Street Legend", unterthema: "Unterthema" }[
+        levelRaw.toLowerCase()
+      ] || levelRaw;
+    const planB = String(plan.planB || "").trim();
     return `<section class="td-panel td-today-plan">
       <p class="td-kicker">Heutiger Plan</p>
-      <p><strong>Mission:</strong> ${escapeHtml(plan.mission || "–")}${plan.level ? ` · ${escapeHtml(plan.level)}` : ""}</p>
+      <p><strong>Mission:</strong> ${escapeHtml(plan.mission || "–")}${levelLabel ? ` · ${escapeHtml(levelLabel)}` : ""}</p>
       <p><strong>Ich-kann-Satz:</strong> ${escapeHtml(plan.ichKann || "–")}</p>
       <p><strong>Strategie:</strong> ${escapeHtml(plan.strategy || "keine Angabe")}</p>
       <p><strong>Arbeitsweise:</strong> ${escapeHtml(plan.workStyle || "keine Angabe")}</p>
-      <p><strong>Plan B:</strong> ${escapeHtml(plan.planB || "keiner")}</p>
+      <p class="${planB ? "" : "td-planb-missing"}"><strong>Plan B:</strong> ${
+        planB ? escapeHtml(planB) : "kein Plan B, kurz nachfragen"
+      }</p>
       <p><strong>Selbsteinschätzung:</strong> ${escapeHtml(conf)}</p>
       <p><strong>Tagesabschluss:</strong> ${plan.reflected ? "ja" : "nein"}</p>
       <p class="td-idea"><strong>Gesprächsimpuls:</strong> ${escapeHtml(plan.impuls || "")}</p>
@@ -910,18 +922,18 @@
         title: "Einrichten",
         tools: [
           { setup: true, title: "Ersteinrichtung", desc: "Klasse, Schüler:innen, Stundenplan, Levelplan, Ziele, Material, Termin." },
-          { href: "/teacher/students", title: "Schüler:innen anlegen", desc: "Konten und Einmalpasswörter für deine Klasse" },
-          { href: "/teacher/timetable", title: "Stundenplan", desc: "Stunden der Klasse pflegen" },
-          { href: "/teacher/app-module", title: "App-Module", desc: "Welche Bereiche Schüler:innen in der App sehen" }
+          { href: hrefWithClass("/teacher/students"), title: "Schüler:innen anlegen", desc: "Konten und Einmalpasswörter für deine Klasse" },
+          { href: hrefWithClass("/teacher/timetable"), title: "Stundenplan", desc: "Stunden der Klasse pflegen" },
+          { href: hrefWithClass("/teacher/app-module"), title: "App-Module", desc: "Welche Bereiche Schüler:innen in der App sehen" }
         ]
       },
       {
         title: "Inhalte",
         tools: [
-          { href: "/teacher/levelplan", title: "Levelplan", desc: "Plan importieren, ansehen, ergänzen und der Klasse zuweisen" },
-          { href: "/teacher/was-goals", title: "Was-Ziele", desc: "Was-Ziele = Ich-kann-Sätze je Unterthema" },
-          { href: "/teacher/lesson-goals", title: "Wie-Ziele", desc: "Wie-Ziele = Lernstrategien fürs Fach" },
-          { href: "/teacher/materialschrank", title: "Materialschrank", desc: "Links und Übungen für die Klasse als Kacheln anlegen" }
+          { href: hrefWithClass("/teacher/levelplan"), title: "Levelplan", desc: "Plan importieren, ansehen, ergänzen und der Klasse zuweisen" },
+          { href: hrefWithClass("/teacher/was-goals"), title: "Was-Ziele", desc: "Was-Ziele = Ich-kann-Sätze je Unterthema" },
+          { href: hrefWithClass("/teacher/lesson-goals"), title: "Wie-Ziele", desc: "Wie-Ziele = Lernstrategien fürs Fach" },
+          { href: hrefWithClass("/teacher/materialschrank"), title: "Materialschrank", desc: "Links und Übungen für die Klasse als Kacheln anlegen" }
         ]
       },
       {
@@ -930,15 +942,15 @@
           { href: hrefWithClass("/teacher/einstieg"), title: "Gemeinsamer Einstieg", desc: "Runde starten, Klassenstand und Tafel – ohne Beamer-Spiegelung" },
           { href: hrefWithClass("/teacher/beamer"), title: "Beamer", desc: "Klassenraum-Ansicht ohne Lehrkraft-Navigation" },
           { href: hrefWithClass("/teacher/autopilot"), title: "Autopilot", desc: "Beamer läuft von allein: Phasen, Ziehung, Side Quest" },
-          { href: "/teacher/gruppenmodus", title: "Gruppenmodus", desc: "Rollen und Gruppen" }
+          { href: hrefWithClass("/teacher/gruppenmodus"), title: "Gruppenmodus", desc: "Rollen und Gruppen" }
         ]
       },
       {
         title: "Auswertung",
         tools: [
-          { href: "/teacher/termine", title: "Termine", desc: "Klassenarbeiten, Tests, Levelchecks" },
-          { href: "/teacher/levelchecks", title: "Levelchecks", desc: "Nachweise und Bewertungen" },
-          { href: "/teacher/week", title: "Wochenübersicht", desc: "Aktivität über die Woche, ohne Wertung" }
+          { href: hrefWithClass("/teacher/termine"), title: "Termine", desc: "Klassenarbeiten, Tests, Levelchecks" },
+          { href: hrefWithClass("/teacher/levelchecks"), title: "Levelchecks", desc: "Nachweise und Bewertungen" },
+          { href: hrefWithClass("/teacher/week"), title: "Wochenübersicht", desc: "Aktivität über die Woche, ohne Wertung" }
         ]
       }
     ];
@@ -1711,6 +1723,8 @@
     state.levelCheckId = params.get("einheit") || null;
     state.studentId = Number(params.get("id")) || null;
     state.classId = resolveClassId(params) || state.classes[0]?.id || null;
+    const bootClass = (state.classes || []).find((c) => Number(c.id) === Number(state.classId));
+    if (bootClass) window.TeacherClass?.remember?.(bootClass);
     fillClasses();
     markTabs();
     syncUrl(true);
