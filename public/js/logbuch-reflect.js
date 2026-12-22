@@ -50,6 +50,9 @@
     practice: false,
     nextStepsBySubject: {},
     hasGoalsBySubject: {},
+    topicGoals: [],
+    newGoalId: null,
+    newGoalText: "",
     savedFeedback: null,
     lernstandMark: null,
     lernstandAsk: false,
@@ -242,6 +245,8 @@
     state.savedFeedback = null;
     state.lernstandAsk = false;
     state.lernstandBusy = false;
+    state.newGoalId = null;
+    state.newGoalText = "";
   }
 
   async function hydratePlanFields(entry) {
@@ -296,7 +301,31 @@
     state.lernstandMark = data.lernstandMark || null;
     if (state.existingReflection?.canEdit) applyReflectionToState(state.existingReflection);
     await loadRecommendation(state.entry);
+    await loadTopicGoals(state.entry);
     return true;
+  }
+
+  async function loadTopicGoals(entry) {
+    state.topicGoals = [];
+    try {
+      const res = await fetch("/api/student/levelplan", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const subject = String(entry?.subject || "").trim().toLowerCase();
+      const groups = data.grouped || [];
+      const group = groups.find((item) => String(item.subject || "").trim().toLowerCase() === subject) || groups[0];
+      const checks = group?.levelChecks || [];
+      const goals = [];
+      for (const check of checks) {
+        for (const goal of check.goals || []) {
+          goals.push({
+            id: String(goal.id),
+            text: goal.text || goal.goal_text || ""
+          });
+        }
+      }
+      state.topicGoals = goals.filter((goal) => goal.id && goal.text);
+    } catch (_) {}
   }
 
   async function loadRecommendation(entry) {
@@ -415,7 +444,9 @@
   }
 
   function step2Complete() {
-    return !!state.goalReachedAnswer;
+    if (!state.goalReachedAnswer) return false;
+    if (state.goalReachedAnswer === "ziel_geaendert") return Boolean(state.newGoalText);
+    return true;
   }
 
   function step3Complete() {
@@ -749,6 +780,8 @@
     state.nextStepAnswer = resolveNextStepId(reflection);
     state.confidenceAfter = reflection.confidence_after;
     state.learnedToday = reflection.learned_today || "";
+    state.newGoalId = reflection.new_goal_id || null;
+    state.newGoalText = reflection.new_goal_text || "";
     state.usedStrategyName =
       reflection.used_strategy_name || state.usedStrategyName || null;
     state.missionSeen = true;
@@ -797,6 +830,27 @@
           <span class="phase-rail__item is-active">3 · Abschluss</span>
         </nav>
       </article>`;
+  }
+
+  function newGoalPicker(ui) {
+    const goals = state.topicGoals || [];
+    if (!goals.length) {
+      return `<p class="way-to-goal__intro">Wähle unten dein neues Ziel, sobald die Missionen geladen sind.</p>`;
+    }
+    return `
+      <p class="way-section__title">Was ist jetzt dein neues Ziel?</p>
+      <div class="goal-step-card__stack">
+        ${goals
+          .map(
+            (goal) => `
+          <button type="button" class="tz-ask__card${
+            String(state.newGoalId) === String(goal.id) ? " is-selected" : ""
+          }" data-new-goal="${ui.escapeHtml(goal.id)}" data-new-goal-text="${ui.escapeHtml(goal.text)}">
+            <span class="tz-ask__card-title">${ui.escapeHtml(goal.text)}</span>
+          </button>`
+          )
+          .join("")}
+      </div>`;
   }
 
   function goalTiles() {
@@ -1015,17 +1069,48 @@
     return `${labels.slice(0, -1).join(", ")} und ${labels[labels.length - 1]}`;
   }
 
+  function currentMissionTitle() {
+    return state.entry?.what_goal_text || state.entry?.goal || "";
+  }
+
+  function currentTierLabel() {
+    const label = levelLabel(state.entry?.selected_level, state.entry);
+    return label && label !== "–" ? label : "";
+  }
+
+  function nextTierLabel(current) {
+    const order = ["Rookie", "Operator", "Street Legend", "Unterthema"];
+    const i = order.indexOf(current);
+    if (i < 0) return "nächstes Level";
+    if (i >= order.length - 1) return current;
+    return order[i + 1];
+  }
+
   function nextRecommendationLine() {
     const rec = window.LogbuchRecommend?.recForSubject(
       state.nextStepsBySubject,
       state.entry?.subject
     );
+    const topic = currentMissionTitle();
+    const tier = currentTierLabel();
+    if (state.goalReachedAnswer === "ziel_geaendert" && state.newGoalText) {
+      return `Morgen: weiter mit ${state.newGoalText}.`;
+    }
+    if (state.nextStepAnswer === "naechstes_level" && topic) {
+      return `Morgen: weiter mit ${topic}, ${nextTierLabel(tier) || "nächstes Level"}.`;
+    }
+    if (
+      (state.nextStepAnswer === "weiter_gleiches_ziel" || state.nextStepAnswer === "operator_weiter") &&
+      topic
+    ) {
+      return tier ? `Morgen: weiter mit ${topic}, ${tier}.` : `Morgen: weiter mit ${topic}.`;
+    }
     if (rec && !rec.done) {
-      const tier = rec.tierLabel || "";
-      const topic = rec.goalText || "";
-      if (topic && tier) return `Morgen: weiter mit ${topic}, ${tier}.`;
-      if (tier) return `Morgen: weiter mit ${tier}.`;
-      if (topic) return `Morgen: weiter mit ${topic}.`;
+      const recTier = rec.tierLabel || "";
+      const recTopic = rec.goalText || "";
+      if (recTopic && recTier) return `Morgen: weiter mit ${recTopic}, ${recTier}.`;
+      if (recTier) return `Morgen: weiter mit ${recTier}.`;
+      if (recTopic) return `Morgen: weiter mit ${recTopic}.`;
     }
     if (rec?.done) return "Morgen: dieses Thema ist geschafft.";
     const chosen = labelForNextStep(state.nextStepAnswer);
@@ -1246,8 +1331,10 @@
           ? renderStepPopup({
               step: 2,
               title: "Ziel erreicht?",
-              hint: "Eine Karte wählen.",
-              body: tile(goalTiles(), state.goalReachedAnswer, "data-goal")
+              hint: state.goalReachedAnswer === "ziel_geaendert" ? "Was ist jetzt dein Ziel?" : "Eine Karte wählen.",
+              body:
+                tile(goalTiles(), state.goalReachedAnswer, "data-goal") +
+                (state.goalReachedAnswer === "ziel_geaendert" ? newGoalPicker(ui) : "")
             })
           : state.activeStep === 3
             ? renderStepPopup({
@@ -1417,9 +1504,25 @@
     scope.querySelectorAll("[data-goal]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.goalReachedAnswer = btn.dataset.goal;
+        if (state.goalReachedAnswer !== "ziel_geaendert") {
+          state.newGoalId = null;
+          state.newGoalText = "";
+        }
         scope.querySelectorAll("[data-goal]").forEach((c) => {
           c.classList.toggle("is-active", c.dataset.goal === state.goalReachedAnswer);
         });
+        if (state.goalReachedAnswer === "ziel_geaendert") {
+          render();
+          return;
+        }
+        afterChoiceChange(scope);
+      });
+    });
+
+    scope.querySelectorAll("[data-new-goal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.newGoalId = btn.dataset.newGoal;
+        state.newGoalText = btn.dataset.newGoalText || "";
         afterChoiceChange(scope);
       });
     });
@@ -1510,6 +1613,10 @@
       fail("Bitte wähle, ob du dein Ziel erreicht hast.", 2);
       return;
     }
+    if (state.goalReachedAnswer === "ziel_geaendert" && !state.newGoalText) {
+      fail("Bitte wähle, was jetzt dein neues Ziel ist.", 2);
+      return;
+    }
     if (!step3Complete()) {
       fail("Bitte sag, ob dir deine Lernstrategie geholfen hat.", 3);
       return;
@@ -1544,7 +1651,9 @@
       usedStrategyName: state.usedStrategyName,
       nextStepAnswer: state.nextStepAnswer,
       confidenceAfter: Number(state.confidenceAfter),
-      learnedToday: state.learnedToday.trim() || null
+      learnedToday: state.learnedToday.trim() || null,
+      newGoalId: state.newGoalId || null,
+      newGoalText: state.newGoalText || null
     };
 
     const isEdit = !!state.existingReflection?.canEdit;

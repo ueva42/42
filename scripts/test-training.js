@@ -834,7 +834,10 @@ assert.equal(
   todayMaps.get("g-apex").url,
   `https://streetsoflogic.de/trainingscenter/funktionen/scheitel-auf-der-y-achse/?t=${TOKEN}&note=1%2C5`
 );
-assert.equal(todayMaps.has("g-name"), false);
+assert.equal(
+  todayMaps.get("g-name").url,
+  `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=1%2C5`
+);
 assert.equal(todayMaps.has("g-label"), false);
 assert.equal(todayMaps.has("g-other"), false);
 assert.equal(todayMaps.get("g-none").url, null);
@@ -905,7 +908,10 @@ assert.equal(potenzMaps.get("p1").url, cityPotenzHalt.replaceAll(TOKEN, POT));
 assert.equal(potenzMaps.get("p1").beschriftung, "Trainingscenter öffnen");
 assert.equal(potenzMaps.get("p1").url.includes("/potenzen/potenzen/?"), true);
 assert.equal(potenzMaps.get("p1").url.includes("h="), false);
-assert.equal(potenzMaps.has("p-leer"), false);
+assert.equal(
+  potenzMaps.get("p-leer").url,
+  `https://streetsoflogic.de/trainingscenter/potenzen/?t=${POT}&note=2`
+);
 assert.equal(potenzMaps.has("p-fkt"), false);
 
 const fremdThema = [];
@@ -945,7 +951,10 @@ const fremdMaps = await cityMapsForGoals(
   ["f-name", "f-pw"]
 );
 assert.deepEqual(fremdThema, ["funktionen"]);
-assert.equal(fremdMaps.has("f-name"), false);
+assert.equal(
+  fremdMaps.get("f-name").url,
+  `https://streetsoflogic.de/trainingscenter/funktionen/?t=${TOKEN}&note=1%2C5`
+);
 assert.equal(fremdMaps.has("f-pw"), false);
 
 const potenzOhneNote = await cityMapsForGoals(
@@ -1045,7 +1054,10 @@ assert.equal(qgMaps.get("qg5").beschriftung, "Stadtkarte öffnen");
 assert.equal(qgMaps.get("qg5").url.includes("d=potenzen"), false);
 assert.equal(qgMaps.get("qg5").url.includes("d=funktionen"), false);
 assert.equal(qgMaps.get("qg5").url.includes("k=10"), false);
-assert.equal(qgMaps.has("qg-leer"), false);
+assert.equal(
+  qgMaps.get("qg-leer").url,
+  `https://streetsoflogic.de/trainingscenter/quadratische-gleichungen/?t=${QG}&note=2`
+);
 assert.equal(qgMaps.has("bin-fremd"), false);
 
 const qgOhneNote = await cityMapsForGoals(
@@ -1229,7 +1241,9 @@ assert.equal(pyMaps.get("py1").url, cityPyHalt.replaceAll(TOKEN, PY));
 assert.equal(pyMaps.get("py1").beschriftung, "Stadtkarte öffnen");
 assert.equal(pyMaps.get("py1").url.includes("/pythagoras/satz-des-pythagoras/?"), true);
 assert.equal(pyMaps.get("py1").url.includes("h="), false);
-assert.equal(pyMaps.has("py-start"), false);
+assert.equal(pyMaps.get("py-start").url.includes("/pythagoras/?"), true);
+assert.equal(pyMaps.get("py-start").url.includes("t="), true);
+assert.equal(pyMaps.get("py-start").url.includes("note=3"), true);
 assert.equal(pyMaps.has("py-fkt"), false);
 
 const pyOhneNote = await cityMapsForGoals(

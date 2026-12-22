@@ -119,6 +119,7 @@ import {
 import { resolveTrainingWz } from "./lib/training-merge.js";
 import { rewriteOldExerciseUrl } from "./lib/trainingscenter-links.js";
 import { rewriteLeftoverExerciseLinks } from "./lib/training-api.js";
+import { istTestkontoRow } from "./lib/test-account.js";
 import {
   parseLevelplanImportText as parseLevelplanImportTextBase,
   normalizeLevelplanImportRows as normalizeLevelplanImportRowsBase
@@ -2694,6 +2695,8 @@ function parseReflectionPayload(body) {
   const workPathNote = body.workPathNote ?? null;
   const strategyHelpedAnswer = body.strategyHelpedAnswer ?? null;
   const usedStrategyName = body.usedStrategyName ?? null;
+  const newGoalId = body.newGoalId ?? null;
+  const newGoalText = body.newGoalText ?? null;
 
   const legacyGoal = reflectGoalLegacy(goalReachedAnswer);
   if (!legacyGoal) {
@@ -2730,6 +2733,14 @@ function parseReflectionPayload(body) {
     typeof usedStrategyName === "string" && usedStrategyName.trim()
       ? usedStrategyName.trim().slice(0, 120)
       : null;
+  const cleanNewGoalId =
+    typeof newGoalId === "string" && newGoalId.trim() ? newGoalId.trim().slice(0, 80) : null;
+  const cleanNewGoalText =
+    typeof newGoalText === "string" && newGoalText.trim() ? newGoalText.trim().slice(0, 200) : null;
+
+  if (goalReachedAnswer === "ziel_geaendert" && !cleanNewGoalText) {
+    return { error: "Bitte wähle, was jetzt dein neues Ziel ist." };
+  }
 
   const goalReachedLabel =
     LOG_REFLECT_GOAL_REACHED.find((x) => x.id === goalReachedAnswer)?.label ||
@@ -2745,7 +2756,9 @@ function parseReflectionPayload(body) {
     confidenceAfter: confidence,
     learnedToday: cleanLearned,
     strategyHelpedAnswer: strategyHelped,
-    usedStrategyName: cleanStrategyName
+    usedStrategyName: cleanStrategyName,
+    newGoalId: cleanNewGoalId,
+    newGoalText: cleanNewGoalText
   };
 }
 
@@ -3825,6 +3838,19 @@ async function migrate() {
   await ensureColumn("users", "has_seen_start_briefing", "BOOLEAN NOT NULL DEFAULT FALSE");
   await ensureColumn("users", "school_id", "INTEGER");
   await ensureColumn("users", "is_active", "BOOLEAN NOT NULL DEFAULT TRUE");
+  await ensureColumn("users", "is_test_account", "BOOLEAN NOT NULL DEFAULT FALSE");
+  await pool.query(`
+    UPDATE users
+    SET is_test_account = TRUE
+    WHERE role = 'student'
+      AND COALESCE(is_test_account, FALSE) = FALSE
+      AND (
+        lower(trim(name)) IN ('zeit1', 'zeit2', 'zeit3')
+        OR lower(trim(name)) LIKE 'test%'
+        OR trim(name) ~* '^t[0-9]+$'
+        OR trim(name) ~* '^s[0-9]+$'
+      )
+  `);
   // Klartext nur für offene Einmalpasswörter (first_login); Auth läuft über gehashtes password
   await ensureColumn("users", "temp_password", "TEXT");
 
@@ -4246,6 +4272,8 @@ async function migrate() {
   await ensureColumn("log_reflections", "used_strategy_name", "TEXT");
   await ensureColumn("log_reflections", "strategy_helped_answer", "TEXT");
   await ensureColumn("log_reflections", "updated_at", "TIMESTAMP");
+  await ensureColumn("log_reflections", "new_goal_id", "TEXT");
+  await ensureColumn("log_reflections", "new_goal_text", "TEXT");
 
   // LogWeekReflection – Wochenreflexion inkl. Zeitfresser-Matrix
   await pool.query(`
@@ -8269,7 +8297,8 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
         lr.goal_achieved, lr.how_worked, lr.next_step,
         lr.confidence_after, lr.learned_today,
         lr.goal_reached_answer, lr.work_path_answer, lr.strategy_helped_answer,
-        lr.used_strategy_name AS reflection_used_strategy_name
+        lr.used_strategy_name AS reflection_used_strategy_name,
+        lr.new_goal_id, lr.new_goal_text
       FROM log_entries le
       LEFT JOIN log_checks lc ON lc.log_entry_id = le.id
       LEFT JOIN log_reflections lr ON lr.log_entry_id = le.id
@@ -8349,7 +8378,9 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
               goal_reached_answer: row.goal_reached_answer,
               work_path_answer: row.work_path_answer,
               strategy_helped_answer: row.strategy_helped_answer,
-              used_strategy_name: row.reflection_used_strategy_name
+              used_strategy_name: row.reflection_used_strategy_name,
+              new_goal_id: row.new_goal_id || null,
+              new_goal_text: row.new_goal_text || null
             }
           : null
       };
@@ -9239,7 +9270,8 @@ app.get("/api/student/log/reflect-context", isStudent, async (req, res) => {
       `
       SELECT id, goal_achieved, how_worked, next_step, confidence_after,
              learned_today, goal_reached_answer, work_path_answer, work_path_note,
-             used_strategy_name, strategy_helped_answer, created_at, updated_at
+             used_strategy_name, strategy_helped_answer, new_goal_id, new_goal_text,
+             created_at, updated_at
       FROM log_reflections
       WHERE log_entry_id=$1
     `,
@@ -9417,9 +9449,9 @@ app.post("/api/student/log/reflect", isStudent, async (req, res) => {
         log_entry_id, goal_achieved, how_worked, next_step,
         confidence_after, learned_today,
         goal_reached_answer, work_path_answer, work_path_note,
-        used_strategy_name, strategy_helped_answer, updated_at
+        used_strategy_name, strategy_helped_answer, new_goal_id, new_goal_text, updated_at
       )
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW())
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW())
       RETURNING id, created_at
     `,
       [
@@ -9433,7 +9465,9 @@ app.post("/api/student/log/reflect", isStudent, async (req, res) => {
         parsed.workPathAnswer,
         parsed.workPathNote,
         parsed.usedStrategyName,
-        parsed.strategyHelpedAnswer
+        parsed.strategyHelpedAnswer,
+        parsed.newGoalId,
+        parsed.newGoalText
       ]
     );
 
@@ -9498,7 +9532,9 @@ app.patch("/api/student/log/reflect/:logEntryId", isStudent, async (req, res) =>
       confidenceAfter,
       learnedToday,
       strategyHelpedAnswer,
-      usedStrategyName
+      usedStrategyName,
+      newGoalId,
+      newGoalText
     } = req.body;
 
     const parsed = parseReflectionPayload({
@@ -9509,7 +9545,9 @@ app.patch("/api/student/log/reflect/:logEntryId", isStudent, async (req, res) =>
       confidenceAfter,
       learnedToday,
       strategyHelpedAnswer,
-      usedStrategyName
+      usedStrategyName,
+      newGoalId,
+      newGoalText
     });
     if (parsed.error) {
       return res.json({ success: false, message: parsed.error });
@@ -9537,6 +9575,8 @@ app.patch("/api/student/log/reflect/:logEntryId", isStudent, async (req, res) =>
           work_path_note=$9,
           used_strategy_name=$10,
           strategy_helped_answer=$11,
+          new_goal_id=$12,
+          new_goal_text=$13,
           updated_at=NOW()
       WHERE log_entry_id=$1
     `,
@@ -9551,7 +9591,9 @@ app.patch("/api/student/log/reflect/:logEntryId", isStudent, async (req, res) =>
         parsed.workPathAnswer,
         parsed.workPathNote,
         parsed.usedStrategyName,
-        parsed.strategyHelpedAnswer
+        parsed.strategyHelpedAnswer,
+        parsed.newGoalId,
+        parsed.newGoalText
       ]
     );
 
@@ -12231,6 +12273,7 @@ app.get(
         SELECT
           u.id,
           u.name,
+          COALESCE(u.is_test_account, FALSE) AS is_test_account,
           ch.image_url AS character_image,
           ch.name AS character_name
         FROM users u
@@ -12249,7 +12292,7 @@ app.get(
       const schwelle = Number(existing.schwelle) || DEFAULT_SCHWELLE;
       const rows = [];
       for (const s of students.rows) {
-        if (isTestAccountName(s.name)) continue;
+        if (istTestkontoRow(s)) continue;
         const resRow = resultsMap.get(`${checkpointId}|${s.id}`) || null;
         const display = personDisplayStatus({
           date: normalizeIsoDate(existing.checkpoint_date),
@@ -14447,7 +14490,8 @@ app.get("/api/teacher/students", isTeacher, async (req, res) => {
         u.password,
         u.temp_password,
         COALESCE(u.first_login, FALSE) AS first_login,
-        COALESCE(u.xp, 0) AS xp
+        COALESCE(u.xp, 0) AS xp,
+        COALESCE(u.is_test_account, FALSE) AS is_test_account
       FROM users u
       WHERE u.role = 'student'
         AND u.class_id = $1
@@ -14468,7 +14512,8 @@ app.get("/api/teacher/students", isTeacher, async (req, res) => {
           name: row.name,
           firstLogin,
           password: otpForDisplay(row),
-          xp: Number(row.xp || 0)
+          xp: Number(row.xp || 0),
+          istTestkonto: istTestkontoRow(row)
         };
       })
     });
@@ -14518,6 +14563,37 @@ app.post("/api/teacher/students", isTeacher, async (req, res) => {
     });
   } catch (err) {
     console.error("❌ POST /api/teacher/students:", err);
+    res.status(500).json({ success: false, message: "Serverfehler" });
+  }
+});
+
+app.post("/api/teacher/students/test-account", isTeacher, async (req, res) => {
+  try {
+    const schoolId = req.session.user.school_id;
+    const studentId = Number(req.body?.studentId);
+    const flag = req.body?.istTestkonto === true;
+    if (!Number.isFinite(studentId) || studentId <= 0) {
+      return res.status(400).json({ success: false, message: "Schülerkonto fehlt." });
+    }
+    const found = await pool.query(
+      `
+      SELECT id, class_id
+      FROM users
+      WHERE id = $1 AND role = 'student' AND school_id = $2
+      LIMIT 1
+    `,
+      [studentId, schoolId]
+    );
+    if (!found.rows.length) {
+      return res.status(404).json({ success: false, message: "Schülerkonto nicht gefunden." });
+    }
+    if (!(await teacherCanAccessClass(pool, req.session.user, found.rows[0].class_id))) {
+      return res.status(403).json({ success: false, message: "Keine Berechtigung für diese Klasse." });
+    }
+    await pool.query(`UPDATE users SET is_test_account = $1 WHERE id = $2`, [flag, studentId]);
+    res.json({ success: true, studentId, istTestkonto: flag });
+  } catch (err) {
+    console.error("❌ POST /api/teacher/students/test-account:", err);
     res.status(500).json({ success: false, message: "Serverfehler" });
   }
 });

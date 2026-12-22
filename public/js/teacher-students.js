@@ -61,6 +61,10 @@
                   <span class="ts-row__meta">${pw}</span>
                 </div>
                 <div class="ts-row__actions">
+                  <label class="ts-test">
+                    <input type="checkbox" data-test-id="${escapeHtml(s.id)}" ${s.istTestkonto ? "checked" : ""} />
+                    Testkonto
+                  </label>
                   <button type="button" class="action ts-reset" data-reset-id="${escapeHtml(s.id)}" data-reset-name="${escapeHtml(s.name)}">Neues Passwort</button>
                   <button type="button" class="tc-delete-btn ts-del" data-del-id="${escapeHtml(s.id)}" data-del-name="${escapeHtml(s.name)}">Löschen</button>
                 </div>
@@ -175,6 +179,10 @@
     root.querySelectorAll("[data-del-id]").forEach((btn) => {
       btn.addEventListener("click", () => deleteStudent(btn.dataset.delId, btn.dataset.delName));
     });
+
+    root.querySelectorAll("[data-test-id]").forEach((box) => {
+      box.addEventListener("change", () => setTestAccount(box.dataset.testId, box.checked));
+    });
   }
 
   async function loadClasses() {
@@ -274,6 +282,37 @@
         ? { name: data.student?.name || name, password: pw }
         : null;
       state.message = `${data.student?.name || name} angelegt.`;
+      await loadStudents();
+    } catch (err) {
+      console.error(err);
+      state.saving = false;
+      state.error = "Netzwerkfehler.";
+      render();
+    }
+  }
+
+  async function setTestAccount(studentId, istTestkonto) {
+    if (!studentId || state.saving) return;
+    state.saving = true;
+    state.error = "";
+    state.message = "";
+    render();
+    try {
+      const res = await fetch("/api/teacher/students/test-account", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId: Number(studentId), istTestkonto: !!istTestkonto })
+      });
+      const data = await res.json().catch(() => null);
+      state.saving = false;
+      if (!res.ok || !data?.success) {
+        state.error = data?.message || "Testkonto konnte nicht gespeichert werden.";
+        render();
+        return;
+      }
+      state.message = istTestkonto ? "Als Testkonto markiert." : "Testkonto-Markierung entfernt.";
       await loadStudents();
     } catch (err) {
       console.error(err);

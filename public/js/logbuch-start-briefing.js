@@ -24,7 +24,7 @@
         "Wie will ich daran arbeiten?"
       ],
       example:
-        "Ich übe Richtig zählen auf Operator-Level und starte mit Rookie-Aufgaben."
+        "Ich übe den Satz des Pythagoras auf Rookie-Level und schaue mir zuerst ein Beispiel an."
     },
     {
       title: "Was-Ziel und Mein Weg zum Ziel",

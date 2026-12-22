@@ -7,6 +7,8 @@ assert.equal(istTestkonto("Testschülerin"), true);
 assert.equal(istTestkonto("Test Schueler"), true);
 assert.equal(istTestkonto("t3"), true);
 assert.equal(istTestkonto("Lina"), false);
+assert.equal(istTestkonto("zeit1"), false);
+assert.equal(istTestkonto("zeit1", [], true), true);
 
 assert.equal(isExplicitHelpRequest("Teilweise, ich brauche noch Hilfe."), false);
 assert.equal(isExplicitHelpRequest("Ich frage gezielt nach Hilfe."), true);

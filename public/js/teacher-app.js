@@ -714,7 +714,14 @@
     if (!plan.hasGoal) {
       return `<section class="td-panel td-today-plan"><p class="td-kicker">Heutiger Plan</p><p>Heute noch kein Tagesziel.</p><p class="td-muted">${escapeHtml(plan.impuls || "")}</p></section>`;
     }
-    const conf = plan.confidence != null ? `${plan.confidence} von 5` : "keine Angabe";
+    const conf =
+      plan.confidence != null && plan.confidenceAfter != null
+        ? `${plan.confidence} → ${plan.confidenceAfter}`
+        : plan.confidenceAfter != null
+          ? `${plan.confidenceAfter} von 5`
+          : plan.confidence != null
+            ? `${plan.confidence} von 5`
+            : "keine Angabe";
     const levelRaw = String(plan.level || "").trim();
     const levelLabel =
       { rookie: "Rookie", operator: "Operator", street_legend: "Street Legend", unterthema: "Unterthema" }[
@@ -732,6 +739,11 @@
       }</p>
       <p><strong>Selbsteinschätzung:</strong> ${escapeHtml(conf)}</p>
       <p><strong>Tagesabschluss:</strong> ${plan.reflected ? "ja" : "nein"}</p>
+      ${
+        plan.goalChanged
+          ? `<p><strong>Ziel hat sich geändert:</strong> ${escapeHtml(plan.newGoalText || "neues Ziel nicht angegeben")}</p>`
+          : ""
+      }
       <p class="td-idea"><strong>Gesprächsimpuls:</strong> ${escapeHtml(plan.impuls || "")}</p>
     </section>`;
   }
@@ -815,7 +827,7 @@
               ? escapeHtml(student.prognosisReason || "noch nicht bestimmbar")
               : "noch nicht bestimmbar"
           } · bewertete Levelchecks ${student.levelcheckCount || 0}</p>
-          <p class="td-muted">Selbsteinschätzung: ${escapeHtml(student.selfSicher || "noch keine")} · Nächster Schritt: ${
+          <p class="td-muted">Training: ${escapeHtml(student.selfSicher || "noch kein Stand")} · Nächster Schritt: ${
             student.levelcheckCount ? "Stand mit Levelcheck weiter prüfen" : "ersten Levelcheck machen"
           }</p>
         </div>

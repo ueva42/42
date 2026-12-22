@@ -137,11 +137,6 @@
               ? `<p class="lesson-card__goal"><strong>Mein Weg zum Ziel:</strong> ${ui.escapeHtml(window.LogbuchRecommend.pathText(entry))}</p>`
               : ""
           }
-          ${
-            window.LogbuchRecommend?.planB(entry)
-              ? `<p class="lesson-card__goal"><strong>Plan B:</strong> ${ui.escapeHtml(window.LogbuchRecommend.planB(entry))}</p>`
-              : ""
-          }
         </div>`;
     }
     const titleText = entry.plan_sentence || entry.goal;
@@ -1042,10 +1037,22 @@
     return window.rewriteTrainingscenterUrl ? window.rewriteTrainingscenterUrl(url) : url;
   }
 
+  function hasTrainingToken(url) {
+    try {
+      return Boolean(new URL(String(url || ""), window.location.origin).searchParams.get("t"));
+    } catch {
+      return /[?&]t=/.test(String(url || ""));
+    }
+  }
+
   function trainingUrlForEntry(entry) {
-    if (entry?.cityMap?.url) return rewriteExerciseUrl(entry.cityMap.url);
+    const city = entry?.cityMap?.url ? rewriteExerciseUrl(entry.cityMap.url) : "";
+    if (city && hasTrainingToken(city)) return city;
     const rec = recFor(entry?.subject);
-    if (rec?.practiceUrl) return rewriteExerciseUrl(rec.practiceUrl);
+    const recUrl = rec?.practiceUrl ? rewriteExerciseUrl(rec.practiceUrl) : "";
+    if (recUrl && hasTrainingToken(recUrl)) return recUrl;
+    if (city) return city;
+    if (recUrl) return recUrl;
     return window.trainingscenterMapUrl ? window.trainingscenterMapUrl() : `${window.TRAININGSCENTER_URL || ""}/`;
   }
 

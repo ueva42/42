@@ -347,6 +347,9 @@
       if (!force && status.setupDismissedAt && status.allDone) return false;
       // Auto: öffnen wenn nicht fertig und nicht dismissed (außer force)
       if (!force && status.setupDismissedAt) return false;
+      if (!force && status.hasClass && status.hasStudents && status.hasTimetable && status.hasLevelplan) {
+        return false;
+      }
       if (!force && status.allDone) {
         // Alles da → einmalig als fertig markieren, kein Overlay
         try {
