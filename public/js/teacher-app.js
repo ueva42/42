@@ -176,7 +176,9 @@
   }
 
   function students() {
-    return (state.view?.students || []).filter((student) => !student.istTestkonto).sort(naturalName);
+    const all = state.view?.students || [];
+    const real = all.filter((student) => !student.istTestkonto);
+    return (real.length ? real : all).sort(naturalName);
   }
 
   function filteredStudents() {

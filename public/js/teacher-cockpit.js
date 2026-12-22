@@ -367,8 +367,17 @@ window.SolHelpAttribution = (function () {
     return false;
   }
 
+  function hideTestAccounts(list) {
+    return (list || []).some((student) => !isTestAccount(student));
+  }
+
+  function visibleClassStudents(list) {
+    const rows = list || [];
+    return hideTestAccounts(rows) ? rows.filter((student) => !isTestAccount(student)) : rows;
+  }
+
   function students() {
-    return (ck.data?.studentsDetail || []).filter((s) => !isTestAccount(s));
+    return visibleClassStudents(ck.data?.studentsDetail || []);
   }
 
   function goals() {
@@ -439,14 +448,16 @@ window.SolHelpAttribution = (function () {
     const live = ck.live && Number(ck.live.class?.id) === Number(ck.classId) ? ck.live : null;
     const lesson = live?.lesson || null;
     const inLesson = Boolean(lesson);
+    const hideTests = hideTestAccounts(live?.students || ck.data?.students || []);
+    const keep = (item) => !hideTests || !isTestAccount(item);
     return {
       lesson,
-      help: inLesson ? (live?.live?.help || []).filter((item) => !isTestAccount(item)) : [],
-      visit: inLesson ? (live?.live?.visit || []).filter((item) => !isTestAccount(item)) : [],
-      noGoal: inLesson ? (live?.live?.noGoal || []).filter((item) => !isTestAccount(item)) : [],
+      help: inLesson ? (live?.live?.help || []).filter(keep) : [],
+      visit: inLesson ? (live?.live?.visit || []).filter(keep) : [],
+      noGoal: inLesson ? (live?.live?.noGoal || []).filter(keep) : [],
       runningCount: live?.live?.runningCount || 0,
-      experts: (live?.live?.experts || []).filter((item) => !isTestAccount(item)),
-      students: (live?.students || []).filter((item) => !isTestAccount(item))
+      experts: (live?.live?.experts || []).filter(keep),
+      students: visibleClassStudents(live?.students || [])
     };
   }
 
@@ -1057,7 +1068,7 @@ window.SolHelpAttribution = (function () {
     if (!ck.beamer) return renderJetztKpis();
     const s = season();
     const k = s?.kpis || {};
-    const roster = (ck.data?.students || []).filter((st) => !isTestAccount(st));
+    const roster = visibleClassStudents(ck.data?.students || []);
     const n = roster.length || students().length || Number(k.classSize) || 0;
     const boss = bossEffective();
     const started = k.started != null ? k.started : students().filter((st) => st.today).length;
@@ -1125,7 +1136,7 @@ window.SolHelpAttribution = (function () {
     const watch = live.visit.length;
     const planned = new Set(
       (ck.data?.students || [])
-        .filter((s) => s.plannedToday && !isTestAccount(s))
+        .filter((s) => s.plannedToday && visibleClassStudents(ck.data?.students || []).some((row) => Number(row.id) === Number(s.id)))
         .map((s) => Number(s.id))
     );
     const working = list.filter((s) => s.today || planned.has(Number(s.id))).length;
@@ -1902,7 +1913,7 @@ window.SolHelpAttribution = (function () {
   }
 
   function rosterStudents() {
-    return (ck.data?.students || []).filter((s) => !isTestAccount(s));
+    return visibleClassStudents(ck.data?.students || []);
   }
 
   function studentByRosterId(id) {
@@ -2524,12 +2535,12 @@ window.SolHelpAttribution = (function () {
   }
 
   function presenceList() {
-    const real = (ck.data?.students || []).filter(
-      (s) => !s.absent && !s.absentToday && !isTestAccount(s)
-    );
-    const tests = ck.beamer
+    const present = (ck.data?.students || []).filter((s) => !s.absent && !s.absentToday);
+    const hideTests = hideTestAccounts(ck.data?.students || []);
+    const real = visibleClassStudents(present);
+    const tests = ck.beamer || !hideTests
       ? []
-      : (ck.data?.students || []).filter((s) => !s.absent && !s.absentToday && isTestAccount(s));
+      : present.filter((s) => isTestAccount(s));
     const sorted = [...real].sort((a, b) =>
       String(a.shortName || a.name || "").localeCompare(String(b.shortName || b.name || ""), "de")
     );
@@ -2581,7 +2592,7 @@ window.SolHelpAttribution = (function () {
     const list = presenceList();
     const counts = { none: 0, goal: 0, done: 0 };
     for (const s of list) {
-      if (isTestAccount(s)) continue;
+      if (hideTestAccounts(ck.data?.students || []) && isTestAccount(s)) continue;
       counts[presenceStatus(s)] += 1;
     }
     const showNames = namesOnBeamer();
@@ -2629,7 +2640,7 @@ window.SolHelpAttribution = (function () {
   function renderBeamerKpis() {
     const s = season();
     const k = s?.kpis || {};
-    const roster = (ck.data?.students || []).filter((st) => !isTestAccount(st));
+    const roster = visibleClassStudents(ck.data?.students || []);
     const n = roster.length || Number(k.classSize) || 0;
     const started = k.started != null ? k.started : roster.filter((st) => st.plannedToday).length;
     const checked = students().filter((st) => st.today?.checked).length;
@@ -3119,7 +3130,7 @@ window.SolHelpAttribution = (function () {
   function renderRouteKpis() {
     const s = season();
     const k = s?.kpis || {};
-    const roster = (ck.data?.students || []).filter((st) => !isTestAccount(st));
+    const roster = visibleClassStudents(ck.data?.students || []);
     const n = roster.length || Number(k.classSize) || 0;
     const started = k.started != null ? k.started : roster.filter((st) => st.plannedToday).length;
     const completed = k.completed != null ? k.completed : roster.filter((st) => st.reflectedToday).length;
