@@ -1190,9 +1190,6 @@
     const q = query || new URLSearchParams(location.search);
     const date = q.get("date") || todayIso();
     state.data = null;
-    if (typeof window.refreshTodayStatus === "function") {
-      window.refreshTodayStatus();
-    }
     loadDay(date);
   }
 

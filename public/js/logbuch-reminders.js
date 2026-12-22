@@ -229,6 +229,8 @@ window.LogbuchReminders = (function () {
   }
 
   function showToast({ entryId, type, subject, title, text }) {
+    const charOverlay = document.getElementById("characterOverlay");
+    if (charOverlay && charOverlay.style.display === "flex") return;
     const root = ensureToastRoot();
     hideToast(entryId, type);
     const id = `reminder-toast-${entryId}-${type}`;
@@ -289,7 +291,9 @@ window.LogbuchReminders = (function () {
   function maybeShowOptIn() {
     if (localStorage.getItem(OPTIN_KEY)) return;
     if (document.getElementById("reminderOptInCard")) return;
-    const host = document.querySelector("#today-screen-root .today-app, #hub-screen-root, .student-page");
+    const charOverlay = document.getElementById("characterOverlay");
+    if (charOverlay && charOverlay.style.display === "flex") return;
+    const host = document.querySelector("#today-screen-root .today-app, #hub-screen-root .hub-wheel-page, #hub-screen-root, .student-page");
     if (!host) return;
 
     const card = document.createElement("article");
@@ -302,7 +306,13 @@ window.LogbuchReminders = (function () {
         <button type="button" class="today-app-btn" id="reminderOptInYes">Erinnerungen aktivieren</button>
         <button type="button" class="today-app-btn today-app-btn--ghost" id="reminderOptInLater">Später</button>
       </div>`;
-    host.prepend(card);
+    if (host.classList.contains("hub-wheel-page") || host.id === "hub-screen-root") {
+      const layout = host.querySelector(".hub-wheel-layout");
+      if (layout) layout.after(card);
+      else host.append(card);
+    } else {
+      host.prepend(card);
+    }
 
     card.querySelector("#reminderOptInYes")?.addEventListener("click", async () => {
       localStorage.setItem(OPTIN_KEY, "yes");

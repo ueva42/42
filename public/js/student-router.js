@@ -68,14 +68,13 @@
     "xp"
   ]);
 
-  const TOP_NAV_SECTIONS = new Set(["hub", "today", "levelplan", "zielsetzung", "materialschrank"]);
+  const TOP_NAV_SECTIONS = new Set(["hub", "today", "levelplan", "zielsetzung", "checkpoint-plan", "materialschrank"]);
   const BOTTOM_NAV_SECTIONS = new Set(["today", "week", "zielsetzung", "taktik-deck"]);
 
   const MORE_SECTIONS = new Set([
     "hub",
     "week",
     "taktik-deck",
-    "checkpoint-plan",
     "hausaufgaben",
     "ueben",
     "gruppenmodus",

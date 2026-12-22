@@ -15,7 +15,7 @@
       nextLabel: "Los geht's"
     },
     {
-      title: "1. Setze dir ein Tagesziel",
+      title: "Setze dir ein Tagesziel",
       paragraphs: ["Am Anfang wählst du, woran du heute arbeiten willst."],
       listIntro: "Du entscheidest:",
       list: [
@@ -37,7 +37,7 @@
       takeaway: "Was-Ziel = Was will ich können?\nMein Weg zum Ziel = Wie komme ich dahin?"
     },
     {
-      title: "2. Mach einen Zwischen-Check",
+      title: "Mach einen Zwischen-Check",
       paragraphs: [
         "Während der Stunde prüfst du kurz, ob du noch auf dem richtigen Weg bist."
       ],
@@ -65,7 +65,7 @@
         "Die App gibt dir nicht einfach die Lösung. Sie hilft dir, selbst weiterzukommen."
     },
     {
-      title: "3. Schau zurück",
+      title: "Schau zurück",
       paragraphs: ["Am Ende der Stunde prüfst du, ob dein Plan funktioniert hat."],
       listIntro: "Du fragst dich:",
       list: [

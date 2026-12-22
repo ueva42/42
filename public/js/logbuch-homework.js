@@ -227,7 +227,11 @@
                     ? ""
                     : `<button type="button" class="hw-btn-icon hw-btn-icon--remind ${remindOn ? "is-on" : ""}" data-hw-remind="${id}" data-remind="${hw.remind !== false ? "1" : "0"}" aria-pressed="${hw.remind !== false ? "true" : "false"}" aria-label="${hw.remind !== false ? "Erinnerung aus" : "Erinnerung an"}" title="${hw.remind !== false ? "Erinnerung an" : "Erinnerung aus"}">🔔</button>`
                 }
-                <button type="button" class="hw-btn-icon hw-btn-icon--delete" data-hw-delete="${id}" aria-label="Hausaufgabe löschen" title="Löschen">Löschen</button>
+                ${
+                  hw.fromTeacher || hw.createdBy === "teacher"
+                    ? `<span class="hw-tile__from">Von der Lehrkraft</span>`
+                    : `<button type="button" class="hw-btn-icon hw-btn-icon--delete" data-hw-delete="${id}" aria-label="Hausaufgabe löschen" title="Löschen">Löschen</button>`
+                }
               </div>`
             : ""
         }
@@ -362,7 +366,7 @@
 
     const banner =
       openToday.length && editable
-        ? `<p class="hw-remind-banner">${openToday.length === 1 ? "1 Hausaufgabe ist heute fällig." : `${openToday.length} Hausaufgaben sind heute fällig.`} Tippe links auf erledigt – oder lösche falsche Einträge.</p>`
+        ? `<p class="hw-remind-banner">${openToday.length === 1 ? "1 Hausaufgabe ist heute fällig." : `${openToday.length} Hausaufgaben sind heute fällig.`} Tippe links auf erledigt. Eigene Einträge kannst du löschen.</p>`
         : "";
 
     const rows = groups.length
@@ -627,6 +631,12 @@
   }
 
   async function deleteHomework(id) {
+    const item = allHomeworkItems().find((hw) => String(hw.id) === String(id));
+    if (item?.fromTeacher || item?.createdBy === "teacher") {
+      state.hwError = "Diese Hausaufgabe hat deine Lehrkraft gestellt. Du kannst sie nicht löschen.";
+      render();
+      return;
+    }
     if (!window.confirm("Diese Hausaufgabe löschen?")) return;
     state.hwBusy = true;
     render();

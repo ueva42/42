@@ -2847,7 +2847,9 @@ function mapHomeworkRow(row) {
     remind: row.remind !== false,
     partnerIds,
     partners,
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    createdBy: row.created_by === "teacher" ? "teacher" : "student",
+    fromTeacher: row.created_by === "teacher"
   };
 }
 
@@ -2931,7 +2933,7 @@ async function purgeExpiredHomework(studentId, asOfDate = todayIsoDate()) {
 }
 
 const HOMEWORK_SELECT_COLS =
-  "id, subject, title, class_done_note, assigned_date, due_date, done, done_note, done_at, remind, partner_ids, created_at";
+  "id, subject, title, class_done_note, assigned_date, due_date, done, done_note, done_at, remind, partner_ids, created_at, created_by";
 
 async function fetchHomeworkForDate(studentId, date, asOfDate = todayIsoDate()) {
   if (date === asOfDate) {
@@ -4801,6 +4803,7 @@ async function migrate() {
   await ensureColumn("student_homework", "class_done_note", "TEXT");
   await ensureColumn("student_homework", "remind", "BOOLEAN NOT NULL DEFAULT TRUE");
   await ensureColumn("student_homework", "partner_ids", "JSONB NOT NULL DEFAULT '[]'::jsonb");
+  await ensureColumn("student_homework", "created_by", "TEXT NOT NULL DEFAULT 'student'");
 
   await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_student_homework_user_due
@@ -8813,10 +8816,26 @@ app.delete("/api/student/homework/:id", isStudent, async (req, res) => {
   try {
     const studentId = req.session.user.id;
     const id = String(req.params.id || "").trim();
+    const existing = await pool.query(
+      `SELECT id, created_by FROM student_homework WHERE id = $1 AND user_id = $2`,
+      [id, studentId]
+    );
+    if (!existing.rows.length) {
+      return res.json({
+        success: false,
+        message: "Hausaufgabe nicht gefunden."
+      });
+    }
+    if (existing.rows[0].created_by === "teacher") {
+      return res.json({
+        success: false,
+        message: "Diese Hausaufgabe hat deine Lehrkraft gestellt. Du kannst sie nicht löschen."
+      });
+    }
     const del = await pool.query(
       `
       DELETE FROM student_homework
-      WHERE id = $1 AND user_id = $2
+      WHERE id = $1 AND user_id = $2 AND COALESCE(created_by, 'student') <> 'teacher'
       RETURNING id
     `,
       [id, studentId]
@@ -9230,6 +9249,26 @@ app.get("/api/student/log/reflect-context", isStudent, async (req, res) => {
       existingReflection = { ...existingReflection, canEdit };
     }
 
+    let lernstandMark = null;
+    try {
+      const goalId = row.what_goal_id;
+      const tier = row.selected_level;
+      if (goalId && tier) {
+        const markRes = await pool.query(
+          `SELECT status FROM level_check_marks WHERE goal_id=$1 AND user_id=$2 AND tier=$3`,
+          [goalId, ownerId, tier]
+        );
+        lernstandMark = {
+          goalId: String(goalId),
+          tier,
+          tierLabel: ACTIVE_LEVEL_LABELS[tier] || LEVEL_CHECK_TIER_LABELS[tier] || tier,
+          status: markRes.rows[0]?.status || "offen"
+        };
+      }
+    } catch (markErr) {
+      console.error("⚠️ reflect lernstandMark:", markErr);
+    }
+
     let groupContext = null;
     try {
       const { classId, schoolId } = await getStudentClassContext(actorId);
@@ -9319,7 +9358,8 @@ app.get("/api/student/log/reflect-context", isStudent, async (req, res) => {
       actorUserId: actorId,
       ownerUserId: ownerId,
       sharedHandoff: access.shared,
-      groupContext
+      groupContext,
+      lernstandMark
     });
   } catch (err) {
     console.error("❌ /api/student/log/reflect-context:", err);

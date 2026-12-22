@@ -67,6 +67,7 @@
     error: "",
     focusLevelcheckGoals: true,
     training: null,
+    confirmSkip: null,
     redeemCode: "",
     selectedGoalId: null,
     focusSelect: null
@@ -176,6 +177,56 @@
     if (!entry) return "offen";
     if (typeof entry === "object" && entry.status) return entry.status;
     return "sicher";
+  }
+
+  const TIER_RANK = { rookie: 1, operator: 2, street_legend: 3 };
+  const TRAINING_TIER_KEY = { rookie: "rookie", operator: "operator", street_legend: "streetLegend" };
+
+  function trainingConfirmsTier(goal, tierId) {
+    const thema = selectedThema();
+    const item = trainingForGoal(thema, goal);
+    const key = TRAINING_TIER_KEY[tierId];
+    const stufe = key && item?.stufen ? item.stufen[key] : null;
+    if (!stufe) return false;
+    if (String(stufe.anzeige || "").trim() === "sicher") return true;
+    return Number.isInteger(stufe.solved) && stufe.solved >= 6;
+  }
+
+  function checkLevelCoversTier(checkLevel, tierId) {
+    const need = TIER_RANK[tierId] || 0;
+    const got = TIER_RANK[checkLevel] || TIER_RANK.rookie;
+    return need > 0 && got >= need;
+  }
+
+  function levelcheckConfirmsTier(goal, tierId) {
+    const themaId = selectedThema()?.id;
+    const records = levelcheckRecordsForThema(themaId);
+    return records.some((lc) => {
+      const linked = (lc.linkedGoalIds || []).map(String);
+      if (linked.length && !linked.includes(String(goal.id))) return false;
+      if (!linked.length) return false;
+      const passed =
+        String(lc.status || "") === "bestaetigt" ||
+        lc.levelcheckPassed === true;
+      if (!passed) return false;
+      return checkLevelCoversTier(lc.checkLevel || "rookie", tierId);
+    });
+  }
+
+  function isConfirmedSicher(goal, tierId) {
+    if (!goal || tierStatus(goal, tierId) !== "sicher") return false;
+    return trainingConfirmsTier(goal, tierId) || levelcheckConfirmsTier(goal, tierId);
+  }
+
+  function statusDisplayLabel(goal, tierId) {
+    const status = tierStatus(goal, tierId);
+    if (status !== "sicher") return STATUS_META[status]?.label || "Offen";
+    return isConfirmedSicher(goal, tierId) ? "Sicher · bestätigt" : "Sicher · selbst eingeschätzt";
+  }
+
+  function lowerOpenTier(goal, tierId) {
+    const rank = TIER_RANK[tierId] || 0;
+    return markTiers().find((tier) => (TIER_RANK[tier.id] || 0) < rank && tierStatus(goal, tier.id) === "offen") || null;
   }
 
   function goalMatchesStatusFilter(goal) {
@@ -873,7 +924,9 @@
         const meta = STATUS_META[status];
         const open = !!(sheetForGoal && state.sheet.via !== "stage" && state.sheet.tier === tier.id);
         const busy = state.saving === `${goal.id}_${tier.id}`;
-        return `<button type="button" class="lp-pill lp-pill--${tier.id} lp-pill--${status} ${open ? "is-open" : ""} ${busy ? "is-busy" : ""}" data-lp-pill="${escapeHtml(goal.id)}" data-lp-tier="${escapeHtml(tier.id)}" aria-expanded="${open ? "true" : "false"}" aria-label="${escapeHtml(tier.label)}: ${escapeHtml(meta.label)}. Status setzen." ${busy ? "disabled" : ""}><span class="lp-pill__tier">${tierShort(tier.id)}</span><span aria-hidden="true">·</span><span class="lp-pill__status">${escapeHtml(meta.label)}</span>${status === "sicher" ? `<span class="lp-pill__icon" aria-hidden="true">${meta.icon}</span>` : ""}</button>`;
+        const label = statusDisplayLabel(goal, tier.id);
+        const confirmed = status === "sicher" && isConfirmedSicher(goal, tier.id);
+        return `<button type="button" class="lp-pill lp-pill--${tier.id} lp-pill--${status} ${confirmed ? "is-confirmed" : ""} ${open ? "is-open" : ""} ${busy ? "is-busy" : ""}" data-lp-pill="${escapeHtml(goal.id)}" data-lp-tier="${escapeHtml(tier.id)}" aria-expanded="${open ? "true" : "false"}" aria-label="${escapeHtml(tier.label)}: ${escapeHtml(label)}. Status setzen." ${busy ? "disabled" : ""}><span class="lp-pill__tier">${tierShort(tier.id)}</span><span aria-hidden="true">·</span><span class="lp-pill__status">${escapeHtml(status === "sicher" ? "Sicher" : meta.label)}</span>${status === "sicher" ? `<span class="lp-pill__kind">${confirmed ? "bestätigt" : "selbst eingeschätzt"}</span>` : ""}${status === "sicher" ? `<span class="lp-pill__icon" aria-hidden="true">${meta.icon}</span>` : ""}</button>`;
       })
       .join("");
     let panel = "";
@@ -1470,7 +1523,7 @@
           .map((tier) => {
             const raw = statusOf(goal, tier.id);
             const st = STATUS_META[raw] ? raw : "offen";
-            return `${tier.label} ${STATUS_META[st].label}`;
+            return `${tier.label} ${statusDisplayLabel(goal, tier.id)}`;
           })
           .join(", ");
         const hasTraining = !!trainingForGoal(thema, goal)?.trainingUrl;
@@ -1685,8 +1738,9 @@
     const after = lcIndex == null ? "" : ` · danach Levelcheck ${lcIndex + 1}`;
     const raw = tier ? model.statusOf(goal, tier.id) : "sicher";
     const status = STATUS_META[raw] ? raw : "offen";
+    const nowStatusLabel = tier ? statusDisplayLabel(goal, tier.id) : "Sicher";
     const chip = tier
-      ? `<span class="lp-now__chip"><i class="g-tier-dot" aria-hidden="true"></i>${escapeHtml(tier.label)}</span>${extra ? `<span class="lp-now__bonus">Bonus</span>` : ""}<span class="lp-now__status">${escapeHtml(STATUS_META[status].label)}</span>`
+      ? `<span class="lp-now__chip"><i class="g-tier-dot" aria-hidden="true"></i>${escapeHtml(tier.label)}</span>${extra ? `<span class="lp-now__bonus">Bonus</span>` : ""}<span class="lp-now__status">${escapeHtml(nowStatusLabel)}</span>`
       : `<span class="lp-now__chip lp-now__chip--done">Sicher</span>`;
     const blurb = !tier
       ? "Alle Stufen dieser Mission sind sicher. Im Logbuch kannst du eine Stufe weiter anpassen."
@@ -1778,7 +1832,7 @@
           .map((tier) => {
             const raw = model.statusOf(goal, tier.id);
             const st = STATUS_META[raw] ? raw : "offen";
-            return `${tier.label} ${STATUS_META[st].label}`;
+            return `${tier.label} ${statusDisplayLabel(goal, tier.id)}`;
           })
           .join(", ");
         const tagHtml = tag.text
@@ -1821,7 +1875,7 @@
             const raw = model.statusOf(goal, tier.id);
             const st = STATUS_META[raw] ? raw : "offen";
             const busy = state.saving === `${goal.id}_${tier.id}`;
-            return `<button type="button" class="lp-log__btn lp-log__btn--${tier.id} lp-log__btn--${st}" data-lp-cycle="${escapeHtml(goal.id)}" data-lp-tier="${escapeHtml(tier.id)}" data-lp-status="${st}" aria-label="${escapeHtml(tier.label)}: ${escapeHtml(STATUS_META[st].label)}. Antippen zum Ändern." ${busy ? "disabled" : ""}><span class="lp-mdot lp-mdot--${tier.id} lp-mdot--${st}" aria-hidden="true"></span>${tierShort(tier.id)} · ${escapeHtml(STATUS_META[st].label)}</button>`;
+            return `<button type="button" class="lp-log__btn lp-log__btn--${tier.id} lp-log__btn--${st}" data-lp-cycle="${escapeHtml(goal.id)}" data-lp-tier="${escapeHtml(tier.id)}" data-lp-status="${st}" aria-label="${escapeHtml(tier.label)}: ${escapeHtml(statusDisplayLabel(goal, tier.id))}. Antippen zum Ändern." ${busy ? "disabled" : ""}><span class="lp-mdot lp-mdot--${tier.id} lp-mdot--${st}" aria-hidden="true"></span>${tierShort(tier.id)} · ${escapeHtml(st === "sicher" ? statusDisplayLabel(goal, tier.id) : STATUS_META[st].label)}</button>`;
           })
           .join("");
         return `
@@ -1921,7 +1975,7 @@
     const tier = markTiers().find((entry) => entry.id === model.focus?.id) || null;
     const raw = tier && goal ? model.statusOf(goal, tier.id) : "sicher";
     const status = STATUS_META[raw] ? raw : "offen";
-    const statusLabel = tier ? STATUS_META[status].label : "Sicher";
+    const statusLabel = tier && goal ? statusDisplayLabel(goal, tier.id) : "Sicher";
     const meta = [
       tier ? tier.label : "",
       statusLabel,
@@ -2089,7 +2143,7 @@
       views,
       defaultView: "uebersicht"
     });
-    root.innerHTML = visuals?.pageShell(`<div class="lp-wrap spielfeld-page">${renderBody()}</div>`) || "";
+    root.innerHTML = visuals?.pageShell(`<div class="lp-wrap spielfeld-page">${skipConfirmHtml()}${renderBody()}</div>`) || "";
     bindHandlers(root);
     window.Spielfeld?.afterRender();
     restoreSelection(root, roadScroll);
@@ -2203,6 +2257,17 @@
   }
 
   function bindHandlers(root) {
+    root.querySelector("[data-lp-skip-yes]")?.addEventListener("click", () => {
+      const pending = state.confirmSkip;
+      state.confirmSkip = null;
+      if (pending) setStatus(pending.goalId, pending.tier, pending.status);
+      else render();
+    });
+    root.querySelector("[data-lp-skip-no]")?.addEventListener("click", () => {
+      state.confirmSkip = null;
+      render();
+    });
+
     root.querySelectorAll("[data-lp-subject]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.selectedSubject = btn.dataset.lpSubject;
@@ -2289,7 +2354,7 @@
         const goalId = btn.dataset.lpCycle;
         const tier = btn.dataset.lpTier;
         const current = btn.dataset.lpStatus || "offen";
-        setStatus(goalId, tier, NEXT_STATUS[current] || "offen");
+        requestSetStatus(goalId, tier, NEXT_STATUS[current] || "offen");
       });
     });
 
@@ -2306,7 +2371,7 @@
     root.querySelectorAll("[data-lp-mark-safe]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!btn.dataset.lpMarkSafe || !btn.dataset.lpTier) return;
-        setStatus(btn.dataset.lpMarkSafe, btn.dataset.lpTier, "sicher");
+        requestSetStatus(btn.dataset.lpMarkSafe, btn.dataset.lpTier, "sicher");
       });
     });
 
@@ -2388,7 +2453,7 @@
         const tier = btn.dataset.lpPickTier;
         const status = btn.dataset.lpPick;
         closeOverlay();
-        setStatus(goalId, tier, status);
+        requestSetStatus(goalId, tier, status);
       });
     });
 
@@ -2662,7 +2727,43 @@
     }
   }
 
+  function skipConfirmHtml() {
+    const pending = state.confirmSkip;
+    if (!pending) return "";
+    const lower = pending.lowerLabel || "die niedrigere Stufe";
+    const higher = pending.tierLabel || "diese Stufe";
+    return `
+      <div class="lp-confirm" role="alertdialog" aria-labelledby="lp-confirm-title">
+        <p id="lp-confirm-title">${escapeHtml(lower)} ist noch offen. Willst du ${escapeHtml(higher)} trotzdem als sicher eintragen?</p>
+        <div class="lp-confirm__actions">
+          <button type="button" class="lp-now__safe" data-lp-skip-yes>Ja, trotzdem eintragen</button>
+          <button type="button" class="lp-sheet__close" data-lp-skip-no>Nein, erst ${escapeHtml(lower)}</button>
+        </div>
+      </div>`;
+  }
+
+  function requestSetStatus(goalId, tier, status) {
+    if (status === "sicher") {
+      const goal = findGoal(goalId);
+      const lower = goal ? lowerOpenTier(goal, tier) : null;
+      if (lower) {
+        const tierMeta = markTiers().find((entry) => entry.id === tier);
+        state.confirmSkip = {
+          goalId,
+          tier,
+          status,
+          lowerLabel: lower.label,
+          tierLabel: tierMeta?.label || tier
+        };
+        render();
+        return;
+      }
+    }
+    setStatus(goalId, tier, status);
+  }
+
   async function setStatus(goalId, tier, status) {
+    state.confirmSkip = null;
     state.saving = `${goalId}_${tier}`;
     state.error = "";
     state.message = "";

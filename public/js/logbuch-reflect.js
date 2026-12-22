@@ -50,7 +50,10 @@
     practice: false,
     nextStepsBySubject: {},
     hasGoalsBySubject: {},
-    savedFeedback: null
+    savedFeedback: null,
+    lernstandMark: null,
+    lernstandAsk: false,
+    lernstandBusy: false
   };
 
   const ASK_TOTAL = 6;
@@ -237,6 +240,8 @@
     state.disturbDone = false;
     state.submitting = false;
     state.savedFeedback = null;
+    state.lernstandAsk = false;
+    state.lernstandBusy = false;
   }
 
   async function hydratePlanFields(entry) {
@@ -288,6 +293,7 @@
       data.existingCheck?.selected_strategy_name ||
       null;
     state.existingReflection = data.existingReflection || null;
+    state.lernstandMark = data.lernstandMark || null;
     if (state.existingReflection?.canEdit) applyReflectionToState(state.existingReflection);
     await loadRecommendation(state.entry);
     return true;
@@ -1042,21 +1048,70 @@
     return parts.join(" ");
   }
 
+  function shouldAskLernstandInArbeit() {
+    const mark = state.lernstandMark;
+    if (!mark?.goalId || !mark?.tier) return false;
+    if (String(mark.status || "offen") !== "offen") return false;
+    const reached = state.goalReachedAnswer;
+    return reached === "ja_sicher" || reached === "teilweise_uebung";
+  }
+
+  function lernstandAskLabel() {
+    return state.lernstandMark?.tierLabel || "diese Stufe";
+  }
+
+  async function markLernstandInArbeit() {
+    const mark = state.lernstandMark;
+    if (!mark?.goalId || !mark?.tier || state.lernstandBusy) return;
+    state.lernstandBusy = true;
+    render();
+    try {
+      const res = await fetch("/api/student/levelcheck-mark", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goalId: mark.goalId, tier: mark.tier, status: "in_arbeit" })
+      });
+      const data = await res.json().catch(() => ({}));
+      state.lernstandBusy = false;
+      if (!data.success) {
+        state.errorMsg = data.message || "Lernstand konnte nicht geändert werden.";
+        render();
+        return;
+      }
+      state.lernstandMark = { ...mark, status: "in_arbeit" };
+      state.lernstandAsk = false;
+      render();
+    } catch (err) {
+      console.error(err);
+      state.lernstandBusy = false;
+      state.errorMsg = "Netzwerkfehler – Lernstand unverändert.";
+      render();
+    }
+  }
+
   function renderSavedFeedback(ui) {
     const sentence = state.savedFeedback || buildFeedbackSentence();
     const homeLabel =
       state.practice || state.entry?.isPractice || state.entry?.entry_kind === "practice"
         ? "Weiter zu Üben"
         : "Weiter zu Mein Tag";
+    const ask = state.lernstandAsk
+      ? `<p class="plan-next-modal__text">Willst du ${ui.escapeHtml(lernstandAskLabel())} jetzt als in Arbeit markieren?</p>
+          <div class="plan-next-modal__actions">
+            <button type="button" class="btn-primary logbuch-submit today-app-btn" id="reflectLernstandYes" ${state.lernstandBusy ? "disabled" : ""}>Ja, als in Arbeit markieren</button>
+            <button type="button" class="today-app-btn today-app-btn--ghost" id="reflectLernstandNo">Nein, so lassen</button>
+          </div>`
+      : `<div class="plan-next-modal__actions">
+            <button type="button" class="btn-primary logbuch-submit today-app-btn" id="reflectFeedbackHome">${ui.escapeHtml(homeLabel)}</button>
+          </div>`;
     return `
       <div class="plan-next-modal-backdrop plan-next-modal-backdrop--ask" role="dialog" aria-modal="true" aria-label="Rückmeldung">
         <div class="plan-next-modal plan-next-modal--ask">
           <p class="plan-next-modal__kicker">Gespeichert</p>
           <h3 class="plan-next-modal__title">Dein Blick zurück</h3>
           <p class="plan-next-modal__text reflect-feedback-sentence">${ui.escapeHtml(sentence)}</p>
-          <div class="plan-next-modal__actions">
-            <button type="button" class="btn-primary logbuch-submit today-app-btn" id="reflectFeedbackHome">${ui.escapeHtml(homeLabel)}</button>
-          </div>
+          ${state.errorMsg ? `<p class="plan-next-modal__text">${ui.escapeHtml(state.errorMsg)}</p>` : ""}
+          ${ask}
         </div>
       </div>`;
   }
@@ -1076,9 +1131,15 @@
       teardownAskModal();
       root.innerHTML = `<div class="plan-app reflect-app plan-app--ask"></div>${renderSavedFeedback(ui)}`;
       portalAskModal(root);
-      askModalScope(root)
-        .querySelector("#reflectFeedbackHome")
-        ?.addEventListener("click", goHomeFromReflect);
+      const scope = askModalScope(root);
+      scope.querySelector("#reflectFeedbackHome")?.addEventListener("click", goHomeFromReflect);
+      scope.querySelector("#reflectLernstandYes")?.addEventListener("click", () => {
+        markLernstandInArbeit();
+      });
+      scope.querySelector("#reflectLernstandNo")?.addEventListener("click", () => {
+        state.lernstandAsk = false;
+        render();
+      });
       return;
     }
 
@@ -1541,6 +1602,7 @@
       }
       state.submitting = false;
       state.savedFeedback = buildFeedbackSentence();
+      state.lernstandAsk = shouldAskLernstandInArbeit();
       render();
     } catch (err) {
       console.error(err);
@@ -1560,6 +1622,7 @@
     state.pickerFocusEntryId = state.entryId;
     resetReflectForm();
     state.savedFeedback = null;
+    state.lernstandMark = null;
     teardownAskModal();
 
     const root = document.getElementById("reflect-screen-root");

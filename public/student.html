@@ -92,6 +92,7 @@ a { color: inherit; }
 .loading-overlay.hide {
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
 }
 
 .loading-content {
@@ -7495,6 +7496,7 @@ body.student-app .card.section > h2 {
   position: relative;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px;
   min-height: 108px;
@@ -7566,11 +7568,17 @@ body.student-app .card.section > h2 {
 }
 
 .hw-tile__body {
-  flex: 1;
+  flex: 1 1 140px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.hw-tile__from {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  text-align: right;
 }
 
 .hw-tile__subject {
@@ -7611,8 +7619,11 @@ body.student-app .card.section > h2 {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  justify-content: flex-start;
   gap: 6px;
   flex-shrink: 0;
+  position: static;
+  margin-left: auto;
 }
 
 .hw-btn-icon--delete {
@@ -12896,7 +12907,7 @@ h2 {
   display: none;
   align-items: center;
   justify-content: center;
-  z-index: 40;
+  z-index: 13000;
   padding: 20px;
   box-sizing: border-box;
 }
@@ -13983,6 +13994,42 @@ button.today-city-map {
   border-color: var(--lp-tier);
   background: color-mix(in srgb, var(--lp-tier) 42%, #060b1d);
   color: #f8fafc;
+}
+#levelplan-section .lp-pill--sicher.is-confirmed {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+#levelplan-section .lp-pill__kind {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.88;
+}
+#levelplan-section .lp-confirm {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 14000;
+  width: min(420px, calc(100vw - 32px));
+  margin: 0;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(242, 196, 0, 0.55);
+  background: rgba(8, 10, 18, 0.96);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+#levelplan-section .lp-confirm p {
+  margin: 0 0 12px;
+  color: #f8fafc;
+  line-height: 1.45;
+  font-size: 16px;
+}
+#levelplan-section .lp-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#levelplan-section .lp-confirm__actions button {
+  min-height: 44px;
 }
 #levelplan-section .lp-pill.is-open {
   border-color: var(--lp-tier);
@@ -15352,6 +15399,7 @@ button.today-city-map {
       <button type="button" class="student-topnav-item" data-section="today">Heute</button>
       <button type="button" class="student-topnav-item" data-section="levelplan">Lernstand</button>
       <button type="button" class="student-topnav-item" data-section="zielsetzung">Ziele</button>
+      <button type="button" class="student-topnav-item" data-section="checkpoint-plan">Checks</button>
       <button type="button" class="student-topnav-item" data-section="materialschrank">Materialschrank</button>
       <button type="button" class="student-topnav-mehr">Mehr</button>
     </nav>
@@ -15686,7 +15734,6 @@ button.today-city-map {
       <button type="button" class="student-more-link" data-section="zielsetzung">Zielsetzung <span>›</span></button>
       <button type="button" class="student-more-link" data-section="materialschrank">Materialschrank <span>›</span></button>
       <button type="button" class="student-more-link" data-section="taktik-deck">Taktik-Deck <span>›</span></button>
-      <button type="button" class="student-more-link" data-section="checkpoint-plan">Meine Checks <span>›</span></button>
       <button type="button" class="student-more-link" data-section="gruppenmodus">Gruppenarbeit <span>›</span></button>
       <button type="button" class="student-more-link" data-section="missionen">Missionen <span>›</span></button>
       <button type="button" class="student-more-link" data-section="belohnungen">Belohnungen <span>›</span></button>
@@ -15729,6 +15776,7 @@ button.today-city-map {
 <script src="/js/demo-banner.js?v=2"></script>
 <script src="/js/client-cache-reset.js?v=4"></script>
 <script src="/js/auth-fetch.js?v=23"></script>
+<script src="/js/student-get-cache.js?v=1"></script>
 <script src="/js/freedom-ranks.js?v=3"></script>
 <script src="/js/student-feature-modules.js?v=2"></script>
 <script src="/js/logbuch-constants.js?v=13"></script>
@@ -15739,25 +15787,25 @@ button.today-city-map {
 <script src="/js/logbuch-coach.js?v=10"></script>
 <script src="/js/logbuch-hub.js?v=65"></script>
 <script src="/js/logbuch-visuals.js?v=26"></script>
-<script src="/js/logbuch-reminders.js?v=6"></script>
+<script src="/js/logbuch-reminders.js?v=7"></script>
 <script src="/js/logbuch-group-invites.js?v=4"></script>
 <script src="/js/logbuch-swipe.js"></script>
 <script src="/js/spielfeld.js?v=4"></script>
-<script src="/js/student-router.js?v=17"></script>
+<script src="/js/student-router.js?v=18"></script>
 <script src="/js/logbuch-plan.js?v=73"></script>
 <script src="/js/logbuch-check.js?v=19"></script>
-<script src="/js/logbuch-reflect.js?v=20"></script>
-<script src="/js/logbuch-today.js?v=67"></script>
+<script src="/js/logbuch-reflect.js?v=21"></script>
+<script src="/js/logbuch-today.js?v=68"></script>
 <script src="/js/logbuch-ueben.js?v=9"></script>
 <script src="/js/logbuch-week.js?v=13"></script>
 <script type="module" src="/js/levelplan-route.js?v=3"></script>
-<script src="/js/logbuch-levelplan.js?v=55"></script>
-<script src="/js/logbuch-start-briefing.js?v=4"></script>
+<script src="/js/logbuch-levelplan.js?v=56"></script>
+<script src="/js/logbuch-start-briefing.js?v=5"></script>
 <script src="/js/logbuch-taktik-deck.js?v=7"></script>
 <script src="/js/logbuch-zielsetzung.js?v=43"></script>
 <script src="/js/logbuch-checkpoint-plan.js?v=16"></script>
 <script src="/js/logbuch-materialschrank.js?v=9"></script>
-<script src="/js/logbuch-homework.js?v=6"></script>
+<script src="/js/logbuch-homework.js?v=7"></script>
 <script src="/js/logbuch-gruppenmodus.js?v=38"></script>
 <script src="/js/logbuch-screens.js?v=13"></script>
 
@@ -15769,11 +15817,11 @@ function hideLoader() {
   const overlay = document.getElementById("loadingOverlay");
   if (!overlay) return;
   overlay.classList.add("hide");
-  setTimeout(() => { overlay.style.display = "none"; }, 900);
+  overlay.style.display = "none";
 }
 
 window.addEventListener("load", () => {
-  setTimeout(hideLoader, 2200);
+  if (window.__studentBooted) hideLoader();
 });
 setTimeout(hideLoader, 5000);
 
