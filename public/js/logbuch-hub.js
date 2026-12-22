@@ -242,33 +242,39 @@
     };
   }
 
-  function todayStats(blocks) {
-    const visible = visibleBlocks(blocks);
-    const withEntry = visible.filter((b) => b.entry);
-    return {
-      total: visible.length,
-      done: withEntry.filter((b) => b.entry?.hasReflection).length,
-      planned: withEntry.length
-    };
+  function blockNeedsMidCheck(block) {
+    const entry = block?.entry;
+    return (
+      (typeof block?.needsMidCheck === "boolean" ? block.needsMidCheck : null) ??
+      (typeof entry?.needsMidCheck === "boolean" ? entry.needsMidCheck : false)
+    );
   }
 
-  function remainingTodaySteps(blocks) {
-    let n = 0;
+  function todayStepStats(blocks) {
+    let total = 0;
+    let done = 0;
     for (const block of visibleBlocks(blocks)) {
       const entry = block.entry;
       const subject = entry?.subject || block.slot?.subject;
-      if (!entry) {
-        if (!subjectHasGoals(subject)) continue;
-        n += 1;
-        continue;
+      if (!entry && !subjectHasGoals(subject)) continue;
+
+      total += 1;
+      if (entry) done += 1;
+
+      if (!entry) continue;
+
+      if (blockNeedsMidCheck(block)) {
+        total += 1;
+        if (entry.hasCheck) done += 1;
       }
-      const needsMidCheck =
-        (typeof block.needsMidCheck === "boolean" ? block.needsMidCheck : null) ??
-        (typeof entry.needsMidCheck === "boolean" ? entry.needsMidCheck : false);
-      if (needsMidCheck && !entry.hasCheck) n += 1;
-      if (!entry.hasReflection) n += 1;
+      total += 1;
+      if (entry.hasReflection) done += 1;
     }
-    return n;
+    return {
+      total,
+      done,
+      remaining: Math.max(0, total - done)
+    };
   }
 
   function firstNameFromProfile(p) {
@@ -356,27 +362,16 @@
   }
 
   function nextStepProgress(stats, step) {
-    if (!step || step.label === "Mein Tag ansehen" || (stats.total > 0 && stats.done >= stats.total)) {
-      const total = Math.max(1, stats.total || 1);
-      return {
-        done: stats.total ? stats.done : 1,
-        total,
-        pct: 100,
-        meta: stats.total ? `${stats.done} von ${stats.total} Schritten erledigt` : "Alles erledigt für heute"
-      };
-    }
-    if (step.label === "Tagesziel setzen") {
-      const total = Math.max(1, stats.total || 1);
-      const done = stats.planned || 0;
-      return {
-        done,
-        total,
-        pct: Math.round((done / total) * 100),
-        meta: `${done} von ${total} Tagesziel${total === 1 ? "" : "e"} erledigt`
-      };
-    }
-    const total = Math.max(1, stats.total || 1);
+    const total = stats.total || 0;
     const done = stats.done || 0;
+    if (!step || step.label === "Mein Tag ansehen" || (total > 0 && done >= total) || total === 0) {
+      return {
+        done: total ? done : 1,
+        total: Math.max(1, total || 1),
+        pct: 100,
+        meta: total ? `${done} von ${total} Schritten erledigt` : "Alles erledigt für heute"
+      };
+    }
     return {
       done,
       total,
@@ -386,11 +381,11 @@
   }
 
   function heuteLead(blocks) {
-    const remaining = remainingTodaySteps(blocks);
+    const stats = todayStepStats(blocks);
     if (visibleBlocks(blocks).length === 0) return "Schau, was heute ansteht.";
-    if (remaining <= 0) return "Alles erledigt für heute.";
-    if (remaining === 1) return "Ein Schritt fehlt noch für heute.";
-    return `${remaining} Schritte fehlen noch für heute.`;
+    if (stats.remaining <= 0) return "Alles erledigt für heute.";
+    if (stats.remaining === 1) return "Ein Schritt fehlt noch für heute.";
+    return `${stats.remaining} Schritte fehlen noch für heute.`;
   }
 
   function classLineName() {
@@ -851,7 +846,7 @@
     if (!root) return;
     const ui = UI();
     const p = window.__studentProfile || {};
-    const stats = todayStats(state.blocks);
+    const stats = todayStepStats(state.blocks);
     const step = state.nextStep || computeNextStep(state.blocks, state.todayDate);
     const progress = nextStepProgress(stats, step);
     const firstName = firstNameFromProfile(p);
@@ -1057,7 +1052,7 @@
       }
     }
 
-    const stats = todayStats(state.blocks);
+    const stats = todayStepStats(state.blocks);
     const step = state.nextStep;
     if (step) {
       set("hubNextTitle", nextStepTitle(step));

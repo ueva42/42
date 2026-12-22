@@ -1,0 +1,627 @@
+/* Einheitliches Aussehen der Schüler-App. Nur Darstellung. */
+
+body.student-app {
+  font-family: var(--font-text) !important;
+  font-size: var(--fs-md);
+  color: var(--text) !important;
+}
+
+body.student-app h1,
+body.student-app h2,
+body.student-app h3,
+body.student-app .spielfeld-head__title,
+body.student-app .spielfeld-head__where,
+body.student-app .spielfeld-tile h3,
+body.student-app .g-h2,
+body.student-app .page-hero__title,
+body.student-app .hub-hero__title,
+body.student-app .today-overview-hero__title,
+body.student-app .hw-block__title,
+body.student-app .hw-tile__title,
+body.student-app .hw-tile__subject {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+body.student-app .spielfeld-head__title {
+  font: 700 italic var(--fs-xl) / 1.05 var(--font-display) !important;
+}
+
+@media (min-width: 768px) {
+  body.student-app .spielfeld-head__title {
+    font-size: var(--fs-2xl) !important;
+  }
+}
+
+body.student-app .spielfeld-head__where {
+  font: 700 italic var(--fs-lg) var(--font-display) !important;
+  color: var(--text) !important;
+}
+
+body.student-app .spielfeld-tile h3,
+body.student-app .today-work-card h3,
+body.student-app .hw-block__title {
+  font: 700 italic var(--fs-lg) / 1.15 var(--font-display) !important;
+  color: var(--text) !important;
+}
+
+body.student-app p,
+body.student-app .spielfeld-tile p,
+body.student-app .tz-ask__kann,
+body.student-app .today-work-card p {
+  font-family: var(--font-text) !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+}
+
+body.student-app .tz-ask__kann {
+  font-size: var(--fs-md) !important;
+  line-height: 1.4 !important;
+  color: var(--text) !important;
+}
+
+body.student-app .spielfeld-tile p,
+body.student-app .today-work-card p,
+body.student-app .hw-tile__due,
+body.student-app .hw-block__sub {
+  font-size: var(--fs-md) !important;
+  color: var(--text) !important;
+}
+
+body.student-app .spielfeld-card-label,
+body.student-app .today-overview-hero__eyebrow,
+body.student-app .hw-tile__subject {
+  display: block;
+  margin: 0 0 6px;
+  background: none !important;
+  color: var(--text-muted) !important;
+  font: 600 var(--fs-sm) / 1.3 var(--font-text) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  padding: 0 !important;
+}
+
+/* Ein gelbes Etikett nur im Seitenkopf */
+body.student-app .spielfeld-tile .g-kicker,
+body.student-app .today-work-card .g-kicker,
+body.student-app .hw-panel .g-kicker {
+  display: none !important;
+}
+
+body.student-app .g-kicker,
+body.student-app .lp-kicker,
+body.student-app .page-eyebrow,
+body.student-app [class*="kicker"],
+body.student-app [class*="eyebrow"] {
+  background: none !important;
+  color: var(--text-muted) !important;
+  padding: 0 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font: 600 var(--fs-sm) / 1.3 var(--font-text) !important;
+}
+
+body.student-app .spielfeld-head .g-kicker,
+body.student-app .today-overview-hero__eyebrow,
+body.student-app #hubHeuteKicker {
+  display: inline-block !important;
+  width: max-content;
+  background: var(--yellow) !important;
+  color: #11131c !important;
+  font: 700 var(--fs-xs) / 1.2 var(--font-text) !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  border-radius: 3px !important;
+  padding: 3px 8px !important;
+}
+
+body.student-app .spielfeld-head .g-kicker,
+body.student-app .today-overview-hero__eyebrow,
+body.student-app #hubHeuteKicker {
+  font: 700 var(--fs-xs) / 1.2 var(--font-text) !important;
+  letter-spacing: 0.12em !important;
+}
+
+/* Glasflächen */
+body.student-app .g-panel,
+body.student-app .spielfeld-head,
+body.student-app .spielfeld-tile,
+body.student-app .student-card,
+body.student-app .today-work-card,
+body.student-app .today-overview-hero,
+body.student-app .today-subject-tile,
+body.student-app .today-focus-card,
+body.student-app .hub-wheel-panel,
+body.student-app .hw-panel,
+body.student-app .hw-tile,
+body.student-app .hw-block,
+body.student-app .hw-modal,
+body.student-app .reminder-optin,
+body.student-app .glow-panel,
+body.student-app .plan-saved-goal,
+body.student-app .tz-ask__card {
+  background: var(--glass-bg) !important;
+  background-image: none !important;
+  border: var(--glass-border) !important;
+  border-radius: var(--radius-card) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: none !important;
+}
+
+body.student-app .g-panel::after,
+body.student-app .spielfeld-head[data-kachel]::after {
+  background: none !important;
+}
+
+/* Knöpfe */
+body.student-app .today-app-btn:not(.today-app-btn--ghost),
+body.student-app .g-btn-primary,
+body.student-app .spielfeld-go,
+body.student-app .lp-train__go,
+body.student-app .hub-btn-primary,
+body.student-app .hub-hero-btn--primary,
+body.student-app .hub-wheel-btn--go,
+body.student-app .hw-add-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-height: 48px !important;
+  padding: 0 18px !important;
+  background: var(--yellow) !important;
+  color: #11131c !important;
+  border: 0 !important;
+  border-radius: var(--radius-btn) !important;
+  font: 700 italic 18px / 1 var(--font-display) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+body.student-app .today-app-btn--ghost,
+body.student-app .g-btn-secondary,
+body.student-app .spielfeld-link,
+body.student-app .hub-btn-secondary,
+body.student-app .hub-hero-btn--secondary,
+body.student-app .hub-wheel-btn--ghost {
+  display: inline-flex !important;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px !important;
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  border-radius: var(--radius-btn) !important;
+  color: var(--text) !important;
+  font: 600 15px / 1.2 var(--font-text) !important;
+  text-decoration: none !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
+
+body.student-app .spielfeld-link {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  min-height: 0;
+}
+
+body.student-app a,
+body.student-app .lp-train__go,
+body.student-app .today-work-card__train {
+  text-decoration: none !important;
+}
+
+body.student-app .g-chip,
+body.student-app .lp-chip,
+body.student-app .choice-chip,
+body.student-app .lp-seg button {
+  border-radius: var(--radius-chip) !important;
+  font: 600 var(--fs-sm) / 1.2 var(--font-text) !important;
+  text-transform: none !important;
+}
+
+/* Kopfleiste: nichts unter 12px */
+body.student-app .student-topbar-logout,
+body.student-app .student-topbar-pill__level,
+body.student-app .student-topbar-sub,
+body.student-app .logout-btn,
+body.student-app .mobile-logout-btn {
+  font-size: var(--fs-xs) !important;
+  letter-spacing: 0.04em !important;
+}
+
+body.student-app .student-topbar-logout,
+body.student-app .student-topbar-pill__level {
+  text-transform: none !important;
+}
+
+body.student-app .student-topbar-sub {
+  background: none !important;
+  color: var(--text-muted) !important;
+  padding: 0 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+  font: 600 var(--fs-xs) / 1.2 var(--font-text) !important;
+}
+
+body.student-app .student-topbar-pill__sep,
+body.student-app .student-more-legal a,
+body.student-app .student-more-legal .sep,
+body.student-app .student-more-link,
+body.student-app .student-topbar-back {
+  font-size: var(--fs-xs) !important;
+}
+
+body.student-app .hub-block-label {
+  background: none !important;
+  color: var(--text-muted) !important;
+  padding: 0 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font: 600 var(--fs-sm) / 1.3 var(--font-text) !important;
+}
+
+body.student-app .hub-bub span {
+  font-size: var(--fs-sm) !important;
+  text-transform: none !important;
+}
+
+body.student-app .hub-wheel-preview h2,
+body.student-app .hub-orb-in b {
+  font-size: var(--fs-lg) !important;
+  text-transform: none !important;
+}
+
+body.student-app .hub-einstieg-xp__value,
+body.student-app .hub-wheel-next b,
+body.student-app .hub-wheel-next small {
+  font-size: var(--fs-md) !important;
+}
+
+body.student-app .hub-wheel-next small {
+  font-size: var(--fs-sm) !important;
+  color: var(--text-muted) !important;
+}
+
+/* Lernstand: große Deko-Zahlen kleiner */
+body.student-app .spielfeld-big {
+  font: 700 italic var(--fs-lg) / 1.15 var(--font-display) !important;
+  margin-top: 8px;
+}
+
+body.student-app .spielfeld-big small {
+  font-size: var(--fs-sm) !important;
+  color: var(--text-muted) !important;
+}
+
+body.student-app .spielfeld-meter {
+  display: block;
+  height: 6px;
+  margin: 10px 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+body.student-app .spielfeld-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--rookie);
+}
+
+body.student-app .spielfeld-lv b,
+body.student-app .spielfeld-lv span,
+body.student-app .spielfeld-lv small {
+  text-transform: none !important;
+  font: 600 var(--fs-sm) / 1.2 var(--font-text) !important;
+  letter-spacing: 0 !important;
+}
+
+body.student-app .lp-map-hint {
+  display: none !important;
+}
+
+/* Mein Tag: Karten nicht auf gleiche Höhe ziehen */
+body.student-app .today-subject-grid {
+  align-items: start !important;
+}
+
+body.student-app .today-lesson,
+body.student-app .today-lesson-card {
+  align-items: start;
+  height: auto !important;
+}
+
+/* Hausaufgaben */
+body.student-app .hw-add-btn {
+  width: auto !important;
+}
+
+body.student-app .hw-add-row {
+  justify-items: start;
+}
+
+body.student-app .hw-remind-banner {
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  color: var(--text) !important;
+  font-size: var(--fs-sm) !important;
+}
+
+body.spielfeld-on #hausaufgaben-section > .page-hero {
+  display: none !important;
+}
+
+/* Tagesziel: kleine runde Punkte in der Zusammenfassung */
+body.student-app .tz-ask__conf-row--mini {
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+
+body.student-app .tz-ask__conf--mini {
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  font: 700 var(--fs-sm) / 1 var(--font-text) !important;
+}
+
+body.student-app .tz-ask__conf small {
+  font-size: var(--fs-xs) !important;
+}
+
+/* Hub: Erinnerung unten links, schiebt nichts nach unten */
+body.student-app #reminderOptInCard {
+  position: fixed !important;
+  left: 16px;
+  bottom: 16px;
+  z-index: 45;
+  width: min(320px, calc(100vw - 32px));
+  margin: 0 !important;
+  padding: 14px 16px !important;
+}
+
+body.student-app .reminder-optin__title {
+  font: 700 italic var(--fs-lg) / 1.15 var(--font-display) !important;
+  text-transform: none !important;
+}
+
+body.student-app .reminder-optin__text {
+  font-size: var(--fs-sm) !important;
+  color: var(--text-muted) !important;
+}
+
+/* Warnstreifen nur auf der Karte, die jetzt dran ist */
+body.student-app .spielfeld-tile:not(.hot)::before,
+body.student-app .today-work-card::before {
+  content: none !important;
+}
+
+/* Fotos nur in der Kopfkarte */
+body.student-app .spielfeld-tile .hub-tile-photo,
+body.student-app .today-subject-tile .hub-tile-photo,
+body.student-app .hw-tile .hub-tile-photo {
+  display: none !important;
+}
+
+/* Mindestgröße 12px für Status und Hinweise */
+body.student-app small,
+body.student-app .muted,
+body.student-app .hw-optional,
+body.student-app .confidence-card__label {
+  font-size: var(--fs-xs) !important;
+}
+
+/* Restliche Großschrift, Größen und Deko */
+body.student-app .today-subject-tile__title,
+body.student-app .today-subject-tile__time,
+body.student-app .today-subject-tile__cta,
+body.student-app .today-subject-tile__goalnote,
+body.student-app .today-lesson-list__title,
+body.student-app .today-focus-card-title,
+body.student-app .hub-wheel-hello,
+body.student-app .g-tier-name,
+body.student-app .hw-tile__title,
+body.student-app .tz-ask__title {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+body.student-app .hw-tile__title {
+  font: 700 italic var(--fs-md) / 1.25 var(--font-display) !important;
+}
+
+body.student-app .hw-tile__from,
+body.student-app .hw-tile__partners,
+body.student-app .hw-block__sub {
+  font-size: var(--fs-xs) !important;
+}
+
+body.student-app .today-subject-tile__title,
+body.student-app .hub-wheel-hello,
+body.student-app .tz-ask__title,
+body.student-app .today-overview-hero__title {
+  font-family: var(--font-display) !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  font-size: var(--fs-xl) !important;
+  color: var(--text) !important;
+}
+
+@media (min-width: 768px) {
+  body.student-app .today-overview-hero__title {
+    font-size: var(--fs-2xl) !important;
+  }
+}
+
+body.student-app .today-subject-tile__title {
+  font-size: var(--fs-lg) !important;
+}
+
+body.student-app .hub-wheel-hello,
+body.student-app .tz-ask__title {
+  font-size: var(--fs-xl) !important;
+}
+
+@media (min-width: 768px) {
+  body.student-app .hub-wheel-hello,
+  body.student-app .tz-ask__title {
+    font-size: var(--fs-2xl) !important;
+  }
+}
+
+body.student-app .today-lesson-list__title,
+body.student-app .today-focus-card-title {
+  font: 600 var(--fs-sm) / 1.3 var(--font-text) !important;
+  color: var(--text-muted) !important;
+}
+
+body.student-app .today-subject-tile__time,
+body.student-app .today-subject-tile__goalnote,
+body.student-app .student-topnav-item,
+body.student-app .student-topnav-mehr,
+body.student-app .student-topbar-pill__xp,
+body.student-app .student-topbar-greeting,
+body.student-app .notif-badge,
+body.student-app .today-overview-hero__hint,
+body.student-app .tz-ask__conf small,
+body.student-app .g-pill {
+  font-size: var(--fs-xs) !important;
+}
+
+body.student-app .today-subject-tile__text,
+body.student-app .today-focus-card p,
+body.student-app .hub-wheel-lead,
+body.student-app .tz-ask__sumline,
+body.student-app .tz-ask__planb,
+body.student-app .tz-ask__conf-meaning {
+  font-size: var(--fs-md) !important;
+  color: var(--text) !important;
+}
+
+body.student-app .today-subject-tile__cta,
+body.student-app .hub-tile-cta {
+  display: inline-flex !important;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px !important;
+  background: var(--glass-bg) !important;
+  border: var(--glass-border) !important;
+  border-radius: var(--radius-btn) !important;
+  color: var(--text) !important;
+  font: 600 15px / 1.2 var(--font-text) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+body.student-app .today-subject-tile__goalnote {
+  color: var(--text-muted) !important;
+  background: transparent !important;
+  border: var(--glass-border) !important;
+  border-radius: var(--radius-chip) !important;
+}
+
+body.student-app .today-subject-tile,
+body.student-app .today-subject-tile:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border: var(--glass-border) !important;
+}
+
+body.student-app .today-work-card__actions {
+  flex-wrap: wrap !important;
+}
+
+body.student-app .today-work-card__actions .today-app-btn,
+body.student-app .tz-ask__go,
+body.student-app a.today-city-map.today-app-btn--ghost {
+  width: max-content !important;
+  max-width: 100%;
+  flex: 0 1 auto !important;
+  align-self: flex-start !important;
+  white-space: normal !important;
+}
+
+@media (max-width: 900px) {
+  body.student-app #reminderOptInCard {
+    bottom: 88px;
+  }
+}
+
+body.student-app .spielfeld-link::after {
+  content: " →";
+}
+
+body.student-app .hub-line-icon-wrap,
+body.student-app .today-subject-tile .hub-line-icon-wrap,
+body.student-app .today-overview-hero .hub-line-icon-wrap,
+body.student-app .student-section-icon {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
+  margin: 0 0 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+body.student-app .hub-line-icon,
+body.student-app .hub-line-icon-wrap svg,
+body.student-app .today-subject-tile .hub-line-icon-wrap svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+body.student-app .hub-wheel-heute::before,
+body.student-app .spielfeld-head::before {
+  content: none !important;
+}
+
+body.student-app .spielfeld-tile.hot::before {
+  content: "" !important;
+}
+
+body.student-app .today-focus-card {
+  margin-top: 10px;
+  padding: 14px 16px;
+}
+
+body.student-app .tz-ask__xp {
+  font: 700 italic var(--fs-2xl) / 1 var(--font-display) !important;
+  color: var(--text) !important;
+}
+
+body.student-app .tz-ask__conf {
+  font-size: var(--fs-lg) !important;
+}
+
+body.student-app .tz-ask__meta,
+body.student-app .tz-ask__card-reason,
+body.student-app .tz-ask__lead {
+  font-size: var(--fs-sm) !important;
+}
+
+body.student-app .tz-ask__card-title {
+  font-size: var(--fs-md) !important;
+  text-transform: none !important;
+}
+
+body.student-app .tz-ask__pill {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font: 600 var(--fs-sm) / 1.2 var(--font-text) !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 700px) {
+  body.student-app #reminderOptInCard {
+    bottom: 76px;
+  }
+}

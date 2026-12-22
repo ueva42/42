@@ -1075,16 +1075,16 @@
     const goal = entry.level_goal_text || entry.what_goal_text || "Dein Tagesziel";
     const learn = rec?.learnStrategy(entry) || "";
     const work = rec?.workStyle(entry) || "";
-    const fallback = rec?.planB(entry) || "";
+    const fallback = rec?.planB(entry) || "Ich frage meine Lernpartnerin oder meinen Lernpartner.";
     const url = trainingUrlForEntry(entry);
     const reflectQ = new URLSearchParams({ entryId: entry.id }).toString();
     return `
       <article class="today-work-card student-card">
-        <p class="today-overview-hero__eyebrow">Arbeitskarte</p>
+        <p class="spielfeld-card-label">Arbeitskarte</p>
         <h3>${ui.escapeHtml(goal)}</h3>
         <p>Lernstrategie: ${ui.escapeHtml(learn ? shortHowTitle(learn) : "–")}</p>
         <p>Arbeitsweise: ${ui.escapeHtml(work || "–")}</p>
-        <p>Plan B: ${ui.escapeHtml(fallback || "–")}</p>
+        <p>Plan B: ${ui.escapeHtml(fallback)}</p>
         <div class="today-work-card__actions">
           <a class="today-app-btn today-work-card__train" href="${ui.escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>
           ${

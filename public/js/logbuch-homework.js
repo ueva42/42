@@ -5,6 +5,11 @@
   const UI = () => window.LogbuchUI;
   const DUE_DAY_COUNT = 6;
   const MAX_PARTNERS = 3;
+  const HW_VIEWS = [
+    { id: "uebersicht", slug: "uebersicht", title: "Übersicht", icon: "ueb" },
+    { id: "offen", slug: "offen", title: "Offen", icon: "kommend" },
+    { id: "erledigt", slug: "erledigt", title: "Erledigt", icon: "lc" }
+  ];
 
   const state = {
     date: null,
@@ -349,9 +354,31 @@
       </div>`;
   }
 
+  function homeworkItemsForView() {
+    const items = allHomeworkItems();
+    const view = window.Spielfeld?.currentView?.() || "uebersicht";
+    if (view === "offen") return items.filter((hw) => !hw.done);
+    if (view === "erledigt") return items.filter((hw) => hw.done);
+    return items;
+  }
+
+  function renderHomeworkHead() {
+    return `
+      <header class="spielfeld-head" data-kachel="hausaufgaben">
+        <span class="hub-tile-photo" aria-hidden="true"></span>
+        <div class="spielfeld-head__row">
+          <div>
+            <span class="g-kicker">Hausaufgaben</span>
+            <h1 class="spielfeld-head__title">Hausaufgaben</h1>
+          </div>
+          <div class="spielfeld-head__where" data-spielfeld-where>Übersicht</div>
+        </div>
+      </header>`;
+  }
+
   function renderHomeworkPanel(editable) {
     const ui = UI();
-    const items = allHomeworkItems();
+    const items = homeworkItemsForView();
     const groups = groupedByDueDate(items);
     const openToday = items.filter((h) => !h.done && h.dueDate === todayIso());
 
@@ -417,9 +444,16 @@
     }
 
     const editable = isEditableDate(state.date);
-    root.innerHTML = `<div class="hw-page">${renderHomeworkPanel(editable)}</div>`;
+    window.Spielfeld?.mount({
+      section: "hausaufgaben",
+      views: HW_VIEWS,
+      defaultView: "uebersicht",
+      onView: () => render()
+    });
+    root.innerHTML = `<div class="hw-page spielfeld-page">${renderHomeworkHead()}<section class="spielfeld-view is-on" data-view="${window.Spielfeld?.currentView?.() || "uebersicht"}">${renderHomeworkPanel(editable)}</section></div>`;
     portalHwModal(root);
     bindHandlers(root);
+    window.Spielfeld?.afterRender();
     if (state.modalOpen && state.modalStep === 2) {
       hwModalScope(root).querySelector("#hwTitleInput")?.focus();
     }

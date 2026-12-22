@@ -772,7 +772,7 @@
     if (topic.stadtkarte) {
       return `<a class="lp-chip lp-chip--map g-chip" href="${escapeHtml(topic.stadtkarte)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     }
-    return `<button type="button" class="lp-chip lp-chip--map g-chip" disabled>${label}</button><span class="lp-map-hint">Zielnote setzen</span>`;
+    return `<button type="button" class="lp-chip lp-chip--map g-chip" disabled>${label}</button>`;
   }
 
   function renderBar(thema, progress, options) {
@@ -1985,36 +1985,40 @@
       .join(" · ");
     const url = goal ? trainingForGoal(thema, goal)?.trainingUrl || "" : "";
     const train = url
-      ? `<a class="spielfeld-go" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten →</a>`
-      : `<button type="button" class="spielfeld-go" data-spielfeld-go="jetzt-dran">Jetzt dran →</button>`;
+      ? `<a class="spielfeld-go" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Training starten</a>`
+      : `<button type="button" class="spielfeld-go" data-spielfeld-go="jetzt-dran">Jetzt dran</button>`;
     const ka = kaDaysChip(thema);
     const kaText = ka ? `${ka.label} ${ka.value}` : "";
     const planText = model.plan?.showPin ? `Plan: Mission ${model.plan.planIndex + 1}` : "";
     const routeLead = [kaText, planText].filter(Boolean).join(" · ");
     const pensumTitle = progress.hasTarget ? `Pensum Note ${progress.targetGradeLabel}` : "Pensum";
     const log = logbuchSicherCount(thema);
+    const routePct = model.goals.length ? Math.round(((model.cur + 1) / model.goals.length) * 100) : 0;
+    const logPct = log.total ? Math.round((log.sicher / log.total) * 100) : 0;
     return `
       <div class="spielfeld-grid">
         <div class="g-panel spielfeld-tile hot">
-          <span class="g-kicker">Jetzt dran</span>
+          <p class="spielfeld-card-label">Jetzt dran</p>
           <h3>${escapeHtml(goal?.text || "Mission")}</h3>
           <p>${escapeHtml(meta)}</p>
           <div>${train}</div>
         </div>
         <div class="g-panel spielfeld-tile">
-          <span class="g-kicker">Route</span>
-          <div class="spielfeld-big">${model.cur + 1}<small> / ${model.goals.length} Missionen</small></div>
+          <h3>Route</h3>
+          <p>${model.cur + 1} / ${model.goals.length} Missionen</p>
+          <span class="spielfeld-meter" aria-hidden="true"><span style="width:${routePct}%"></span></span>
           ${routeLead ? `<p>${escapeHtml(routeLead)}</p>` : `<p>Dein Weg durch die Missionen.</p>`}
           <button type="button" class="spielfeld-link" data-spielfeld-go="route">Route ansehen</button>
         </div>
         <div class="g-panel spielfeld-tile">
-          <span class="g-kicker">${escapeHtml(pensumTitle)}</span>
+          <h3>${escapeHtml(pensumTitle)}</h3>
           <div class="spielfeld-lv">${overviewPensumFields(thema, progress)}</div>
           <button type="button" class="spielfeld-link" data-spielfeld-go="pensum">Pensum ansehen</button>
         </div>
         <div class="g-panel spielfeld-tile">
-          <span class="g-kicker">Logbuch</span>
-          <div class="spielfeld-big">${log.sicher}<small> von ${log.total} Stufen sicher</small></div>
+          <h3>Logbuch</h3>
+          <p>${log.sicher} von ${log.total} Stufen sicher</p>
+          <span class="spielfeld-meter" aria-hidden="true"><span style="width:${logPct}%"></span></span>
           <p>Trag ein, was du schon kannst.</p>
           <button type="button" class="spielfeld-link" data-spielfeld-go="logbuch">Logbuch öffnen</button>
         </div>

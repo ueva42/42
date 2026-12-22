@@ -293,8 +293,11 @@ window.LogbuchReminders = (function () {
     if (document.getElementById("reminderOptInCard")) return;
     const charOverlay = document.getElementById("characterOverlay");
     if (charOverlay && charOverlay.style.display === "flex") return;
-    const host = document.querySelector("#today-screen-root .today-app, #hub-screen-root .hub-wheel-page, #hub-screen-root, .student-page");
-    if (!host) return;
+    const hubSection = document.getElementById("hub-section");
+    const hub = document.getElementById("hub-screen-root");
+    if (!hubSection || !hub) return;
+    if (window.getComputedStyle(hubSection).display === "none") return;
+    if (!hub.querySelector(".hub-wheel-page, .hub-wheel-layout")) return;
 
     const card = document.createElement("article");
     card.id = "reminderOptInCard";
@@ -303,16 +306,10 @@ window.LogbuchReminders = (function () {
       <h3 class="reminder-optin__title">An Lern-Checks erinnern lassen?</h3>
       <p class="reminder-optin__text">Die App kann dich einmal in der Stunde an deinen Zwischen-Check und am Ende an deine Reflexion erinnern – solange die App geöffnet ist.</p>
       <div class="reminder-optin__actions">
-        <button type="button" class="today-app-btn" id="reminderOptInYes">Erinnerungen aktivieren</button>
+        <button type="button" class="today-app-btn today-app-btn--ghost" id="reminderOptInYes">Erinnerungen aktivieren</button>
         <button type="button" class="today-app-btn today-app-btn--ghost" id="reminderOptInLater">Später</button>
       </div>`;
-    if (host.classList.contains("hub-wheel-page") || host.id === "hub-screen-root") {
-      const layout = host.querySelector(".hub-wheel-layout");
-      if (layout) layout.after(card);
-      else host.append(card);
-    } else {
-      host.prepend(card);
-    }
+    document.body.append(card);
 
     card.querySelector("#reminderOptInYes")?.addEventListener("click", async () => {
       localStorage.setItem(OPTIN_KEY, "yes");

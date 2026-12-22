@@ -1349,7 +1349,7 @@
   }
 
   function planBStepComplete() {
-    return true;
+    return state.planBStrategies.length > 0;
   }
 
   function confidenceStepComplete() {
@@ -3264,10 +3264,20 @@
     return wanted.map((value) => ({ value, title: shortWorkTitle(value) }));
   }
 
+  const ASK_PLAN_B_CHOICES = [
+    { value: "Ich schaue mir eine Beispielaufgabe an.", title: "Beispiel ansehen" },
+    { value: "Ich frage eine Partnerin oder einen Partner.", title: "Lernpartner fragen" },
+    { value: "Ich nutze eine Hilfestellung.", title: "Hilfekarte öffnen" }
+  ];
+
   function planBAskTiles() {
-    return planBTilesAll()
-      .slice(0, 3)
-      .map((tile) => ({ value: tile.value, title: tile.title || shortLearnTitle(tile.value) }));
+    return ASK_PLAN_B_CHOICES;
+  }
+
+  function planBAskTitle(value) {
+    const hit = ASK_PLAN_B_CHOICES.find((item) => item.value === value);
+    if (hit) return hit.title;
+    return value ? planBTile(value).title : "";
   }
 
   function askCardHtml(ui, { value, title, attr, active, extra = "" }) {
@@ -3578,12 +3588,10 @@
       lead: "",
       body: `<div class="tz-ask__conf-row">${dots}</div>
         ${chosen ? `<p class="tz-ask__conf-meaning">${ui.escapeHtml(chosen)}</p>` : `<p class="tz-ask__conf-meaning">1: Ich weiß noch nicht, wie das geht · 3: Mit Beispiel schaffe ich es · 5: Ich kann es jemandem erklären</p>`}
-        <details class="tz-ask__planb"${state.planBOpen ? " open" : ""} id="planBDetails">
-          <summary>Plan B, falls es hakt</summary>
-          <div class="tz-ask__grid">${planBCards}</div>
-        </details>
+        <p class="tz-ask__lead">Plan B, falls es hakt</p>
+        <div class="tz-ask__grid">${planBCards}</div>
         ${
-          state.confidenceBefore != null && state.planBOpen
+          state.confidenceBefore != null && state.planBStrategies.length
             ? `<button type="button" class="tz-ask__more" id="planStep5Continue">Weiter</button>`
             : ""
         }`
@@ -3594,8 +3602,8 @@
     const learn = shortLearnTitle(state.startGoals[0] || "");
     const work = shortWorkTitle(state.workGoals[0] || "");
     const planB = state.planBStrategies[0]
-      ? planBTile(state.planBStrategies[0]).title
-      : "keiner";
+      ? planBAskTitle(state.planBStrategies[0])
+      : "Lernpartner fragen";
     const conf = Number(state.confidenceBefore) || 0;
     const dots = [1, 2, 3, 4, 5]
       .map((n) => `<span class="tz-ask__conf tz-ask__conf--mini${n <= conf ? " is-selected" : ""}">${n}</span>`)
@@ -3947,18 +3955,18 @@
     bindChoiceChips(root, "[data-plan-b]", (btn) => {
       const raw = btn.getAttribute("data-plan-b") || btn.dataset.planB;
       if (!raw) return;
-      state.planBStrategies = state.planBStrategies[0] === raw ? [] : [raw];
+      state.planBStrategies = [raw];
       state.planBAcknowledged = true;
       state.planBOpen = true;
       render();
+      if (state.confidenceBefore != null) scheduleAskAdvance(6);
     });
 
     bindChoiceChips(root, "[data-confidence]", (btn) => {
       state.confidenceBefore = Number(btn.dataset.confidence);
       state.step3Skipped = false;
-      state.planBAcknowledged = true;
       render();
-      if (!state.planBOpen) scheduleAskAdvance(6);
+      if (state.planBStrategies.length) scheduleAskAdvance(6);
     });
   }
 
@@ -4285,12 +4293,10 @@
       render();
     });
     scope.querySelector("#planStep5Continue")?.addEventListener("click", () => {
-      if (state.confidenceBefore == null) return;
+      if (state.confidenceBefore == null || !state.planBStrategies.length) return;
+      state.planBAcknowledged = true;
       state.activeStep = 6;
       render();
-    });
-    scope.querySelector("#planBDetails")?.addEventListener("toggle", (ev) => {
-      state.planBOpen = !!ev.currentTarget.open;
     });
     scope.querySelector("#planWorkContinue")?.addEventListener("click", () => {
       if (!step2Complete()) return;
@@ -4386,9 +4392,11 @@
       fail("Bitte wähle, wie sicher du gerade bist.", 5);
       return;
     }
-    if (!state.planBAcknowledged) {
-      state.planBAcknowledged = true;
+    if (!state.planBStrategies.length) {
+      fail("Bitte wähle einen Plan B.", 5);
+      return;
     }
+    state.planBAcknowledged = true;
 
     syncStartGoalFromHowGoal();
 

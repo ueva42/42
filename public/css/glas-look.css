@@ -84,29 +84,29 @@
 }
 
 :root {
-  --g-glass: rgba(22, 26, 44, 0.46);
+  --g-glass: var(--glass-bg, rgba(22, 26, 44, 0.48));
   --g-glass2: rgba(14, 17, 30, 0.62);
   --g-line: rgba(255, 255, 255, 0.16);
   --g-line2: rgba(255, 255, 255, 0.30);
-  --g-ink: #f2f4fa;
-  --g-muted: #b9c1d3;
+  --g-ink: var(--text, rgb(242, 244, 250));
+  --g-muted: var(--text-muted, rgba(242, 244, 250, 0.72));
   --g-dim: #8e97ad;
-  --g-y: #f2c400;
+  --g-y: var(--yellow, #f2c400);
   --g-y2: #ffd21a;
-  --g-ok: #3ddc84;
+  --g-ok: var(--ok, rgb(127, 227, 169));
   --g-bad: #ff6b8b;
-  --g-blur: blur(22px) saturate(160%);
-  --g-r: 18px;
+  --g-blur: var(--glass-blur, blur(22px) saturate(1.6));
+  --g-r: var(--radius-card, 18px);
   --g-stripe: repeating-linear-gradient(-45deg, #f2c400 0 10px, #11131c 10px 20px);
   --g-shine: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0) 48%);
-  --f-body: "Inter", system-ui, sans-serif;
-  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-body: var(--font-text, "Inter", system-ui, sans-serif);
+  --f-display: var(--font-display, "Barlow Condensed", system-ui, sans-serif);
   --g-bg-img: url("/assets/glas-look/strasse.webp");
   --g-overlay: linear-gradient(180deg, rgba(6, 7, 13, 0.55), rgba(6, 7, 13, 0.80));
   --g-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 22px 54px rgba(0, 0, 0, 0.38);
-  --rk: #f2b705; /* Rookie */
-  --op: #f07a1a; /* Operator */
-  --sl: #e0368a; /* Street Legend */
+  --rk: var(--rookie, #f2b705); /* Rookie */
+  --op: var(--operator, #f07a1a); /* Operator */
+  --sl: var(--legend, #e0368a); /* Street Legend */
   --tier-rookie: var(--rk);
   --tier-operator: var(--op);
   --tier-legend: var(--sl);
@@ -157,9 +157,10 @@
 .g-btn-primary {
   background: var(--g-y);
   color: #11131c;
-  font: 700 italic 20px var(--f-display);
+  font: 700 italic 18px var(--f-display);
   text-transform: uppercase;
   border-radius: 10px;
+  min-height: 48px;
 }
 .g-btn-secondary {
   background: rgba(255, 255, 255, 0.08);
@@ -178,9 +179,9 @@
   padding: 3px 8px;
 }
 .g-h2 {
-  font: 700 italic 26px var(--f-display);
+  font: 700 italic 22px var(--f-display);
   color: #fff;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .g-link {
   color: #fff;
@@ -1172,7 +1173,7 @@ body.admin-app .td-retry-btn {
   color: #11131c !important;
   border: 0 !important;
   border-radius: 9px !important;
-  font: 700 italic 20px var(--f-display) !important;
+  font: 700 italic 18px var(--f-display) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   box-shadow: none !important;
@@ -2787,7 +2788,8 @@ body.spielfeld-on .student-main {
 }
 body.spielfeld-on #levelplan-section > .page-hero,
 body.spielfeld-on #zielsetzung-section > .page-hero,
-body.spielfeld-on #checkpoint-plan-section > .page-hero {
+body.spielfeld-on #checkpoint-plan-section > .page-hero,
+body.spielfeld-on #hausaufgaben-section > .page-hero {
   display: none !important;
 }
 body.spielfeld-on .spielfeld-coach-lift,
@@ -2851,15 +2853,15 @@ body.spielfeld-on .coach-fab {
 }
 .spielfeld-head__title {
   display: block !important;
-  font: 700 italic 44px/1 var(--f-display);
-  text-transform: uppercase;
+  font: 700 italic 46px/1 var(--f-display);
+  text-transform: none;
   margin: 10px 0 0;
   color: #fff;
 }
 .spielfeld-head__where {
-  font: 700 italic 24px var(--f-display);
-  text-transform: uppercase;
-  color: var(--g-y);
+  font: 700 italic 22px var(--f-display);
+  text-transform: none;
+  color: var(--g-ink);
   white-space: nowrap;
 }
 .spielfeld-head__filters {
@@ -2907,8 +2909,8 @@ body.spielfeld-on .coach-fab {
   z-index: 2;
 }
 .spielfeld-tile h3 {
-  font: 700 italic 24px/1.1 var(--f-display);
-  text-transform: uppercase;
+  font: 700 italic 22px/1.1 var(--f-display);
+  text-transform: none;
   margin: 12px 0 4px;
 }
 .spielfeld-tile p {
@@ -2974,10 +2976,11 @@ body.spielfeld-on .coach-fab {
 .spielfeld-go {
   background: var(--g-y);
   color: #11131c;
-  font: 700 italic 21px var(--f-display);
+  font: 700 italic 18px var(--f-display);
   text-transform: uppercase;
   border-radius: 10px;
   padding: 12px 20px;
+  min-height: 48px;
   border: 0;
   text-decoration: none;
   display: inline-block;

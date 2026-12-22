@@ -1,0 +1,34 @@
+/* Gemeinsame Design-Werte für die App.
+   Dieselben Werte sind später für die Homepage vorgesehen. */
+:root {
+  /* Schrift */
+  --font-display: "Barlow Condensed", system-ui, sans-serif; /* 700 italic */
+  --font-text: "Inter", system-ui, sans-serif;
+  --font-math: "IBM Plex Sans", system-ui, sans-serif;
+
+  /* Größen: nur diese 6 */
+  --fs-xs: 12px;   /* Kicker, Status, Zeitangaben */
+  --fs-sm: 14px;   /* Nebentext, Chips */
+  --fs-md: 17px;   /* Fließtext */
+  --fs-lg: 22px;   /* Kartentitel */
+  --fs-xl: 34px;   /* Seitentitel Handy */
+  --fs-2xl: 46px;  /* Seitentitel ab Tablet */
+
+  /* Farben */
+  --text: rgb(242, 244, 250);
+  --text-muted: rgba(242, 244, 250, 0.72);
+  --yellow: #f2c400;           /* NUR Hauptaktion und ein Kicker pro Ansicht */
+  --rookie: #f2b705;
+  --operator: #f07a1a;
+  --legend: #e0368a; /* nur Linien, Ringe, Balken */
+  --ok: rgb(127, 227, 169);
+
+  /* Glas */
+  --glass-bg: rgba(22, 26, 44, 0.48);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.16);
+  --glass-blur: blur(22px) saturate(1.6);
+  --radius-card: 18px;
+  --radius-btn: 10px;
+  --radius-chip: 999px;
+  --gap: 16px;
+}
