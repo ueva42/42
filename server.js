@@ -166,6 +166,7 @@ import {
   parseStrategien,
   serializeStrategien
 } from "./lib/naechster-schritt.js";
+import { resolveGoalStrategien } from "./lib/topic-strategies.js";
 console.log("🚨 SERVER.JS – DIESE VERSION WIRD VERWENDET – MARKER A1");
 
 // -------------------------------------------------------
@@ -1974,7 +1975,7 @@ async function addTopicStrategiesToAllowed(allowed, classId, schoolId, studentId
     for (const check of checks || []) {
       if (String(check.subject) !== String(subject)) continue;
       for (const goal of check.goals || []) {
-        for (const s of parseStrategien(goal.strategien)) {
+        for (const s of resolveGoalStrategien(goal.strategien, goal)) {
           if (s && !allowed.includes(s)) allowed.push(s);
         }
       }
@@ -2043,7 +2044,7 @@ function mapPlanGoalOption(goal, check) {
     materialLabel,
     materialNote,
     material: buildGoalMaterialPayload(materialType, materialLabel, materialNote, practiceUrl),
-    strategien: parseStrategien(goal.strategien)
+    strategien: resolveGoalStrategien(goal.strategien, goal)
   };
 }
 
@@ -9888,7 +9889,10 @@ async function getLevelChecksForClass(classId, schoolId, studentId = null) {
       streetLegendGoalText: g.street_legend_goal_text || null,
       practicePercent: practiceByGoal[g.id] ?? null,
       trainingWz: g.training_wz ? String(g.training_wz).trim() : null,
-      strategien: parseStrategien(g.strategien),
+      strategien: resolveGoalStrategien(g.strategien, {
+        trainingWz: g.training_wz,
+        goalText: g.goal_text
+      }),
       ...mapGoalMaterialFields(g),
       mark: buildGoalMarkFromRows(marksByGoal[g.id])
     });
@@ -12994,7 +12998,10 @@ async function getLevelChecksForCatalog(catalogId, schoolId) {
       operatorGoalText: g.operator_goal_text || null,
       streetLegendGoalText: g.street_legend_goal_text || null,
       trainingWz: g.training_wz ? String(g.training_wz).trim() : null,
-      strategien: parseStrategien(g.strategien),
+      strategien: resolveGoalStrategien(g.strategien, {
+        trainingWz: g.training_wz,
+        goalText: g.goal_text
+      }),
       ...mapGoalMaterialFields(g),
       mark: null
     });

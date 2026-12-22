@@ -53,6 +53,7 @@ for (const row of demo.rows) {
   assert.equal(row.fach, "Mathe");
   assert.equal(row.materialType, "none");
   assert.equal(row.practiceUrl, null);
+  assert.equal(Array.isArray(row.strategien) && row.strategien.length >= 2, true);
   assert.equal(/forschendphaenomenal/i.test(JSON.stringify(row)), false);
 }
 

@@ -600,10 +600,10 @@
       tiles.push(desc ? { ...tile, desc, cat: "starten" } : { ...tile, cat: tile.cat || "starten" });
     }
 
+    for (const text of topic) pushTile(text, "Strategie für dieses Thema");
     if (customSubject) {
       for (const text of subjectGoals) pushTile(text, "Wie-Ziel fürs Fach");
     }
-    for (const text of topic) pushTile(text, "Strategie für dieses Thema");
     const general = customSubject || topic.length ? HOW_GOAL_OPTIONS : subjectGoals.length ? subjectGoals : HOW_GOAL_OPTIONS;
     for (const text of general) {
       const known = HOW_GOAL_TILE_META[text];
@@ -1020,7 +1020,8 @@
 
   function topicStrategiesForSelection() {
     const goal = pickedWhatGoal();
-    const fromGoal = Array.isArray(goal?.strategien) ? goal.strategien : [];
+    const fromGoal = window.TopicStrategies?.forGoal(goal) ||
+      (Array.isArray(goal?.strategien) ? goal.strategien : []);
     if (fromGoal.length) return fromGoal;
     const rec = state.nextStep?.strategien;
     if (Array.isArray(rec) && rec.length && String(state.nextStep?.goalId) === String(state.whatGoalId)) {
@@ -1626,7 +1627,7 @@
         </header>
         <p class="way-to-goal__intro">${
           topic.length
-            ? "Zuerst die Wie-Ziele fürs Fach, dann Strategien zum Unterthema. Allgemeine Karten nur als Ergänzung."
+            ? "Zuerst die Strategien zum Unterthema, danach die Wie-Ziele fürs Fach. Allgemeine Karten nur als Ergänzung."
             : "Wähle ein Wie-Ziel fürs Fach. Allgemeine Karten nur als Ergänzung."
         }</p>
         ${V.strategyTileGrid(startGoalTiles(), state.startGoals, "data-start-goal", { multi: false })}
@@ -3214,29 +3215,41 @@
     return map[goal] || goal;
   }
 
+  function topicLearnTitle(text) {
+    const clean = String(text || "").trim().replace(/\.$/, "");
+    if (clean.length <= 72) return clean;
+    return `${clean.slice(0, 70).trim()}…`;
+  }
+
   function learnStrategyItems() {
     const seen = new Set();
-    const items = [];
-    const push = (text) => {
+    const topicItems = [];
+    const rest = [];
+    const push = (text, isTopic) => {
       const raw = String(text || "").trim();
       if (!raw || isTierStrategy(raw)) return;
       const key = strategyKey(raw);
       if (!key || seen.has(key)) return;
       seen.add(key);
-      items.push({ value: raw, title: shortLearnTitle(raw), long: raw });
+      const item = {
+        value: raw,
+        title: isTopic ? topicLearnTitle(raw) : shortLearnTitle(raw),
+        long: raw
+      };
+      (isTopic ? topicItems : rest).push(item);
     };
-    for (const text of topicStrategiesForSelection()) push(text);
-    for (const text of state.howGoalsBase || []) push(text);
-    for (const text of HOW_GOAL_OPTIONS) push(text);
+    for (const text of topicStrategiesForSelection()) push(text, true);
+    for (const text of state.howGoalsBase || []) push(text, false);
+    for (const text of HOW_GOAL_OPTIONS) push(text, false);
     const preferred = ["hilfe-allein", "probe", "fehler", "schritte", "nachrechnen", "gegeben"];
-    items.sort((a, b) => {
+    rest.sort((a, b) => {
       const ia = preferred.indexOf(strategyKey(a.value));
       const ib = preferred.indexOf(strategyKey(b.value));
       const sa = ia < 0 ? 50 : ia;
       const sb = ib < 0 ? 50 : ib;
       return sa - sb;
     });
-    return items;
+    return [...topicItems, ...rest];
   }
 
   function workAskTiles() {
