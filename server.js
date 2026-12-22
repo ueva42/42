@@ -172,7 +172,8 @@ import {
   gradeRequirementsMet as gradeRequirementsMetFromRules,
   achievedGradeFromCounts,
   pflichtGoals,
-  gradeLabel as gradeLabelFromRules
+  gradeLabel as gradeLabelFromRules,
+  openPflichtStufen
 } from "./lib/grade-rules.js";
 import {
   isSchoolDay,
@@ -1957,7 +1958,32 @@ function topicWithStudentMarks(check, targetGrade) {
   };
 }
 
-function buildNextStepForSubject(checks, targetsByCheck, subject, today) {
+function fitWzFromChecks(checks) {
+  const wzs = [];
+  for (const check of checks || []) {
+    for (const goal of check.goals || []) {
+      const wz = String(goal.trainingWz || goal.training_wz || "").trim();
+      const text = String(goal.text || goal.goal_text || "");
+      if (wz === "py-05" || wz === "qg-06" || /fit für die klassenarbeit/i.test(text)) {
+        if (wz) wzs.push(wz);
+      }
+    }
+  }
+  return [...new Set(wzs)];
+}
+
+async function fitCheckDoneForStudent(studentId, checks) {
+  if (!studentId) return false;
+  const wzs = fitWzFromChecks(checks);
+  if (!wzs.length) return false;
+  const res = await pool.query(
+    `SELECT 1 FROM training_results WHERE student_id = $1 AND wz = ANY($2::text[]) LIMIT 1`,
+    [studentId, wzs]
+  );
+  return res.rows.length > 0;
+}
+
+function buildNextStepForSubject(checks, targetsByCheck, subject, today, fitCheckDone = false) {
   const subjectChecks = (checks || []).filter(
     (c) => String(c.subject) === String(subject) && (c.goals || []).length
   );
@@ -1969,16 +1995,16 @@ function buildNextStepForSubject(checks, targetsByCheck, subject, today) {
     thema.target?.targetGrade ||
     null;
   return naechsterSchritt(
-    { targetGrade, gradeRules: TARGET_GRADE_RULES, today },
+    { targetGrade, gradeRules: TARGET_GRADE_RULES, today, fitCheckDone },
     topicWithStudentMarks(thema, targetGrade)
   );
 }
 
-function buildNextStepsBySubject(checks, targetsByCheck, today) {
+function buildNextStepsBySubject(checks, targetsByCheck, today, fitCheckDone = false) {
   const subjects = [...new Set((checks || []).map((c) => c.subject).filter(Boolean))];
   const out = {};
   for (const subject of subjects) {
-    const step = buildNextStepForSubject(checks, targetsByCheck, subject, today);
+    const step = buildNextStepForSubject(checks, targetsByCheck, subject, today, fitCheckDone);
     if (step) out[subject] = step;
   }
   return out;
@@ -2849,17 +2875,34 @@ async function nextMathDayIso(classId, fromIso, subject = "Mathe") {
   return nextSchoolDayIso(fromIso);
 }
 
+async function classHadMathOnDate(classId, dateIso, subject = "Mathe") {
+  if (!classId || !dateIso) return false;
+  const hit = await pool.query(
+    `
+    SELECT 1
+    FROM log_entries le
+    JOIN users u ON u.id = le.user_id
+    WHERE u.class_id = $1 AND le.date = $2::date AND lower(le.subject) = lower($3)
+    LIMIT 1
+    `,
+    [classId, dateIso, subject]
+  );
+  return hit.rows.length > 0;
+}
+
 async function previousMathLessonIso(classId, fromIso, subject = "Mathe") {
   if (!classId) return previousSchoolDayIso(fromIso);
-  let cursor = previousSchoolDayIso(fromIso);
-  for (let i = 0; i < 21; i += 1) {
+  let cursor = addDaysIso(fromIso, -1);
+  for (let i = 0; i < 40; i += 1) {
     const weekday = weekdayFromIsoDate(cursor);
     const slots = weekday ? await fetchTimetableForClassDay(classId, weekday) : [];
     const hit = slots.some(
       (slot) => String(slot.subject || "").trim().toLowerCase() === String(subject).trim().toLowerCase()
     );
-    if (hit) return cursor;
-    cursor = previousSchoolDayIso(cursor);
+    if (hit && (isSchoolDay(cursor) || (await classHadMathOnDate(classId, cursor, subject)))) {
+      return cursor;
+    }
+    cursor = addDaysIso(cursor, -1);
   }
   return previousSchoolDayIso(fromIso);
 }
@@ -2905,7 +2948,7 @@ async function studentDayHints(studentId, classId, date) {
   return hints;
 }
 
-function examPrepBanner(checks, targetsByCheck, today) {
+function examPrepBanner(checks, targetsByCheck, today, fitCheckDone = false) {
   const thema = aktuellesThemaDerKlasse(
     (checks || []).filter((c) => String(c.subject) === "Mathe" && (c.goals || []).length),
     today
@@ -2920,13 +2963,15 @@ function examPrepBanner(checks, targetsByCheck, today) {
   const prepDays = Number(thema.prepSchoolDays) || 5;
   const days = schoolDaysLeft(today, examDate);
   if (today > examDate || (today !== examDate && days > prepDays)) return null;
-  const rec = buildNextStepForSubject(checks, targetsByCheck, "Mathe", today);
+  const rec = buildNextStepForSubject(checks, targetsByCheck, "Mathe", today, fitCheckDone);
   const grade = rec?.targetGrade ? String(rec.targetGrade).replace(".", ",") : "";
   const current = rec?.currentGradeLabel || "";
-  const examTomorrow = nextSchoolDayIso(today) === examDate || addDaysIso(today, 1) === examDate;
+  const examTomorrow = addDaysIso(today, 1) === examDate;
+  const examWeekday = weekdayNameDe(examDate);
   let line;
   if (today === examDate) line = `Heute ist die Klassenarbeit${grade ? ` · Ziel Note ${grade}` : ""}`;
   else if (examTomorrow) line = `Morgen ist die Klassenarbeit${rec?.done ? ` · auf Kurs für Note ${grade}` : ""}`;
+  else if (days === 1) line = `Am ${examWeekday} ist die Klassenarbeit · noch 1 Schultag`;
   else if (days <= 0) line = `Klassenarbeit am ${examDate.slice(8, 10)}.${examDate.slice(5, 7)}.${examDate.slice(0, 4)}`;
   else line = `Klassenarbeit in ${days} Schultagen`;
   if (rec?.done && grade) line += ` · auf Kurs für Note ${grade}`;
@@ -2935,7 +2980,7 @@ function examPrepBanner(checks, targetsByCheck, today) {
       if (bar.voluntary) return sum;
       return sum + Math.max(0, (bar.required || 0) - (bar.current || 0));
     }, 0);
-    if (open > 0) line += ` · noch ${open} Missionen offen`;
+    if (open > 0) line += ` · noch ${open} ${open === 1 ? "Stufe" : "Stufen"} offen`;
     else if (grade) line += ` · auf Kurs für Note ${grade}`;
   }
   if (current) line += ` · Mit deinem Stand bist du gerade bei Note ${current}`;
@@ -2943,6 +2988,7 @@ function examPrepBanner(checks, targetsByCheck, today) {
     prepPhase: true,
     daysToExam: days,
     examTomorrow,
+    examWeekday,
     examDate,
     line,
     currentGrade: rec?.currentGrade || null,
@@ -6906,7 +6952,12 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
           planningUserId,
           classChecks.map((c) => c.id)
         );
-        nextStepsBySubject = buildNextStepsBySubject(classChecks, classTargetsByCheck, date);
+        nextStepsBySubject = buildNextStepsBySubject(
+          classChecks,
+          classTargetsByCheck,
+          date,
+          await fitCheckDoneForStudent(planningUserId, classChecks)
+        );
         for (const subject of LOG_SUBJECTS) {
           hasGoalsBySubject[subject] = subjectHasLearningGoals(classChecks, subject);
         }
@@ -7313,7 +7364,13 @@ app.get("/api/student/log/plan-context", isStudent, async (req, res) => {
               planningUserId,
               checksForStep.map((c) => c.id)
             );
-        nextStep = buildNextStepForSubject(checksForStep, targetsForStep, activeSubject, date);
+        nextStep = buildNextStepForSubject(
+          checksForStep,
+          targetsForStep,
+          activeSubject,
+          date,
+          await fitCheckDoneForStudent(planningUserId, checksForStep)
+        );
         lastWorked = await lastWorkedGoalForSubject(planningUserId, activeSubject);
         if (lastWorked?.goalId) {
           const currentIds = new Set(
@@ -8692,11 +8749,12 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
         targetHintsBySubject = buildSubjectTargetHints(
           attachTargetProgressToChecks(checks, targetsByCheck)
         );
-        nextStepsBySubject = buildNextStepsBySubject(checks, targetsByCheck, date);
+        const fitDone = await fitCheckDoneForStudent(studentId, checks);
+        nextStepsBySubject = buildNextStepsBySubject(checks, targetsByCheck, date, fitDone);
         for (const subject of LOG_SUBJECTS) {
           hasGoalsBySubject[subject] = subjectHasLearningGoals(checks, subject);
         }
-        examPrep = examPrepBanner(checks, targetsByCheck, date);
+        examPrep = examPrepBanner(checks, targetsByCheck, date, fitDone);
         dayHints = await studentDayHints(studentId, classId, date);
       } catch (hintErr) {
         console.error("⚠️ target hints in /today:", hintErr);
@@ -8883,6 +8941,21 @@ app.get("/api/student/log/today", isStudent, async (req, res) => {
       for (const entry of entries) {
         const city = maps.get(String(entry.what_goal_id || ""));
         if (city) entry.cityMap = city;
+      }
+      const fitGoalId = nextStepsBySubject?.Mathe?.fitCard?.goalId || nextStepsBySubject?.mathe?.fitCard?.goalId;
+      const recGoalId = nextStepsBySubject?.Mathe?.goalId || nextStepsBySubject?.mathe?.goalId;
+      const extraIds = [fitGoalId, recGoalId].filter(Boolean);
+      if (extraIds.length) {
+        const extraMaps = await cityMapsForGoals(pool, studentId, extraIds);
+        const rec = nextStepsBySubject.Mathe || nextStepsBySubject.mathe;
+        if (rec?.fitCard?.goalId) {
+          const fitMap = extraMaps.get(String(rec.fitCard.goalId));
+          if (fitMap?.missionUrl) rec.fitCard.practiceUrl = fitMap.missionUrl;
+        }
+        if (rec?.goalId) {
+          const recMap = extraMaps.get(String(rec.goalId));
+          if (recMap?.missionUrl) rec.practiceUrl = recMap.missionUrl;
+        }
       }
     } catch (cityErr) {
       console.error("⚠️ Stadtkarte in /today:", cityErr.message || cityErr);
@@ -9616,7 +9689,8 @@ app.get("/api/student/log/reflect-context", isStudent, async (req, res) => {
                   : "Rookie",
             solved: Number(level.solved) || 0,
             first: Number(level.first) || 0,
-            safe: level.safe === true || Number(level.solved) >= 6
+            safe: level.safe === true || Number(level.solved) >= 6,
+            kontrolle: merged?.kontrolle === true
           };
         }
       }
@@ -10675,7 +10749,8 @@ app.get("/api/student/levelplan", isStudent, async (req, res) => {
       nextStepsBySubject: buildNextStepsBySubject(
         checksWithTargets,
         targetsByCheck,
-        await effectiveTodayForStudent(studentId)
+        await effectiveTodayForStudent(studentId),
+        await fitCheckDoneForStudent(studentId, checksWithTargets)
       )
     });
   } catch (err) {
@@ -10853,7 +10928,8 @@ app.get("/api/student/zielsetzung", isStudent, async (req, res) => {
       nextStepsBySubject: buildNextStepsBySubject(
         checks,
         targetsByCheck,
-        await effectiveTodayForStudent(studentId)
+        await effectiveTodayForStudent(studentId),
+        await fitCheckDoneForStudent(studentId, checks)
       )
     });
   } catch (err) {

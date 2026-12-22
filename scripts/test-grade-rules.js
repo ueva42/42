@@ -77,4 +77,54 @@ const prepReady = naechsterSchritt(
 assert.equal(prepReady.goalText, "Fit für die Klassenarbeit");
 assert.equal(prepReady.prepPhase, true);
 
+const pyPrepGoals = [
+  goal("py1", "Satz des Pythagoras", { rookie: "sicher" }, { trainingWz: "py-01" }),
+  goal("py2", "Hypotenuse und Kathete", {}, { trainingWz: "py-02" }),
+  goal("py3", "Pythagoras in Flächen", {}, { trainingWz: "py-03" }),
+  goal("py4", "Pythagoras in Körpern", {}, { trainingWz: "py-04" }),
+  goal("py5", "Fit für die Klassenarbeit", {}, { trainingWz: "py-05", kind: "vorbereitung" })
+];
+const prepStart = naechsterSchritt(
+  { targetGrade: "3.5", today: "2027-01-11" },
+  {
+    id: "py",
+    name: "Satz des Pythagoras",
+    subject: "Mathe",
+    prepSchoolDays: 5,
+    checkpoints: [{ checkpointDate: "2027-01-18", checkpointType: "klassenarbeit" }],
+    goals: pyPrepGoals
+  }
+);
+assert.equal(schoolDaysLeft("2027-01-11", "2027-01-18"), 5);
+assert.equal(prepStart.goalText, "Hypotenuse und Kathete");
+assert.equal(prepStart.fitCard?.text, "Fit-Check: Wo stehst du vor der Klassenarbeit?");
+
+const lastDay = naechsterSchritt(
+  { targetGrade: "3.5", today: "2027-01-15" },
+  {
+    id: "py",
+    name: "Satz des Pythagoras",
+    subject: "Mathe",
+    prepSchoolDays: 5,
+    checkpoints: [{ checkpointDate: "2027-01-18", checkpointType: "klassenarbeit" }],
+    goals: pyPrepGoals
+  }
+);
+assert.equal(schoolDaysLeft("2027-01-15", "2027-01-18"), 1);
+assert.equal(lastDay.goalText, "Fit für die Klassenarbeit");
+
+const threeDays = naechsterSchritt(
+  { targetGrade: "3.5", today: "2027-01-13", fitCheckDone: false },
+  {
+    id: "py",
+    name: "Satz des Pythagoras",
+    subject: "Mathe",
+    prepSchoolDays: 5,
+    checkpoints: [{ checkpointDate: "2027-01-18", checkpointType: "klassenarbeit" }],
+    goals: pyPrepGoals
+  }
+);
+assert.equal(schoolDaysLeft("2027-01-13", "2027-01-18"), 3);
+assert.equal(threeDays.goalText, "Fit für die Klassenarbeit");
+
 console.log("grade-rules ok");

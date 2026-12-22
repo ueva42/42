@@ -2916,10 +2916,10 @@ window.SolHelpAttribution = (function () {
             const solved = trainIdx >= 0 ? Number(tr?.solved?.[trainIdx]) || 0 : 0;
             const first = trainIdx >= 0 ? Number(tr?.first?.[trainIdx]) || 0 : 0;
             const fails = Math.max(0, solved - first);
-            const trainBit =
-              trainIdx >= 0 && solved
-                ? ` ${Math.min(solved, 6)}/6${fails ? ` · ${fails} Fehlv.` : ""}${tr?.kontrolle ? " · Musterl." : ""}`
-                : "";
+            const hasTrain = Boolean(tr) && trainIdx >= 0 && (solved > 0 || first > 0 || tr?.kontrolle);
+            const trainBit = hasTrain
+              ? ` ${Math.min(solved, 6)}/6${fails ? ` · ${fails} Fehlv.` : ""}${tr?.kontrolle ? " · ML" : ""}`
+              : "";
             return `<td style="color:${tierColors[tier] || "#e2e8f0"}">${st(mk[markIdx])}${trainBit}</td>`;
           })
           .join("");

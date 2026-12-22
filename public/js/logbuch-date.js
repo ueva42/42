@@ -84,12 +84,18 @@
     "2027-10-03": 1, "2027-11-01": 1, "2027-12-25": 1, "2027-12-26": 1
   };
 
+  function isHolidayOrBreak(dateStr) {
+    const iso = isoDateOnly(dateStr);
+    if (!iso) return false;
+    if (PUBLIC_HOLIDAYS[iso]) return true;
+    return HOLIDAY_RANGES.some(([start, end]) => iso >= start && iso <= end);
+  }
+
   function isSchoolDay(dateStr) {
     const iso = isoDateOnly(dateStr) || berlinTodayIso();
     const day = weekdayBerlin(iso);
     if (day < 1 || day > 5) return false;
-    if (PUBLIC_HOLIDAYS[iso]) return false;
-    return !HOLIDAY_RANGES.some(([start, end]) => iso >= start && iso <= end);
+    return !isHolidayOrBreak(iso);
   }
 
   function nextSchoolDayIso(dateStr) {
@@ -118,6 +124,7 @@
     addBerlinDays,
     nextSchoolDayIso,
     isSchoolDay,
+    isHolidayOrBreak,
     isoDateOnly
   };
 })();

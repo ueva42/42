@@ -991,6 +991,7 @@ const potenzOhneNote = await cityMapsForGoals(
 );
 assert.deepEqual(potenzOhneNote.get("p1"), {
   url: null,
+  missionUrl: null,
   beschriftung: "Trainingscenter öffnen"
 });
 
@@ -1097,6 +1098,7 @@ const qgOhneNote = await cityMapsForGoals(
 );
 assert.deepEqual(qgOhneNote.get("bin1"), {
   url: null,
+  missionUrl: null,
   beschriftung: "Stadtkarte öffnen"
 });
 
@@ -1194,6 +1196,7 @@ const trigOhneNote = await cityMapsForGoals(
 );
 assert.deepEqual(trigOhneNote.get("t1"), {
   url: null,
+  missionUrl: null,
   beschriftung: "Stadtkarte öffnen"
 });
 
@@ -1249,6 +1252,9 @@ assert.equal(pyMaps.get("py1").url, cityPy.replaceAll(TOKEN, PY));
 assert.equal(pyMaps.get("py1").beschriftung, "Stadtkarte öffnen");
 assert.equal(pyMaps.get("py1").url.includes("/pythagoras/?"), true);
 assert.equal(pyMaps.get("py1").url.includes("h="), false);
+assert.equal(pyMaps.get("py1").missionUrl.includes("/pythagoras/satz-des-pythagoras/"), true);
+assert.equal(pyMaps.get("py1").missionUrl.includes("t="), true);
+assert.equal(pyMaps.get("py1").missionUrl.includes("note=3"), true);
 assert.equal(pyMaps.get("py-start").url.includes("/pythagoras/?"), true);
 assert.equal(pyMaps.get("py-start").url.includes("t="), true);
 assert.equal(pyMaps.get("py-start").url.includes("note=3"), true);
@@ -1280,6 +1286,7 @@ const pyOhneNote = await cityMapsForGoals(
 );
 assert.deepEqual(pyOhneNote.get("py1"), {
   url: null,
+  missionUrl: null,
   beschriftung: "Stadtkarte öffnen"
 });
 

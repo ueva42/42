@@ -1138,9 +1138,16 @@
   function trainingGoalHint() {
     const stand = state.trainingStand;
     if (!stand) return "";
-    if (stand.safe) return `Laut Training: ${stand.tierLabel || "Rookie"} sicher ✓. Stimmt das für dich?`;
-    if (stand.solved > 0) return `Laut Training: ${stand.solved} von 6. Stimmt das für dich?`;
-    return "";
+    const solved = Number(stand.solved) || 0;
+    const first = Number(stand.first) || 0;
+    const fails = Math.max(0, solved - first);
+    const bits = [];
+    if (stand.safe) bits.push(`${stand.tierLabel || "Rookie"} sicher ✓`);
+    else bits.push(`${solved} von 6 gelöst`);
+    if (fails > 0) bits.push(`${fails} Fehlversuche`);
+    if (stand.kontrolle) bits.push("Musterlösung angesehen");
+    if (!stand.safe && solved <= 0 && fails <= 0 && !stand.kontrolle) return "";
+    return `Laut Training: ${bits.join(", ")}. Stimmt das für dich?`;
   }
 
   function nextMathDayLabel() {
@@ -1162,7 +1169,7 @@
     }
     const helped = helpedPhrase();
     if (helped) parts.push(`Geholfen hat dir ${helped}.`);
-    else if (state.helpedItems.includes("nichts")) parts.push("Heute hat dir nichts davon geholfen.");
+    else if (state.helpedItems.includes("nichts")) parts.push("Diesmal hat nichts geholfen.");
     const next = nextRecommendationLine();
     if (next) parts.push(next);
     return parts.join(" ");
@@ -1352,7 +1359,9 @@
             ? `<p class="way-section__title">${
                 state.examPrep.examTomorrow
                   ? `Morgen ist die Klassenarbeit. ${state.examPrep.onTrack ? `Du bist auf Kurs für Note ${state.examPrep.currentGradeLabel || ""}.` : "Was willst du bis zur Klassenarbeit noch sicher können?"}`
-                  : "Was willst du bis zur Klassenarbeit noch sicher können?"
+                  : state.examPrep.daysToExam === 1
+                    ? `Am ${state.examPrep.examWeekday || "nächsten Schultag"} ist die Klassenarbeit · noch 1 Schultag. Was willst du bis zur Klassenarbeit noch sicher können?`
+                    : "Was willst du bis zur Klassenarbeit noch sicher können?"
               }</p>
               <div class="goal-step-card__stack">
                 ${(state.topicGoals || [])
@@ -1388,9 +1397,6 @@
               title: trainingGoalHint() || "Ziel erreicht?",
               hint: state.goalReachedAnswer === "ziel_geaendert" ? "Was ist jetzt dein Ziel?" : "Eine Karte wählen.",
               body:
-                (trainingGoalHint()
-                  ? `<p class="way-to-goal__intro">${ui.escapeHtml(trainingGoalHint())}</p>`
-                  : "") +
                 tile(goalTiles(), state.goalReachedAnswer, "data-goal") +
                 (state.goalReachedAnswer === "ziel_geaendert" ? newGoalPicker(ui) : "")
             })

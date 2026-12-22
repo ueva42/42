@@ -342,7 +342,57 @@ const failedLesson = analyzeStudent(
 assert.ok(failedLesson.live.needsHelp.length, "Misserfolg erscheint unter Braucht Hilfe");
 assert.match(failedLesson.live.needsHelp[0].label, /Ziel nicht erreicht/);
 assert.match(failedLesson.live.needsHelp[0].label, /Sicherheit 1/);
-assert.equal(failedLesson.live.visit.some((item) => item.id === "H1"), true);
+assert.equal(failedLesson.live.visit.some((item) => item.id === "H1"), false, "Hilfe einplanen zählt als Hilfe");
+
+const failedNoHelp = analyzeStudent(
+  base({
+    now: liveNow,
+    entries: [
+      {
+        id: "fail-no-help",
+        date: TODAY,
+        createdAt: "2026-10-30T10:30:00Z",
+        whatGoalId: "g0",
+        whatGoalText: "Pythagoras in Körpern",
+        selectedLevel: "rookie",
+        goal: "Heute",
+        confidenceBefore: 2,
+        reflection: {
+          createdAt: "2026-10-30T10:45:00Z",
+          goal_reached_answer: "nein_nicht",
+          goal_achieved: "nein",
+          confidence_after: 1,
+          next_step: "weiter_gleiches_ziel"
+        },
+        check: null
+      }
+    ],
+    trainingToday: { failCount: 2, topic: "Pythagoras in Körpern", musterloesung: true }
+  })
+);
+assert.equal(failedNoHelp.live.visit.some((item) => item.id === "H1"), true);
+
+const startedOnly = analyzeStudent(
+  base({
+    now: liveNow,
+    entries: [
+      {
+        id: "start",
+        date: TODAY,
+        createdAt: "2026-10-30T10:30:00Z",
+        whatGoalId: "g0",
+        selectedLevel: "rookie",
+        goal: "Heute",
+        confidenceBefore: 3,
+        reflection: null,
+        check: null
+      }
+    ],
+    previousLessonMissing: true
+  })
+);
+assert.equal(startedOnly.live.visit.some((item) => item.id === "H1"), false);
+assert.equal(startedOnly.live.needsHelp.some((item) => item.id === "fehlende_stunde"), false);
 
 const goodLesson = analyzeStudent(
   base({

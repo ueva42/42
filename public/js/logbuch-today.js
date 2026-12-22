@@ -259,14 +259,12 @@
     const rec = primaryLearning();
     const recLine = window.LogbuchRecommend?.recLine(rec) || "";
     const openGoal = openDayGoal(blockList);
+    if (openGoal) {
+      const chosen = String(goalHint(openGoal.entry) || "").replace(/[.]+$/, "");
+      return `Als Nächstes: ${chosen}. Das gesetzte Tagesziel kannst du noch abschließen.`;
+    }
     if (recLine) {
-      let text = `Als Nächstes: ${recLine}.`;
-      if (openGoal && openGoal.subject !== rec.subject) {
-        text += ` Das offene Tagesziel in ${openGoal.subject} kannst du noch abschließen.`;
-      } else if (openGoal && openGoal.subject === rec.subject) {
-        text += " Das gesetzte Tagesziel kannst du noch abschließen.";
-      }
-      return text;
+      return `Als Nächstes: ${recLine}.`;
     }
     for (const block of blockList) {
       const subject = block.entry?.subject || block.slot?.subject || "deiner Stunde";
@@ -542,6 +540,13 @@
     if (d?.previousLessonHint) bits.push(`<p class="today-hint">${ui.escapeHtml(d.previousLessonHint)}</p>`);
     if (d?.plannedHelpHint) bits.push(`<p class="today-hint">${ui.escapeHtml(d.plannedHelpHint)}</p>`);
     const rec = primaryLearning();
+    if (rec?.fitCard?.text) {
+      const fitUrl = rec.fitCard.practiceUrl ? rewriteExerciseUrl(rec.fitCard.practiceUrl) : "";
+      const fitLink = fitUrl
+        ? ` <a class="today-app-btn today-app-btn--ghost" href="${ui.escapeHtml(fitUrl)}" target="_blank" rel="noopener noreferrer">Fit-Check öffnen</a>`
+        : "";
+      bits.push(`<p class="today-hint today-hint--fit">${ui.escapeHtml(rec.fitCard.text)}${fitLink}</p>`);
+    }
     if (rec?.currentGradeLabel && !d?.examPrep?.line) {
       bits.push(`<p class="today-hint">Mit deinem Stand bist du gerade bei Note ${ui.escapeHtml(rec.currentGradeLabel)}.</p>`);
     }
@@ -1067,11 +1072,13 @@
   }
 
   function trainingUrlForEntry(entry) {
-    const city = entry?.cityMap?.url ? rewriteExerciseUrl(entry.cityMap.url) : "";
-    if (city && hasTrainingToken(city)) return city;
+    const mission = entry?.cityMap?.missionUrl ? rewriteExerciseUrl(entry.cityMap.missionUrl) : "";
+    if (mission && hasTrainingToken(mission)) return mission;
     const rec = recFor(entry?.subject);
     const recUrl = rec?.practiceUrl ? rewriteExerciseUrl(rec.practiceUrl) : "";
     if (recUrl && hasTrainingToken(recUrl)) return recUrl;
+    if (mission) return mission;
+    const city = entry?.cityMap?.url ? rewriteExerciseUrl(entry.cityMap.url) : "";
     if (city) return city;
     if (recUrl) return recUrl;
     return window.trainingscenterMapUrl ? window.trainingscenterMapUrl() : `${window.TRAININGSCENTER_URL || ""}/`;

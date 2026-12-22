@@ -920,6 +920,12 @@
       render();
       return;
     }
+    if (window.LogbuchDate?.isHolidayOrBreak?.(payload.checkpointDate)) {
+      const ok = window.confirm(
+        "Dieses Datum liegt in den Ferien oder an einem Feiertag in Baden-Württemberg. Trotzdem speichern?"
+      );
+      if (!ok) return;
+    }
     if (payload.checkpointType === "custom" && !payload.checkpointTypeLabel) {
       state.error = "Bitte eine eigene Bezeichnung eingeben.";
       render();
