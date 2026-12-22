@@ -47,8 +47,19 @@
     /** Shared-Tablet: Person gewählt / Handoff bestätigt → Wizard starten */
     personConfirmed: false,
     pickerFocusEntryId: null,
-    practice: false
+    practice: false,
+    nextStepsBySubject: {},
+    hasGoalsBySubject: {},
+    savedFeedback: null
   };
+
+  const ASK_TOTAL = 6;
+  const SAVE_STEP = 7;
+  const STRATEGY_HELPED_ASK = [
+    { id: "ja_geholfen", label: "ja" },
+    { id: "ein_bisschen", label: "teilweise" },
+    { id: "nein_andere", label: "nein" }
+  ];
 
   function goHomeFromReflect() {
     teardownAskModal();
@@ -56,7 +67,10 @@
       window.StudentRouter?.navigateToSection("ueben");
       return;
     }
-    window.StudentRouter?.navigateToSection("today");
+    const q = new URLSearchParams();
+    const date = isoDatePart(state.entry?.date);
+    if (date) q.set("date", date);
+    window.StudentRouter?.navigateToSection("today", { query: q });
   }
 
   function groupMembers() {
@@ -222,6 +236,7 @@
     state.missionSeen = false;
     state.disturbDone = false;
     state.submitting = false;
+    state.savedFeedback = null;
   }
 
   async function hydratePlanFields(entry) {
@@ -274,7 +289,53 @@
       null;
     state.existingReflection = data.existingReflection || null;
     if (state.existingReflection?.canEdit) applyReflectionToState(state.existingReflection);
+    await loadRecommendation(state.entry);
     return true;
+  }
+
+  async function loadRecommendation(entry) {
+    state.nextStepsBySubject = {};
+    state.hasGoalsBySubject = {};
+    const date = isoDatePart(entry?.date);
+    if (!date) return;
+    try {
+      const res = await fetch(`/api/student/log/today?date=${encodeURIComponent(date)}`, {
+        cache: "no-store"
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      state.nextStepsBySubject = data.nextStepsBySubject || {};
+      state.hasGoalsBySubject = data.hasGoalsBySubject || {};
+    } catch (_) {}
+  }
+
+  function chosenLearnStrategy() {
+    return (
+      window.LogbuchRecommend?.learnStrategy(state.entry) ||
+      state.usedStrategyName ||
+      ""
+    );
+  }
+
+  function needsStrategyAsk() {
+    return !!chosenLearnStrategy();
+  }
+
+  function confidenceScale() {
+    const fromConst = C().CONFIDENCE_SCALE;
+    if (Array.isArray(fromConst) && fromConst.length) return fromConst;
+    return [
+      { value: 1, label: "Ich weiß noch nicht, wie das geht" },
+      { value: 2, label: "Ich brauche noch Hilfe" },
+      { value: 3, label: "Mit Beispiel schaffe ich es" },
+      { value: 4, label: "Ich schaffe es meist allein" },
+      { value: 5, label: "Ich kann es jemandem erklären" }
+    ];
+  }
+
+  function confidenceLabel(value) {
+    const hit = confidenceScale().find((item) => Number(item.value) === Number(value));
+    return hit?.label || "";
   }
 
   function mapOptions(items) {
@@ -352,19 +413,23 @@
   }
 
   function step3Complete() {
-    return state.helpedItems.length > 0;
+    return !needsStrategyAsk() || !!state.strategyHelpedAnswer;
   }
 
   function step4Complete() {
-    return !!state.disturbDone;
+    return state.helpedItems.length > 0;
   }
 
   function step5Complete() {
+    return !!state.disturbDone;
+  }
+
+  function step6Complete() {
     return !!(state.nextStepAnswer && state.confidenceAfter != null);
   }
 
   function requiredComplete() {
-    return step2Complete() && step3Complete() && step5Complete();
+    return step2Complete() && step3Complete() && step4Complete() && step6Complete();
   }
 
   function syncActiveStep() {
@@ -388,7 +453,14 @@
       state.activeStep = 5;
       return;
     }
-    if (state.activeStep === 2 && step2Complete()) state.activeStep = 3;
+    if (state.activeStep >= SAVE_STEP && !step6Complete()) {
+      state.activeStep = 6;
+      return;
+    }
+    if (state.activeStep === 2 && step2Complete()) {
+      state.activeStep = needsStrategyAsk() ? 3 : 4;
+    }
+    if (state.activeStep === 3 && step3Complete() && needsStrategyAsk()) state.activeStep = 4;
   }
 
   function openStep(step) {
@@ -417,7 +489,7 @@
     return document.querySelector("body > .plan-next-modal-backdrop") || root;
   }
 
-  function renderAskProgress(step, total = 5) {
+  function renderAskProgress(step, total = ASK_TOTAL) {
     const current = Math.min(step, total);
     return `<div class="plan-ask__progress" role="navigation" aria-label="Schritte">
       ${Array.from({ length: total }, (_, i) => {
@@ -430,7 +502,7 @@
     </div>`;
   }
 
-  function renderStepPopup({ step, title, hint, body, showBack = true, total = 5 }) {
+  function renderStepPopup({ step, title, hint, body, showBack = true, total = ASK_TOTAL }) {
     const ui = UI();
     return `
       <div class="plan-next-modal-backdrop plan-next-modal-backdrop--ask" role="dialog" aria-modal="true" aria-label="${ui.escapeHtml(title)}">
@@ -456,10 +528,10 @@
     return `
       <div class="plan-next-modal-backdrop plan-next-modal-backdrop--ask" role="dialog" aria-modal="true" aria-label="Das nehme ich mit">
         <div class="plan-next-modal plan-next-modal--ask">
-          ${renderAskProgress(6, 5)}
+          ${renderAskProgress(SAVE_STEP, ASK_TOTAL)}
           <p class="plan-next-modal__kicker">Bereit</p>
           <h3 class="plan-next-modal__title">Das nehme ich mit</h3>
-          <p class="plan-next-modal__text">Prüfe kurz, dann speichern – danach geht’s zurück zu Mein Tag.</p>
+          <p class="plan-next-modal__text">Prüfe kurz, dann speichern. Danach siehst du, was sich heute verändert hat.</p>
           <div id="reflectSummaryCard">${renderReflectSummary(ui)}</div>
           ${state.errorMsg ? ui.msg(state.errorMsg) : ""}
           <div class="plan-next-modal__actions">
@@ -623,14 +695,12 @@
     else if (state.helpedItems.length) state.workPathAnswer = "teilweise_abgewichen";
     else state.workPathAnswer = "nein_anders";
 
-    if (!state.helpedItems.length) state.strategyHelpedAnswer = "keine_genutzt";
-    else if (state.helpedItems.includes("andere")) state.strategyHelpedAnswer = "nein_andere";
-    else if (state.helpedItems.includes("mein_weg") || state.helpedItems.includes("plan_b")) {
-      state.strategyHelpedAnswer = "ja_geholfen";
-    } else state.strategyHelpedAnswer = "ein_bisschen";
+    if (!needsStrategyAsk() && !state.strategyHelpedAnswer) {
+      state.strategyHelpedAnswer = "keine_genutzt";
+    }
 
-    if (!state.usedStrategyName && state.helpedItems.includes("mein_weg")) {
-      state.usedStrategyName = state.entry?.how_goal_text || state.entry?.goal || null;
+    if (!state.usedStrategyName) {
+      state.usedStrategyName = chosenLearnStrategy() || state.entry?.how_goal_text || state.entry?.goal || null;
     }
   }
 
@@ -677,7 +747,10 @@
       reflection.used_strategy_name || state.usedStrategyName || null;
     state.missionSeen = true;
     state.disturbDone = true;
-    if (requiredComplete()) state.activeStep = 6;
+    if (!needsStrategyAsk() && !state.strategyHelpedAnswer) {
+      state.strategyHelpedAnswer = reflection.strategy_helped_answer || "keine_genutzt";
+    }
+    if (requiredComplete()) state.activeStep = SAVE_STEP;
     else syncActiveStep();
     return true;
   }
@@ -848,7 +921,18 @@
         ? [["Strategie geholfen?", labelForOption(C().REFLECT_STRATEGY_HELPED, r.strategy_helped_answer)]]
         : []),
       ["Nächster Schritt", labelForNextStep(resolveNextStepId(r))],
-      ["Sicherheit jetzt", r.confidence_after != null ? `${r.confidence_after}/5` : "–"],
+      [
+        "Sicherheit vorher",
+        state.entry?.confidence_before != null
+          ? `${state.entry.confidence_before} · ${confidenceLabel(state.entry.confidence_before)}`
+          : "–"
+      ],
+      [
+        "Sicherheit jetzt",
+        r.confidence_after != null
+          ? `${r.confidence_after} · ${confidenceLabel(r.confidence_after)}`
+          : "–"
+      ],
       ["Mitgenommen", r.learned_today || "–"]
     ];
     return `
@@ -903,9 +987,78 @@
     const submitBtn = root.querySelector("#reflectSubmitBtn");
     if (submitBtn) submitBtn.disabled = state.submitting || !requiredComplete();
     const helpedBtn = root.querySelector("#reflectHelpedContinue");
-    if (helpedBtn) helpedBtn.disabled = !step3Complete();
+    if (helpedBtn) helpedBtn.disabled = !step4Complete();
     const nextBtn = root.querySelector("#reflectNextContinue");
-    if (nextBtn) nextBtn.disabled = !step5Complete();
+    if (nextBtn) nextBtn.disabled = !step6Complete();
+  }
+
+  function helpedPhrase() {
+    const spoken = {
+      mein_weg: "dein Weg zum Ziel",
+      plan_b: "dein Plan B",
+      beispiel: "die Beispielaufgabe",
+      hilfe: "Hilfe von anderen",
+      leichter: "eine leichtere Aufgabe",
+      muster: "die Musterlösung",
+      fokus: "konzentriertes Arbeiten",
+      andere: "eine andere Strategie"
+    };
+    const labels = state.helpedItems.map((id) => spoken[id] || "").filter(Boolean);
+    if (!labels.length) return "";
+    if (labels.length === 1) return labels[0];
+    return `${labels.slice(0, -1).join(", ")} und ${labels[labels.length - 1]}`;
+  }
+
+  function nextRecommendationLine() {
+    const rec = window.LogbuchRecommend?.recForSubject(
+      state.nextStepsBySubject,
+      state.entry?.subject
+    );
+    if (rec && !rec.done) {
+      const tier = rec.tierLabel || "";
+      const topic = rec.goalText || "";
+      if (topic && tier) return `Morgen: weiter mit ${topic}, ${tier}.`;
+      if (tier) return `Morgen: weiter mit ${tier}.`;
+      if (topic) return `Morgen: weiter mit ${topic}.`;
+    }
+    if (rec?.done) return "Morgen: dieses Thema ist geschafft.";
+    const chosen = labelForNextStep(state.nextStepAnswer);
+    return chosen && chosen !== "–" ? `Morgen: ${chosen}.` : "";
+  }
+
+  function buildFeedbackSentence() {
+    const before = state.entry?.confidence_before;
+    const after = state.confidenceAfter;
+    const parts = [];
+    if (before != null && after != null) {
+      parts.push(`Heute: von ${before} auf ${after}.`);
+    } else if (after != null) {
+      parts.push(`Heute: Sicherheit ${after}.`);
+    }
+    const helped = helpedPhrase();
+    if (helped) parts.push(`Geholfen hat dir ${helped}.`);
+    const next = nextRecommendationLine();
+    if (next) parts.push(next);
+    return parts.join(" ");
+  }
+
+  function renderSavedFeedback(ui) {
+    const sentence = state.savedFeedback || buildFeedbackSentence();
+    const homeLabel =
+      state.practice || state.entry?.isPractice || state.entry?.entry_kind === "practice"
+        ? "Weiter zu Üben"
+        : "Weiter zu Mein Tag";
+    return `
+      <div class="plan-next-modal-backdrop plan-next-modal-backdrop--ask" role="dialog" aria-modal="true" aria-label="Rückmeldung">
+        <div class="plan-next-modal plan-next-modal--ask">
+          <p class="plan-next-modal__kicker">Gespeichert</p>
+          <h3 class="plan-next-modal__title">Dein Blick zurück</h3>
+          <p class="plan-next-modal__text reflect-feedback-sentence">${ui.escapeHtml(sentence)}</p>
+          <div class="plan-next-modal__actions">
+            <button type="button" class="btn-primary logbuch-submit today-app-btn" id="reflectFeedbackHome">${ui.escapeHtml(homeLabel)}</button>
+          </div>
+        </div>
+      </div>`;
   }
 
   function render() {
@@ -918,6 +1071,16 @@
     }
 
     const ui = UI();
+
+    if (state.savedFeedback) {
+      teardownAskModal();
+      root.innerHTML = `<div class="plan-app reflect-app plan-app--ask"></div>${renderSavedFeedback(ui)}`;
+      portalAskModal(root);
+      askModalScope(root)
+        .querySelector("#reflectFeedbackHome")
+        ?.addEventListener("click", goHomeFromReflect);
+      return;
+    }
 
     // Shared: nach Speichern Tablet weitergeben
     if (state.handoffNotice) {
@@ -952,22 +1115,34 @@
     const tile = (tiles, active, attr, multi) =>
       visuals ? visuals.strategyTileGrid(tiles, active, attr, { multi: !!multi }) : "";
 
-    const confOptions = [
-      { value: 1, label: "Sehr unsicher", icon: "1", accent: "#f472b6" },
-      { value: 2, label: "Eher unsicher", icon: "2", accent: "#f2c400" },
-      { value: 3, label: "Mittel", icon: "3", accent: "#f2c400" },
-      { value: 4, label: "Sicher", icon: "4", accent: "#f2c400" },
-      { value: 5, label: "Sehr sicher", icon: "5", accent: "#22c55e" }
-    ];
+    const confOptions = confidenceScale().map((item) => ({
+      value: item.value,
+      label: item.label,
+      icon: String(item.value),
+      accent: Number(item.value) <= 2 ? "#f472b6" : Number(item.value) >= 5 ? "#22c55e" : "#f2c400"
+    }));
 
     const missionBody = `
       ${renderMissionCard(ui, e)}
       ${continueRow("reflectMissionContinue", "Weiter zum Abschluss")}`;
 
+    const strategyName = chosenLearnStrategy();
+    const strategyBody = `
+      <div class="tz-ask__grid reflect-strategy-ask">
+        ${STRATEGY_HELPED_ASK.map(
+          (opt) => `
+          <button type="button" class="tz-ask__card${
+            state.strategyHelpedAnswer === opt.id ? " is-selected" : ""
+          }" data-strategy-helped="${opt.id}">
+            <span class="tz-ask__card-title">${ui.escapeHtml(opt.label)}</span>
+          </button>`
+        ).join("")}
+      </div>`;
+
     const helpedBody = `
       <p class="way-to-goal__intro">Mehrfachauswahl – inkl. <strong>Mein Weg zum Ziel</strong>.</p>
       ${tile(helpedTiles(), state.helpedItems, "data-helped", true)}
-      ${continueRow("reflectHelpedContinue", "Weiter", step3Complete())}`;
+      ${continueRow("reflectHelpedContinue", "Weiter", step4Complete())}`;
 
     const disturbBody = `
       <p class="way-to-goal__intro">Optional · Mehrfachauswahl</p>
@@ -991,10 +1166,12 @@
           "",
           { wide: true }
         )}
-        ${continueRow("reflectNextContinue", "Weiter", step5Complete())}
+        ${continueRow("reflectNextContinue", "Weiter", step6Complete())}
       </div>`;
 
-    const stepPopup = state.activeStep >= 6
+    if (!needsStrategyAsk() && state.activeStep === 3) state.activeStep = 4;
+
+    const stepPopup = state.activeStep >= SAVE_STEP
       ? renderSavePopup(ui)
       : state.activeStep === 1
         ? renderStepPopup({
@@ -1014,23 +1191,30 @@
           : state.activeStep === 3
             ? renderStepPopup({
                 step: 3,
-                title: "Was hat geholfen?",
-                hint: "Mindestens eine Auswahl.",
-                body: helpedBody
+                title: `Hat dir '${strategyName}' geholfen?`,
+                hint: "ja, teilweise oder nein.",
+                body: strategyBody
               })
             : state.activeStep === 4
               ? renderStepPopup({
                   step: 4,
-                  title: "Was hat mich gestört?",
-                  hint: "Optional – auch ohne Angabe weiter.",
-                  body: disturbBody
+                  title: "Was hat geholfen?",
+                  hint: "Mindestens eine Auswahl.",
+                  body: helpedBody
                 })
-              : renderStepPopup({
-                  step: 5,
-                  title: "Meine nächste Mission",
-                  hint: "Nächster Schritt und Sicherheit.",
-                  body: nextBody
-                });
+              : state.activeStep === 5
+                ? renderStepPopup({
+                    step: 5,
+                    title: "Was hat mich gestört?",
+                    hint: "Optional – auch ohne Angabe weiter.",
+                    body: disturbBody
+                  })
+                : renderStepPopup({
+                    step: 6,
+                    title: "Meine nächste Mission",
+                    hint: "Nächster Schritt und Sicherheit.",
+                    body: nextBody
+                  });
 
     root.innerHTML = `
       <div class="plan-app reflect-app plan-app--ask">
@@ -1123,12 +1307,17 @@
         if (step >= 4 && !step3Complete() && state.activeStep !== step) return;
         if (step >= 5 && !step4Complete() && state.activeStep !== step) return;
         if (step >= 6 && !step5Complete() && state.activeStep !== step) return;
+        if (step >= SAVE_STEP && !step6Complete() && state.activeStep !== step) return;
+        if (step === 3 && !needsStrategyAsk()) return;
         openStep(step);
       });
     });
 
     scope.querySelector("#reflectAskBack")?.addEventListener("click", () => {
-      state.activeStep = Math.max(1, Number(state.activeStep) - 1);
+      let prev = Math.max(1, Number(state.activeStep) - 1);
+      if (prev === 3 && !needsStrategyAsk()) prev = 2;
+      if (state.activeStep >= SAVE_STEP) prev = 6;
+      state.activeStep = prev;
       render();
     });
 
@@ -1139,21 +1328,29 @@
     });
 
     scope.querySelector("#reflectHelpedContinue")?.addEventListener("click", () => {
-      if (!step3Complete()) return;
-      state.activeStep = 4;
+      if (!step4Complete()) return;
+      state.activeStep = 5;
       render();
     });
 
     scope.querySelector("#reflectDisturbContinue")?.addEventListener("click", () => {
       state.disturbDone = true;
-      state.activeStep = 5;
+      state.activeStep = 6;
       render();
     });
 
     scope.querySelector("#reflectNextContinue")?.addEventListener("click", () => {
-      if (!step5Complete()) return;
-      state.activeStep = 6;
+      if (!step6Complete()) return;
+      state.activeStep = SAVE_STEP;
       render();
+    });
+
+    scope.querySelectorAll("[data-strategy-helped]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.strategyHelpedAnswer = btn.getAttribute("data-strategy-helped");
+        state.activeStep = 4;
+        render();
+      });
     });
 
     scope.querySelectorAll("[data-goal]").forEach((btn) => {
@@ -1252,20 +1449,24 @@
       fail("Bitte wähle, ob du dein Ziel erreicht hast.", 2);
       return;
     }
-    if (!state.helpedItems.length) {
-      fail("Bitte wähle mindestens etwas unter „Was hat geholfen?“.", 3);
+    if (!step3Complete()) {
+      fail("Bitte sag, ob dir deine Lernstrategie geholfen hat.", 3);
       return;
     }
-    if (!step4Complete()) {
-      fail("Bitte bestätige den Schritt „Was hat mich gestört?“ (auch ohne Auswahl).", 4);
+    if (!state.helpedItems.length) {
+      fail("Bitte wähle mindestens etwas unter „Was hat geholfen?“.", 4);
+      return;
+    }
+    if (!step5Complete()) {
+      fail("Bitte bestätige den Schritt „Was hat mich gestört?“ (auch ohne Auswahl).", 5);
       return;
     }
     if (!state.nextStepAnswer) {
-      fail("Bitte wähle deine nächste Mission.", 5);
+      fail("Bitte wähle deine nächste Mission.", 6);
       return;
     }
     if (state.confidenceAfter == null) {
-      fail("Bitte wähle, wie sicher du dich jetzt fühlst.", 5);
+      fail("Bitte wähle, wie sicher du dich jetzt fühlst.", 6);
       return;
     }
 
@@ -1339,11 +1540,8 @@
         }
       }
       state.submitting = false;
-      if (state.entry?.isPractice || state.entry?.entry_kind === "practice" || state.practice) {
-        window.StudentRouter?.navigateToSection("ueben");
-      } else {
-        window.StudentRouter?.navigateToSection("today");
-      }
+      state.savedFeedback = buildFeedbackSentence();
+      render();
     } catch (err) {
       console.error(err);
       state.submitting = false;
@@ -1361,6 +1559,7 @@
     state.personConfirmed = false;
     state.pickerFocusEntryId = state.entryId;
     resetReflectForm();
+    state.savedFeedback = null;
     teardownAskModal();
 
     const root = document.getElementById("reflect-screen-root");

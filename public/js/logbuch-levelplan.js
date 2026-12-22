@@ -1645,8 +1645,6 @@
             <defs>
               <clipPath id="lpCityClip"><rect x="${pad}" y="${pad}" width="${layout.width - pad * 2}" height="${height - pad * 2}" rx="26"></rect></clipPath>
             </defs>
-            <image href="/assets/glas-look/nordbogen.webp" x="0" y="0" width="${layout.width}" height="${height}" preserveAspectRatio="xMidYMid slice"></image>
-            <rect width="${layout.width}" height="${height}" fill="rgba(6,7,13,0.70)"></rect>
             <g clip-path="url(#lpCityClip)" aria-hidden="true">
               <g fill="none" stroke-linecap="round">
                 <path d="${minor}" stroke="rgba(255,255,255,0.06)" stroke-width="2"></path>
@@ -1850,7 +1848,9 @@
   }
 
   function wrapView(id, html) {
-    return `<section class="spielfeld-view" data-view="${escapeHtml(id)}">${html || ""}</section>`;
+    const current = window.Spielfeld?.currentView?.() || "uebersicht";
+    const hidden = current === id ? "" : " hidden";
+    return `<section class="spielfeld-view" data-view="${escapeHtml(id)}"${hidden}>${html || ""}</section>`;
   }
 
   function renderSpielfeldHead(thema, progress, model) {
@@ -2742,21 +2742,22 @@
   async function loadData(generation = initGeneration) {
     const requestId = ++loadRequestId;
     try {
+      const coachPromise = window.LogbuchCoach?.refreshStatus?.() || Promise.resolve(false);
+      const trainingPromise = fetchJson("/api/student/training").catch(() => null);
       const data = await fetchJson("/api/student/levelplan");
       if (requestId !== loadRequestId || generation !== initGeneration) return;
       if (!data || typeof data.hasClass !== "boolean" || !Array.isArray(data.grouped)) {
         throw new Error("Ungültige Levelplan-Antwort");
       }
-      let training = null;
-      try {
-        training = await fetchJson("/api/student/training");
-      } catch (err) {
-        training = null;
-      }
+      state.coachEnabled = (await coachPromise) === true;
       if (requestId !== loadRequestId || generation !== initGeneration) return;
       state.data = data;
-      state.training = training;
       state.loading = false;
+      ensureSelection();
+      if (!state.training) render();
+      const training = await trainingPromise;
+      if (requestId !== loadRequestId || generation !== initGeneration) return;
+      state.training = training || null;
       ensureSelection();
       render();
     } catch (err) {
@@ -2780,7 +2781,6 @@
     state.editingLcId = null;
     const root = document.getElementById("levelplan-screen-root");
     if (root) root.innerHTML = `<div class="logbuch-loading">Lade Levelplan…</div>`;
-    state.coachEnabled = (await window.LogbuchCoach?.refreshStatus?.()) === true;
     await loadData(generation);
   }
 

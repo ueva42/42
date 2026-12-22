@@ -1686,7 +1686,7 @@ body.student-app {
   font-style: italic !important;
   color: #fff !important;
 }
-#levelplan-section .lp-route__road {
+#levelplan-section .lp-route svg {
   background-image:
     linear-gradient(rgba(6, 7, 13, 0.70), rgba(6, 7, 13, 0.70)),
     url("/assets/glas-look/nordbogen.webp");
@@ -3460,7 +3460,8 @@ a.today-city-map.today-app-btn--ghost {
   .tz-ask__grid--paths { grid-template-columns: 1fr; }
   .tz-ask__card { min-height: 52px; padding: 10px 12px; }
   .tz-ask__title { font-size: 28px; }
-  .tz-ask__conf { min-height: 48px; max-width: 64px; font-size: 22px; }
+  .tz-ask__conf { min-height: 84px; max-width: none; font-size: 20px; }
+  .tz-ask__conf small { font-size: 9px; }
   .tz-ask__conf--mini {
     flex: 0 0 36px;
     min-height: 36px;
@@ -3474,4 +3475,79 @@ a.today-city-map.today-app-btn--ghost {
 @media (max-height: 800px) {
   .tz-ask__card { min-height: 64px; padding: 10px 14px; }
   .tz-ask__title { font-size: 32px; }
+}
+
+.tz-ask__conf {
+  border-radius: 16px;
+  aspect-ratio: auto;
+  max-width: none;
+  min-height: 92px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tz-ask__conf small {
+  display: block;
+  font: 700 10px/1.2 var(--f-body, system-ui, sans-serif);
+  font-style: normal;
+  letter-spacing: 0;
+  text-align: center;
+  color: inherit;
+}
+.tz-ask__conf-meaning {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--g-muted);
+}
+.confidence-card__label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+.plan-saved-goal {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--g-line2);
+  background: rgba(255, 255, 255, 0.06);
+}
+.plan-saved-goal__kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-y);
+}
+.plan-saved-goal__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.plan-saved-goal__list div {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 8px;
+}
+.plan-saved-goal__list dt {
+  margin: 0;
+  color: var(--g-muted);
+  font-size: 13px;
+}
+.plan-saved-goal__list dd {
+  margin: 0;
+  font-weight: 700;
+}
+.reflect-feedback-sentence {
+  font-size: 18px;
+  line-height: 1.45;
+  color: #fff;
+}
+.reflect-strategy-ask {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }

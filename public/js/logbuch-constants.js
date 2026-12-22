@@ -88,12 +88,19 @@ window.LOGBUCH = {
     { id: "nein_andere", label: "Nein, ich brauche eine andere Strategie." },
     { id: "keine_genutzt", label: "Ich habe keine Strategie genutzt." }
   ],
+  CONFIDENCE_SCALE: [
+    { value: 1, label: "Ich weiß noch nicht, wie das geht" },
+    { value: 2, label: "Ich brauche noch Hilfe" },
+    { value: 3, label: "Mit Beispiel schaffe ich es" },
+    { value: 4, label: "Ich schaffe es meist allein" },
+    { value: 5, label: "Ich kann es jemandem erklären" }
+  ],
   REFLECT_CONFIDENCE: [
-    { value: "1", label: "1 – sehr unsicher" },
-    { value: "2", label: "2 – eher unsicher" },
-    { value: "3", label: "3 – geht so" },
-    { value: "4", label: "4 – eher sicher" },
-    { value: "5", label: "5 – sehr sicher" }
+    { value: "1", label: "1 – Ich weiß noch nicht, wie das geht" },
+    { value: "2", label: "2 – Ich brauche noch Hilfe" },
+    { value: "3", label: "3 – Mit Beispiel schaffe ich es" },
+    { value: "4", label: "4 – Ich schaffe es meist allein" },
+    { value: "5", label: "5 – Ich kann es jemandem erklären" }
   ],
   NEXT_STEPS: [
     { id: "weiter_gleiches_ziel", label: "Beim nächsten Mal wiederholen" },
@@ -123,7 +130,8 @@ window.LOGBUCH = {
     "Aufgabe war unklar",
     "Ich habe aufgeschoben",
     "Zu schwierige Aufgabe",
-    "Zeit war zu knapp"
+    "Zeit war zu knapp",
+    "Ich habe eine Strategie gewählt, die nicht gepasst hat."
   ],
   TIME_WASTER_LEVELS: ["nie", "selten", "manchmal", "oft"],
   WEEK_STRATEGIES: [

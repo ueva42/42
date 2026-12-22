@@ -30,6 +30,21 @@
     return dateIso === todayIso();
   }
 
+  function nextSchoolDayIso(dateIso) {
+    return (
+      window.LogbuchDate?.nextSchoolDayIso?.(dateIso || todayIso()) ||
+      addSchoolDays(dateIso || todayIso(), 1)
+    );
+  }
+
+  function canPlanDate(dateIso) {
+    return isEditableDate(dateIso) || dateIso === nextSchoolDayIso(todayIso());
+  }
+
+  function isTomorrowDate(dateIso) {
+    return dateIso === nextSchoolDayIso(todayIso());
+  }
+
   function goalAchievedSymbol(value) {
     if (value === "ja") return "✓";
     if (value === "teilweise") return "◐";
@@ -240,6 +255,11 @@
 
   function nextStepHint(blockList, editable) {
     if (!blockList.length) return "Heute sind keine Stunden eingetragen.";
+    if (isTomorrowDate(state.date)) {
+      const open = (blockList || []).find((block) => !block.entry);
+      if (open) return "Hier kannst du schon ein Ziel für morgen setzen.";
+      return "Dein Ziel für morgen ist gespeichert.";
+    }
     if (!editable) return "Schau dir deine Stunden an.";
     const rec = primaryLearning();
     const recLine = window.LogbuchRecommend?.recLine(rec) || "";
@@ -549,7 +569,8 @@
     return key && map[key]?.enabled ? map[key] : null;
   }
 
-  function renderGroupModeBlock(block, editable) {
+  function renderGroupModeBlock(block, editable, canPlan) {
+    const planOpen = canPlan != null ? canPlan : editable;
     const slot = block.slot;
     const entry = block.entry;
     const subject = entry?.subject || slot?.subject || "";
@@ -586,8 +607,8 @@
         hint: names
           ? `Gruppe: ${names}`
           : "Deine Gruppe steht.",
-        cta: editable ? (entry ? "Ansehen" : "Tagesziel setzen") : "",
-        nav: editable ? "plan" : "",
+        cta: planOpen ? (entry ? "Ansehen" : isTomorrowDate(state.date) ? "Ziel für morgen setzen" : "Tagesziel setzen") : "",
+        nav: planOpen ? "plan" : "",
         query: params.toString(),
         group: true
       });
@@ -629,8 +650,8 @@
         subject,
         time,
         hint,
-        cta: editable ? (doneCount ? "Nächstes Tagesziel" : "Tagesziel setzen") : "",
-        nav: editable ? "plan" : "",
+        cta: planOpen ? (doneCount ? "Nächstes Tagesziel" : isTomorrowDate(state.date) ? "Ziel für morgen setzen" : "Tagesziel setzen") : "",
+        nav: planOpen ? "plan" : "",
         query: params.toString(),
         group: true
       });
@@ -772,26 +793,27 @@
       hint: names
         ? `Gruppe: ${names} – Rolle & Tagesziel setzen.`
         : "Gruppe bereit – Rolle & Tagesziel setzen.",
-      cta: editable ? "Tagesziel setzen" : "",
-      nav: editable ? "plan" : "",
+      cta: planOpen ? (isTomorrowDate(state.date) ? "Ziel für morgen setzen" : "Tagesziel setzen") : "",
+      nav: planOpen ? "plan" : "",
       query: params.toString(),
       group: true
     });
   }
 
-  function renderBlock(block, editable) {
+  function renderBlock(block, editable, canPlan) {
+    const planOpen = canPlan != null ? canPlan : editable;
     const slot = block.slot;
     const entry = block.entry;
     const subject = entry?.subject || slot?.subject || "Lernzeit";
     const time = entry?.timeslot || slot?.timeslot || "";
     const gm = groupModeForSubject(subject);
-    if (gm) return renderGroupModeBlock(block, editable);
+    if (gm) return renderGroupModeBlock(block, editable, planOpen);
 
     const needsMidCheck = blockNeedsMidCheck(block, entry);
     const status = lessonStatus(block);
 
     if (!entry) {
-      if (!editable) {
+      if (!planOpen) {
         return renderSubjectTile({
           subject,
           time,
@@ -818,7 +840,7 @@
         subject,
         time,
         hint: recText ? `${recText}. ${rec?.reason || ""}`.trim() : rec?.reason || "Tagesziel setzen und loslegen.",
-        cta: "Tagesziel setzen",
+        cta: isTomorrowDate(state.date) ? "Ziel für morgen setzen" : "Tagesziel setzen",
         nav: "plan",
         query: params.toString()
       });
@@ -968,19 +990,20 @@
     }
 
     const editable = isEditableDate(state.date);
+    const canPlan = canPlanDate(state.date);
     const slideClass = state.slideDir ? `today-slide-${state.slideDir}` : "";
     const blockList = visibleBlocks(d.blocks);
 
     const lessonsHtml =
       blockList.length > 0
         ? `<h3 class="today-lesson-list__title">Deine Stunden</h3><div class="today-subject-grid">${blockList
-            .map((block) => renderLesson(block, editable))
+            .map((block) => renderLesson(block, editable, canPlan))
             .join("")}</div>`
         : renderEmptyState(d, editable);
 
     root.innerHTML = `
       <div class="student-page today-shell today-app" id="todaySwipeArea">
-        ${blockList.length ? renderTodayOverview(d, blockList, editable) : renderDayNav(d)}
+        ${blockList.length ? renderTodayOverview(d, blockList, canPlan) : renderDayNav(d)}
 
         <div class="today-slide-viewport">
           <div class="today-slide-panel ${slideClass}" id="todaySlidePanel">
@@ -1073,8 +1096,8 @@
       </article>`;
   }
 
-  function renderLesson(block, editable) {
-    const tile = renderBlock(block, editable);
+  function renderLesson(block, editable, canPlan) {
+    const tile = renderBlock(block, editable, canPlan);
     const map = renderCityMap(block.entry);
     const work = renderWorkCard(block.entry, editable);
     let card = "";
@@ -1163,9 +1186,9 @@
     loadDay(next, dir);
   }
 
-  function init() {
-    const q = new URLSearchParams(location.search);
-    const date = q.get("date") || state.date || todayIso();
+  function init(query) {
+    const q = query || new URLSearchParams(location.search);
+    const date = q.get("date") || todayIso();
     state.data = null;
     if (typeof window.refreshTodayStatus === "function") {
       window.refreshTodayStatus();

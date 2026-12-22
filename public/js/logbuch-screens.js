@@ -109,7 +109,7 @@
     }
 
     if (section === "today" && window.LogbuchToday) {
-      window.LogbuchToday.init();
+      window.LogbuchToday.init(query);
       return;
     }
 

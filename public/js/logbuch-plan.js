@@ -107,6 +107,7 @@
     xpFlash: false,
     otherChoiceHint: "",
     afterSaveOpen: false,
+    justSavedGoal: false,
     savedCityMap: null,
     groupContext: null,
     handoffUserId: null,
@@ -736,14 +737,42 @@
     window.StudentRouter?.navigateToSection("levelplan", { query: lernstandQueryForGoal(goal) });
   }
 
+  function isOtherDayPlan() {
+    if (state.practice) return false;
+    const today = todayIso();
+    return !!(state.date && today && state.date !== today);
+  }
+
+  function rememberSavedGoal(saved) {
+    const entry = saved && typeof saved === "object" ? saved : {};
+    state.existingEntry = {
+      ...entry,
+      date: entry.date || state.date,
+      subject: entry.subject || state.subject,
+      timeslot: entry.timeslot || state.timeslot,
+      what_goal_text: entry.what_goal_text || state.whatGoalText,
+      level_goal_text: entry.level_goal_text || state.levelGoalText,
+      selected_level: entry.selected_level || state.selectedLevel,
+      how_goal_text: entry.how_goal_text || (state.startGoals || []).join(" · "),
+      work_goals: entry.work_goals || state.workGoals,
+      plan_b_strategy_text: entry.plan_b_strategy_text || (state.planBStrategies || []).join(" · "),
+      confidence_before: entry.confidence_before ?? state.confidenceBefore,
+      canEdit: false
+    };
+    if (state.existingEntry.id) state.entryId = state.existingEntry.id;
+  }
+
   function goToTodayFromPlan() {
     teardownPlanNextModal();
     state.afterSaveOpen = false;
+    state.justSavedGoal = false;
     if (state.practice) {
       window.StudentRouter?.navigateToSection("ueben");
       return;
     }
-    window.StudentRouter?.navigateToSection("today");
+    const q = new URLSearchParams();
+    if (state.date) q.set("date", state.date);
+    window.StudentRouter?.navigateToSection("today", { query: q });
   }
 
 
@@ -1742,19 +1771,35 @@
     return renderMeinWegZumZiel(ui);
   }
 
+  function confidenceScale() {
+    const fromConst = C()?.CONFIDENCE_SCALE;
+    if (Array.isArray(fromConst) && fromConst.length) return fromConst;
+    return [
+      { value: 1, label: "Ich weiß noch nicht, wie das geht" },
+      { value: 2, label: "Ich brauche noch Hilfe" },
+      { value: 3, label: "Mit Beispiel schaffe ich es" },
+      { value: 4, label: "Ich schaffe es meist allein" },
+      { value: 5, label: "Ich kann es jemandem erklären" }
+    ];
+  }
+
+  function confidenceLabel(value) {
+    const hit = confidenceScale().find((item) => Number(item.value) === Number(value));
+    return hit?.label || "";
+  }
+
   function renderConfidenceCards(ui) {
     const V = window.LogbuchVisuals;
     if (!V) return "";
     return ui.fieldWrap(
       ui.fieldLabel("Wie sicher fühlst du dich vorher?", { required: true }),
       V.confidenceSelector(
-        [
-          { value: 1, label: "Unsicher", icon: "◎", accent: "#f472b6" },
-          { value: 2, label: "Eher unsicher", icon: "◔", accent: "#f2c400" },
-          { value: 3, label: "Mittel", icon: "◑", accent: "#f2c400" },
-          { value: 4, label: "Sicher", icon: "◕", accent: "#f2c400" },
-          { value: 5, label: "Sehr sicher", icon: "●", accent: "#22c55e" }
-        ],
+        confidenceScale().map((item) => ({
+          value: item.value,
+          label: item.label,
+          icon: String(item.value),
+          accent: Number(item.value) <= 2 ? "#f472b6" : Number(item.value) >= 5 ? "#22c55e" : "#f2c400"
+        })),
         state.confidenceBefore
       )
     );
@@ -1815,16 +1860,21 @@
       (entry?.canEdit === false && today && entryDate === today)
     );
     const locked = entry?.canEdit === false;
+    const otherDay = !!(today && entryDate && entryDate !== today);
     const eyebrow = closed
       ? "Abgeschlossen · nur Ansicht"
-      : locked
-        ? "Nur Ansicht"
-        : "Tagesziel gesetzt";
+      : otherDay
+        ? "Ziel für diesen Tag"
+        : locked
+          ? "Nur Ansicht"
+          : "Tagesziel gesetzt";
     const meta = closed
       ? "Nach dem Tagesabschluss festgehalten – nicht mehr änderbar."
-      : locked
-        ? "Dieses Tagesziel kann gerade nicht geändert werden."
-        : "Gespeichert – du kannst heute noch daran arbeiten.";
+      : otherDay
+        ? "Gespeichert – du siehst hier Datum, Fach, Mission und Stufe."
+        : locked
+          ? "Dieses Tagesziel kann gerade nicht geändert werden."
+          : "Gespeichert – du kannst heute noch daran arbeiten.";
     return `
       <article class="plan-app-hero plan-app-hero--compact plan-app-hero--plan" data-kachel="zielsetzung">
         <span class="hub-tile-photo" aria-hidden="true"></span>
@@ -1846,6 +1896,29 @@
           </div>
         </div>
       </article>`;
+  }
+
+  function savedGoalFacts(ui, entry, dateLabel) {
+    const mission = entry.level_goal_text || entry.what_goal_text || "Dein Tagesziel";
+    const stage =
+      entry.level_label ||
+      (entry.selected_level === "rookie"
+        ? "Rookie"
+        : entry.selected_level === "operator"
+          ? "Operator"
+          : entry.selected_level === "street_legend"
+            ? "Street Legend"
+            : entry.selected_level || "–");
+    return `
+      <section class="plan-saved-goal" aria-label="Gespeichertes Ziel">
+        <p class="plan-saved-goal__kicker">${state.justSavedGoal ? "Gerade gespeichert" : "Dein Ziel"}</p>
+        <dl class="plan-saved-goal__list">
+          <div><dt>Datum</dt><dd>${ui.escapeHtml(dateLabel || "–")}</dd></div>
+          <div><dt>Fach</dt><dd>${ui.escapeHtml(entry.subject || "–")}</dd></div>
+          <div><dt>Mission</dt><dd>${ui.escapeHtml(mission)}</dd></div>
+          <div><dt>Stufe</dt><dd>${ui.escapeHtml(stage)}</dd></div>
+        </dl>
+      </section>`;
   }
 
   function renderExistingEntry(ui, dateLabel) {
@@ -1901,7 +1974,10 @@
       }),
       overviewTileHtml(ui, {
         label: "Sicherheit vorher",
-        value: e.confidence_before != null ? `${e.confidence_before} / 5` : "",
+        value:
+          e.confidence_before != null
+            ? `${e.confidence_before} · ${confidenceLabel(e.confidence_before)}`
+            : "",
         accent: "#34d399"
       })
     ]
@@ -1911,6 +1987,7 @@
     const recLine = learningRecLine();
     return `
       <div class="plan-overview">
+        ${savedGoalFacts(ui, e, dateLabel)}
         ${renderReadonlyHero(ui, dateLabel, e)}
         ${
           recLine
@@ -3055,7 +3132,14 @@
       : state.checkpoints.length === 1
         ? state.checkpoints[0].label || state.checkpoints[0].title || "Nachweis"
         : pickedCheckpoint()?.label || "Nachweis wählen";
-    return [state.subject, state.timeslot, nachweis].filter(Boolean).join(" · ");
+    const dateLabel = state.date
+      ? new Date(state.date + "T12:00:00").toLocaleDateString("de-DE", {
+          weekday: "short",
+          day: "2-digit",
+          month: "2-digit"
+        })
+      : "";
+    return [dateLabel, state.subject, state.timeslot, nachweis].filter(Boolean).join(" · ");
   }
 
   function topicCardTitle(goal) {
@@ -3457,12 +3541,14 @@
   }
 
   function renderAskStep5(ui) {
-    const dots = [1, 2, 3, 4, 5]
-      .map((n) => {
+    const dots = confidenceScale()
+      .map((item) => {
+        const n = Number(item.value);
         const active = Number(state.confidenceBefore) === n;
-        return `<button type="button" class="tz-ask__conf${active ? " is-selected" : ""}" data-confidence="${n}" aria-label="${n} von 5">${n}</button>`;
+        return `<button type="button" class="tz-ask__conf${active ? " is-selected" : ""}" data-confidence="${n}" aria-label="${n}: ${ui.escapeHtml(item.label)}"><span>${n}</span><small>${ui.escapeHtml(item.label)}</small></button>`;
       })
       .join("");
+    const chosen = state.confidenceBefore != null ? confidenceLabel(state.confidenceBefore) : "";
     const planBCards = planBAskTiles()
       .map((it) =>
         askCardHtml(ui, {
@@ -3478,6 +3564,7 @@
       title: "Wie sicher bist du gerade?",
       lead: "",
       body: `<div class="tz-ask__conf-row">${dots}</div>
+        ${chosen ? `<p class="tz-ask__conf-meaning">${ui.escapeHtml(chosen)}</p>` : `<p class="tz-ask__conf-meaning">1: Ich weiß noch nicht, wie das geht · 3: Mit Beispiel schaffe ich es · 5: Ich kann es jemandem erklären</p>`}
         <details class="tz-ask__planb"${state.planBOpen ? " open" : ""} id="planBDetails">
           <summary>Plan B, falls es hakt</summary>
           <div class="tz-ask__grid">${planBCards}</div>
@@ -4398,10 +4485,34 @@
       if (!isEdit) {
         state.xpFlash = true;
         render();
-        setTimeout(() => {
+        setTimeout(async () => {
           state.xpFlash = false;
+          if (isOtherDayPlan()) {
+            if (data.entry?.id) state.entryId = data.entry.id;
+            try {
+              await loadContext();
+            } catch (err) {
+              console.error(err);
+            }
+            if (!state.existingEntry) rememberSavedGoal(data.entry);
+            state.justSavedGoal = true;
+            render();
+            return;
+          }
           goToTodayFromPlan();
         }, 900);
+        return;
+      }
+      if (isOtherDayPlan()) {
+        if (data.entry?.id) state.entryId = data.entry.id;
+        try {
+          await loadContext();
+        } catch (err) {
+          console.error(err);
+        }
+        if (!state.existingEntry) rememberSavedGoal(data.entry);
+        state.justSavedGoal = true;
+        render();
         return;
       }
       goToTodayFromPlan();
@@ -4710,6 +4821,7 @@
     state.suggestion = null;
     state.suggestionApplied = false;
     state.afterSaveOpen = false;
+    state.justSavedGoal = false;
     state.savedCityMap = null;
     state.groupContext = null;
     state.handoffUserId = null;
