@@ -57,8 +57,8 @@ Das Cockpit ist eine sehr lange Seite: Steuerleiste, 4 Zahlen, Wer braucht mich,
 - [x] Begriffe „Was-Ziele/Wie-Ziele“ für Lehrkräfte ok, aber kurze Erklärung im Untertitel („Was-Ziele = Ich-kann-Sätze je Unterthema“).
 
 ## F. Design
-- [ ] **Beamer/Cockpit-Karte „Oststadt“** ist noch die alte Neon-Stadtkarte (blau, gelbe Route). Im Trainingscenter heißt der Stadtteil jetzt „Eastport“ und hat ein Luftbild im Glas-Look. Wie im Trainingscenter: Luftbild als Hintergrund, Missionen als Glas-Punkte mit Stufenring, Name „Eastport“. Beamer-Titel „Season Eastport“. (Größerer Schritt, eigener Auftrag möglich.)
-  Der Name steht jetzt auf Eastport. Das Luftbild fehlt in diesem Repo; die alte Neon-Karte bleibt deshalb vorerst.
+- [x] **Beamer/Cockpit-Karte „Oststadt“** ist noch die alte Neon-Stadtkarte (blau, gelbe Route). Im Trainingscenter heißt der Stadtteil jetzt „Eastport“ und hat ein Luftbild im Glas-Look. Wie im Trainingscenter: Luftbild als Hintergrund, Missionen als Glas-Punkte mit Stufenring, Name „Eastport“. Beamer-Titel „Season Eastport“. (Größerer Schritt, eigener Auftrag möglich.)
+  Cockpit und Beamer zeigen das Eastport-Luftbild. Missionen liegen als Glas-Punkte mit Stufenring auf der Route.
 - [x] **Beamer-Ansicht für den Klassenraum:** Lehrkraft-Navigation ganz ausblenden; Schrift mindestens doppelt so groß; Missionsnamen nicht abschneiden (umbrechen); Boss-Bereich nur zeigen, wenn ein Boss aktiv ist; Bedienleiste nur bei Mausbewegung einblenden. Oben Klasse + Thema + „noch X Minuten Arbeitszeit“ (aus Stundenplan), drei große Zahlen (Gestartet · Zwischencheck · Abgeschlossen), Klassen-Mission mit Balken, Respekt-Sterne. Nur Zahlen, keine Namen, außer „Namen an“ ist bewusst eingeschaltet.
 - [x] Insgesamt ruhiger als die Schülerseiten: gleiche Glas-Sprache, aber weniger Etiketten/Warnstreifen und keine Spiel-Effekte außerhalb von Beamer und Klassen-Spiel.
 - [x] Boss-Fight-Titel mit pinkem Leuchten → weiße kursive Display-Schrift wie überall; Schwachstelle als Glas-Etikett mit Street-Legend-Linie statt rosa Fläche.

@@ -878,6 +878,18 @@ window.SolHelpAttribution = (function () {
     </div>`;
   }
 
+  function districtName(ortRaw) {
+    const key = String(ortRaw || "").trim().toLowerCase();
+    const names = {
+      oststadt: "Eastport",
+      weststadt: "Skyline",
+      berginsel: "Highpoint",
+      quadrate: "Riverside",
+      bergviertel: "Hillcrest"
+    };
+    return names[key] || String(ortRaw || "").trim();
+  }
+
   function seasonKicker() {
     const d = ck.data;
     const map = season()?.map;
@@ -885,7 +897,7 @@ window.SolHelpAttribution = (function () {
     const thema = String(d?.levelCheck?.name || "").trim();
     const fach = String(d?.levelCheck?.subject || "").trim();
     const ortRaw = String(map?.ort || "").trim();
-    const ort = /^oststadt$/i.test(ortRaw) ? "Eastport" : ortRaw;
+    const ort = districtName(ortRaw);
     let raw;
     if (ort) {
       raw = [cls, `SEASON ${ort}`, thema].filter(Boolean).join(" · ");
@@ -922,10 +934,12 @@ window.SolHelpAttribution = (function () {
     if (ck.beamer) {
       const mins = remainingWorkMinutes();
       const timeBit = mins == null ? "" : `noch ${mins} Minuten Arbeitszeit`;
+      const ort = districtName(season()?.map?.ort);
+      const titleBit = ort ? `Season ${ort}` : (ck.data?.levelCheck?.name || "");
       return `
       <div class="ck-context ck-context--sticky ck-context--beamer">
         <div class="ck-context-main">
-          <p class="td-kicker ck-kicker">${esc(ck.data?.class?.name || "")} · ${esc(ck.data?.levelCheck?.name || "")}${timeBit ? ` · ${esc(timeBit)}` : ""}</p>
+          <p class="td-kicker ck-kicker">${esc(ck.data?.class?.name || "")} · ${esc(titleBit)}${timeBit ? ` · ${esc(timeBit)}` : ""}</p>
           ${examLine ? `<p class="ck-dates ck-dates--slim">${examLine}</p>` : ""}
           ${noLesson ? `<p class="ck-no-lesson" role="status">Heute keine Stunde – Stand der Woche</p>` : ""}
         </div>
@@ -2215,7 +2229,7 @@ window.SolHelpAttribution = (function () {
     });
     const isCity = map.mode === "city";
     const ortRaw = String(map.ort || "").trim();
-    const title = isCity ? (/^oststadt$/i.test(ortRaw) ? "Eastport" : ortRaw) || map.name || "Stadtteil" : "Missionen";
+    const title = isCity ? districtName(ortRaw) || map.name || "Stadtteil" : "Missionen";
     const kicker = isCity ? "Karte" : "Einheit";
     const tierSwitch = !isCity
       ? `<div class="ck-lane-tiers" role="group" aria-label="Level">

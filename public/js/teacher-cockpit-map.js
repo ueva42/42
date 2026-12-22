@@ -265,7 +265,7 @@
         return `
           <g class="ck-city-marker">
             ${ringArcs(cx, cy, m.rings, colors)}
-            <circle cx="${cx}" cy="${cy}" r="${MARKER_R}" fill="rgba(8,12,28,.92)" stroke="#e2e8f0" stroke-width="2"/>
+            <circle cx="${cx}" cy="${cy}" r="${MARKER_R}" fill="rgba(10,14,28,.62)" stroke="rgba(255,255,255,.72)" stroke-width="1.8"/>
             <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800" font-family="Orbitron, system-ui">${esc(m.n)}</text>
             <text x="${cx}" y="${cy + 34}" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700" font-family="IBM Plex Sans, system-ui">${esc(m.confirmedRookieLabel || "")}</text>
             ${badge}

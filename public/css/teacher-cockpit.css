@@ -916,7 +916,7 @@ body.ck-beamer .ck-city-legend span {
   height: 100%;
   display: block;
 }
-.ck-city img { object-fit: cover; object-position: center top; }
+.ck-city img { object-fit: cover; object-position: center; }
 .ck-beamer-view--a .ck-map-panel .ck-city {
   flex: 1 1 auto;
   min-height: 0;
